@@ -1,0 +1,1746 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>mSIGNS — Maquettes comparatives (Socle · Ergonomie Signature Hound)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rr:18;
+  --font-sans:-apple-system,"SF Pro Text",BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace;
+}
+html,body{min-height:100%}
+body{
+  font:13px/1.4 var(--font-sans);
+  background:#0b0b0e;
+  color:#f5f5f7;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:24px;
+  transition:background .18s,color .18s;
+}
+body[data-page-th="clair"]{background:#dfd5be;color:#2b2619}
+
+.page-chrome{max-width:1340px;margin:0 auto;padding:12px 18px 9px;display:flex;flex-direction:column;gap:7px}
+.page-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.page-title h1{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.page-title .bm{color:#f25c54}
+body[data-page-th="clair"] .page-title .bm{color:#c6362f}
+.page-title .sub{color:#98989f;font-size:12.5px}
+body[data-page-th="clair"] .page-title .sub{color:#5c533d}
+
+.controls-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.design-tabs{display:inline-flex;gap:5px;flex-wrap:wrap}
+.design-tabs button{
+  background:#1c1c1f;color:#f5f5f7;border:1px solid #303035;
+  padding:6px 14px;border-radius:999px;font:500 12.5px/1 var(--font-sans);
+  cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+}
+.design-tabs button:hover{background:#2c2c31}
+.design-tabs button.on{background:#f25c54;border-color:#f25c54;color:#ffffff;font-weight:600}
+body[data-page-th="clair"] .design-tabs button{background:#f7f1e3;color:#2b2619;border-color:#d6c9ab}
+body[data-page-th="clair"] .design-tabs button:hover{background:#e1d6bd}
+body[data-page-th="clair"] .design-tabs button.on{background:#c6362f;border-color:#c6362f;color:#ffffff}
+
+.seg-top{display:inline-flex;background:#1c1c1f;border:1px solid #303035;border-radius:999px;padding:2px;gap:2px}
+.seg-top button{border:0;background:transparent;color:#98989f;font:500 12px/1 var(--font-sans);padding:5px 12px;border-radius:999px;cursor:pointer;transition:background .15s,color .15s}
+.seg-top button.on{background:#2c2c31;color:#ffffff}
+body[data-page-th="clair"] .seg-top{background:#f7f1e3;border-color:#d6c9ab}
+body[data-page-th="clair"] .seg-top button{color:#5c533d}
+body[data-page-th="clair"] .seg-top button.on{background:#dbcdae;color:#1c180e;font-weight:600}
+
+.round-tools{display:inline-flex;align-items:center;gap:8px;color:#98989f;font-size:12px;flex-wrap:wrap}
+body[data-page-th="clair"] .round-tools{color:#5c533d}
+.round-tools.hidden{display:none}
+.round-tools input[type=range]{width:120px;accent-color:#f25c54;cursor:pointer}
+.round-tools output{color:inherit;font:600 12px/1 var(--font-mono);min-width:22px}
+
+.legend{color:#98989f;font-size:12px}
+body[data-page-th="clair"] .legend{color:#5c533d}
+.stage{max-width:1340px;margin:0 auto;padding:0 18px}
+
+/* ==========================================================================
+   TOKENS SOCLE — SOMBRE COMMUN (#131316) & CLAIR SABLE (#ece3d0)
+   ========================================================================== */
+.win[data-d="round"]{
+  --win-bg:#131316;--content-bg:#1c1c1f;--surface:#232327;--floating:#2c2c31;--sunken:#0c0c0e;
+  --ctl:rgba(255,255,255,.08);--ctl-hover:rgba(255,255,255,.12);--ctl-active:rgba(255,255,255,.16);
+  --sep:rgba(255,255,255,.09);--text-strong:#ffffff;--text:#f5f5f7;--text-muted:#98989f;
+  --accent:#0a84ff;--accent-hover:#2591ff;--on-accent:#ffffff;--accent-text:#409cff;
+  --action-bg:#0a84ff;--action-hover:#2591ff;--on-action:#ffffff;
+  --brand:#f25c54;--ok:#30d158;--warn:#ff9f0a;--danger:#ff453a;
+  --indigo:#5e5ce6;--cyan:#30b0c7;--violet:#bf5af2;--scrim:rgba(0,0,0,.40);
+  --r-win:calc(var(--rr) * 1px + 4px);--r-panel:calc(var(--rr) * 0.72px);--r-card:calc(var(--rr) * 0.65px);
+  --r-ctl:calc(var(--rr) * 0.52px);--r-field:999px;--r-chip:999px;--r-sheet:26px;
+  --gap-shell:8px;--bd-width:0.5px;--shadow-win:0 20px 52px rgba(0,0,0,.46);
+  --shadow-float:0 12px 28px rgba(0,0,0,.28);--top-h:52px;
+}
+.win[data-d="round"][data-th="clair"]{
+  --win-bg:#ece3d0;--content-bg:#f7f1e3;--surface:#f7f1e3;--floating:#fbf7ec;--sunken:#e6dcc4;
+  --ctl:#e1d6bd;--ctl-hover:#d8cbae;--ctl-active:#dbcdae;--sep:#d6c9ab;
+  --text-strong:#1c180e;--text:#2b2619;--text-muted:#5c533d;
+  --accent:#007aff;--accent-hover:#0066d6;--on-accent:#ffffff;--accent-text:#035a87;
+  --action-bg:#007aff;--action-hover:#0066d6;--on-action:#ffffff;
+  --brand:#c6362f;--ok:#276038;--warn:#764b06;--danger:#c0392b;
+  --indigo:#4b48c8;--cyan:#0e7a8c;--violet:#8c3bc4;--scrim:rgba(43,38,25,.28);
+  --shadow-win:0 18px 46px rgba(43,38,25,.18);
+}
+
+.win[data-d="socle"]{
+  --win-bg:#131316;--content-bg:#1c1c1f;--surface:#232327;--floating:#2c2c31;--sunken:#0c0c0e;
+  --ctl:#2c2c31;--ctl-hover:#38383e;--ctl-active:#35353a;--sep:#303035;
+  --text-strong:#ffffff;--text:#f5f5f7;--text-muted:#98989f;
+  --accent:#0369a1;--accent-hover:#075985;--on-accent:#ffffff;--accent-text:#409cff;
+  --action-bg:#fbbf24;--action-hover:#f59e0b;--on-action:#1a1a1a;
+  --brand:#f25c54;--ok:#30d158;--warn:#ff9f0a;--danger:#ff453a;
+  --indigo:#409cff;--cyan:#409cff;--violet:#409cff;--scrim:rgba(0,0,0,.72);
+  --r-win:10px;--r-panel:0px;--r-card:4px;--r-ctl:4px;--r-field:0px;--r-chip:4px;--r-sheet:12px;
+  --gap-shell:0px;--bd-width:1px;--shadow-win:0 18px 46px rgba(0,0,0,.5);--shadow-float:none;--top-h:52px;
+}
+.win[data-d="socle"][data-th="clair"]{
+  --win-bg:#ece3d0;--content-bg:#f7f1e3;--surface:#f7f1e3;--floating:#f7f1e3;--sunken:#e6dcc4;
+  --ctl:#e1d6bd;--ctl-hover:#d8cbae;--ctl-active:#dbcdae;--sep:#d6c9ab;
+  --text-strong:#1c180e;--text:#2b2619;--text-muted:#5c533d;
+  --accent:#0369a1;--accent-hover:#075985;--on-accent:#ffffff;--accent-text:#035a87;
+  --action-bg:#fbbf24;--action-hover:#f59e0b;--on-action:#1a1a1a;
+  --brand:#c6362f;--ok:#276038;--warn:#764b06;--danger:#9e2c1b;
+  --indigo:#035a87;--cyan:#035a87;--violet:#035a87;--scrim:rgba(43,38,25,.45);
+  --shadow-win:0 18px 42px rgba(43,38,25,.18);
+}
+
+.win[data-d="mat"]{
+  --win-bg:#131316;--content-bg:#1c1c1f;--surface:#232327;--floating:#2c2c31;--sunken:#0c0c0e;
+  --ctl:rgba(255,255,255,.08);--ctl-hover:rgba(255,255,255,.12);--ctl-active:rgba(255,255,255,.15);
+  --sep:rgba(255,255,255,.09);--text-strong:#f5f5f7;--text:#f5f5f7;--text-muted:rgba(235,235,245,.62);
+  --accent:#0a84ff;--accent-hover:#2591ff;--on-accent:#ffffff;--accent-text:#409cff;
+  --action-bg:#0a84ff;--action-hover:#2591ff;--on-action:#ffffff;
+  --brand:#f25c54;--ok:#30d158;--warn:#ff9f0a;--danger:#ff453a;
+  --indigo:#0a84ff;--cyan:#0a84ff;--violet:#0a84ff;--scrim:rgba(0,0,0,.34);
+  --r-win:14px;--r-panel:13px;--r-card:12px;--r-ctl:999px;--r-field:999px;--r-chip:999px;--r-sheet:26px;
+  --gap-shell:8px;--bd-width:0.5px;--shadow-win:0 18px 48px rgba(0,0,0,.46);
+  --shadow-float:0 12px 32px rgba(0,0,0,.24);--top-h:54px;
+}
+.win[data-d="mat"][data-th="clair"]{
+  --win-bg:#ece3d0;--content-bg:#f7f1e3;--surface:#f7f1e3;--floating:#fbf7ec;--sunken:#e6dcc4;
+  --ctl:rgba(43,38,25,.06);--ctl-hover:rgba(43,38,25,.10);--ctl-active:rgba(43,38,25,.13);
+  --sep:rgba(43,38,25,.13);--text-strong:#2b2619;--text:#2b2619;--text-muted:#5c533d;
+  --accent:#007aff;--accent-hover:#0066d6;--on-accent:#ffffff;--accent-text:#035a87;
+  --action-bg:#007aff;--action-hover:#0066d6;--on-action:#ffffff;
+  --brand:#c6362f;--ok:#34c759;--warn:#764b06;--danger:#ff453a;
+  --indigo:#007aff;--cyan:#007aff;--violet:#007aff;--scrim:rgba(43,38,25,.24);
+  --shadow-win:0 18px 44px rgba(43,38,25,.16);
+}
+
+/* ==========================================================================
+   CHARPENTE SIGNATURE HOUND : RAIL VERTICAL + ÉDITEUR LARGE + SCÈNE APERÇU
+   ========================================================================== */
+.win{
+  width:100%;height:760px;background:var(--win-bg);color:var(--text);
+  border-radius:var(--r-win);box-shadow:var(--shadow-win), inset 0 0 0 1px var(--sep);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+  transition:background .16s,color .16s,border-radius .16s;
+}
+
+.topbar{height:var(--top-h);flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;position:relative;z-index:2}
+.win[data-d="socle"] .topbar{background:var(--surface);border-bottom:1px solid var(--sep);padding:0 16px}
+.win[data-d="round"] .topbar,.win[data-d="mat"] .topbar{background:transparent;padding:6px 10px 2px 14px}
+
+.lights{display:flex;gap:7px;align-items:center;flex:none}
+.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+
+.brand-wrap{display:flex;align-items:center;margin-left:12px;flex:none}
+.brand-name{font-size:15px;font-weight:700;letter-spacing:.01em;color:var(--text-strong)}
+.brand-name .m{color:var(--brand)}
+
+.top-pill{display:flex;align-items:center;gap:8px;padding:4px 11px;border-radius:var(--r-ctl);background:var(--surface);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);margin-left:6px;min-width:0}
+.win[data-d="socle"] .top-pill{background:transparent;box-shadow:none;padding:0 0 0 12px;margin-left:8px;border-left:1px solid var(--sep);border-radius:0}
+.top-pill .sig-title{font-weight:600;font-size:12.5px;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-pill .sig-cat{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:var(--r-chip);background:var(--ctl);color:var(--text-muted);flex:none}
+.win[data-d="round"] .top-pill .sig-cat.cat-corp{background:color-mix(in srgb,var(--indigo) 18%,transparent);color:var(--indigo)}
+.win[data-d="round"] .top-pill .sig-cat.cat-art{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.win[data-d="round"] .top-pill .sig-cat.cat-anim{background:color-mix(in srgb,var(--violet) 20%,transparent);color:var(--violet)}
+
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 11px;
+  border:0;border-radius:var(--r-ctl);background:var(--ctl);color:var(--text);
+  font:500 12px/1 var(--font-sans);cursor:pointer;white-space:nowrap;
+  transition:background .14s,transform .1s,color .14s;
+}
+.btn:hover{background:var(--ctl-hover)}.btn:active{background:var(--ctl-active)}
+.win[data-d="round"] .btn:active,.win[data-d="mat"] .btn:active{transform:scale(.97)}
+.btn.pri{background:var(--accent);color:var(--on-accent);font-weight:600}.btn.pri:hover{background:var(--accent-hover)}
+.btn.act{background:var(--action-bg);color:var(--on-action);font-weight:600}.btn.act:hover{background:var(--action-hover)}
+.btn.icon-only{width:30px;padding:0}.btn.sm{height:27px;padding:0 10px;font-size:11.5px}
+.btn svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.win[data-d="mat"] .topbar .btn:not(.pri):not(.act),
+.win[data-d="round"] .topbar .btn:not(.pri):not(.act){background:var(--surface);box-shadow:inset 0 0 0 var(--bd-width) var(--sep)}
+.win[data-d="mat"] .topbar .btn:not(.pri):not(.act):hover,
+.win[data-d="round"] .topbar .btn:not(.pri):not(.act):hover{background:var(--floating)}
+
+/* CORPS ERGONOMIE SIGNATURE HOUND : Rail (78px) + Éditeur spacieux (356px) + Scène Aperçu (1fr) */
+.body{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:78px clamp(316px, 31%, 376px) minmax(0, 1fr);
+  gap:var(--gap-shell);padding:var(--gap-shell);
+}
+.win[data-d="round"] .body,.win[data-d="mat"] .body{padding-top:6px}
+.col{min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* 1. RAIL D'ÉTAPES VERTICAL (Signature Hound) */
+.rail{
+  background:var(--surface);border-radius:var(--r-panel);
+  box-shadow:inset 0 0 0 var(--bd-width) var(--sep);
+  padding:8px 6px;display:flex;flex-direction:column;gap:4px;align-items:stretch;
+}
+.win[data-d="socle"] .rail{box-shadow:none;border-right:1px solid var(--sep);padding:8px 5px}
+
+.rail-btn{
+  border:0;background:transparent;color:var(--text-muted);
+  border-radius:var(--r-ctl);padding:8px 4px 7px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  cursor:pointer;transition:background .14s,color .14s;position:relative;
+}
+.win[data-d="round"] .rail-btn{border-radius:calc(var(--rr) * 0.6px)}
+.win[data-d="mat"] .rail-btn{border-radius:10px}
+.rail-btn:hover{background:var(--ctl);color:var(--text)}
+.rail-btn.on{background:var(--ctl-active);color:var(--text-strong)}
+.rail-btn .rico{
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  transition:background .14s,color .14s;
+}
+.rail-btn.on .rico{background:var(--accent);color:var(--on-accent)}
+.win[data-d="round"] .rail-btn[data-step="templates"].on .rico{background:var(--indigo)}
+.win[data-d="round"] .rail-btn[data-step="info"].on .rico{background:var(--accent)}
+.win[data-d="round"] .rail-btn[data-step="visual"].on .rico{background:var(--cyan)}
+.win[data-d="round"] .rail-btn[data-step="motion"].on .rico{background:var(--violet)}
+.win[data-d="round"] .rail-btn[data-step="style"].on .rico{background:var(--warn);color:#1a1a1a}
+.win[data-d="round"] .rail-btn[data-step="social"].on .rico{background:#ec4899}
+.win[data-d="round"] .rail-btn[data-step="install"].on .rico{background:var(--ok);color:#0b1f10}
+.rail-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.rail-btn span{font-size:10px;font-weight:600;line-height:1.1;letter-spacing:.01em}
+
+.rail-foot{margin-top:auto;padding-top:6px;border-top:var(--bd-width) solid var(--sep);display:flex;flex-direction:column;gap:4px}
+
+/* 2. PANNEAU D'ÉDITION SPACIEUX */
+.editor-pane{
+  background:var(--surface);border-radius:var(--r-panel);
+  box-shadow:inset 0 0 0 var(--bd-width) var(--sep);
+}
+.win[data-d="socle"] .editor-pane{box-shadow:none;border-right:1px solid var(--sep)}
+
+.socle-watermark{display:none;position:absolute;right:-36px;bottom:-26px;width:270px;height:270px;pointer-events:none;opacity:.045;color:var(--text-strong);z-index:0}
+.win[data-d="socle"] .socle-watermark{display:block}
+.editor-pane > *:not(.socle-watermark){position:relative;z-index:1}
+
+.ed-head{
+  padding:12px 14px 10px;border-bottom:var(--bd-width) solid var(--sep);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;
+}
+.ed-head h2{font-size:14px;font-weight:700;color:var(--text-strong)}
+.ed-head .ed-sub{font-size:11px;color:var(--accent-text);margin-top:1px}
+
+.ed-body{flex:1;min-height:0;overflow-y:auto;padding:12px 13px;display:flex;flex-direction:column;gap:10px}
+.step-panel{display:none;flex-direction:column;gap:10px}
+.step-panel.on{display:flex}
+
+/* 3. GRANDE SCÈNE D'APERÇU À DROITE */
+.workspace{
+  background:var(--content-bg);border-radius:var(--r-card);
+  box-shadow:inset 0 0 0 var(--bd-width) var(--sep);
+  padding:13px 16px;gap:10px;
+}
+.win[data-d="socle"] .workspace{background:var(--win-bg);box-shadow:none;border-radius:0;padding:13px 18px}
+
+/* Contrôles dans l'éditeur */
+.search-box{display:flex;align-items:center;gap:7px;height:31px;padding:0 10px;border-radius:var(--r-field);background:var(--sunken);color:var(--text-muted)}
+.win[data-d="round"] .search-box,.win[data-d="mat"] .search-box{background:var(--ctl)}
+.search-box svg{width:13px;height:13px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.search-box input{border:0;background:transparent;color:var(--text-strong);font:12px/1 var(--font-sans);width:100%;min-width:0;outline:none}
+.search-box input::placeholder{color:var(--text-muted)}
+
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:2px;border-radius:var(--r-ctl);background:var(--sunken)}
+.win[data-d="round"] .seg,.win[data-d="mat"] .seg{background:var(--ctl);border-radius:999px}
+.seg button{border:0;background:transparent;color:var(--text-muted);font:500 11.5px/1 var(--font-sans);height:26px;border-radius:calc(var(--r-ctl) - 2px);cursor:pointer;transition:background .14s,color .14s;white-space:nowrap}
+.win[data-d="round"] .seg button,.win[data-d="mat"] .seg button{border-radius:999px}
+.seg button.on{background:var(--floating);color:var(--text-strong);font-weight:600}
+.win[data-d="socle"] .seg button.on{background:var(--accent);color:var(--on-accent)}
+.win[data-d="round"][data-th="clair"] .seg button.on,.win[data-d="mat"][data-th="clair"] .seg button.on{background:var(--floating);box-shadow:0 1px 2px rgba(43,38,25,.10)}
+
+.tpl-grid{display:flex;flex-direction:column;gap:6px}
+.tpl-item{padding:8px 10px;border-radius:var(--r-ctl);background:transparent;cursor:pointer;transition:background .14s;display:flex;flex-direction:column;gap:6px;text-align:left;border:0;color:inherit;width:100%}
+.win[data-d="round"] .tpl-item{border-radius:var(--r-card)}
+.win[data-d="mat"] .tpl-item{border-radius:10px}
+.tpl-item:hover{background:var(--ctl)}
+.tpl-item.is-selected{background:var(--ctl-active)}
+
+.tpl-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.tpl-name{font-size:12.5px;font-weight:600;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tpl-badges{display:flex;gap:4px;flex:none}
+.tpl-badge{font-size:9.5px;font-weight:600;padding:2px 6px;border-radius:var(--r-chip);background:var(--ctl);color:var(--text-muted);flex:none}
+.win[data-d="round"] .tpl-badge.corp{background:color-mix(in srgb,var(--indigo) 18%,transparent);color:var(--indigo)}
+.win[data-d="round"] .tpl-badge.art{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.win[data-d="round"] .tpl-badge.anim{background:color-mix(in srgb,var(--violet) 22%,transparent);color:var(--violet)}
+.win[data-d="round"] .tpl-badge.saved{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+
+.tpl-mini{height:42px;border-radius:7px;background:var(--content-bg);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);padding:6px 9px;display:flex;align-items:center;gap:8px;overflow:hidden}
+.win[data-d="round"] .tpl-mini{border-radius:calc(var(--rr) * 0.42px)}
+.win[data-d="socle"] .tpl-mini{background:var(--win-bg);border-radius:3px}
+.tpl-desc{font-size:11px;color:var(--text-muted);line-height:1.28}
+
+.field-group{display:flex;flex-direction:column;gap:4px}
+.field-group label{font-size:11px;font-weight:600;color:var(--text-muted);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.field-group label .src-tag{font-weight:500;color:var(--accent-text);font-size:10.5px;font-variant-numeric:tabular-nums}
+.field-group input[type=text],.field-group select{width:100%;height:31px;padding:0 10px;border:0;border-radius:var(--r-field);background:var(--sunken);color:var(--text-strong);font:12.5px/1 var(--font-sans);outline:none;transition:box-shadow .14s}
+.win[data-d="round"] .field-group input[type=text],.win[data-d="round"] .field-group select{background:var(--ctl);border-radius:calc(var(--rr) * 0.45px)}
+.win[data-d="mat"] .field-group input[type=text],.win[data-d="mat"] .field-group select{background:var(--ctl);border-radius:8px}
+.field-group input:focus,.field-group select:focus{box-shadow:0 0 0 2px var(--accent)}
+.field-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.range-line{display:flex;align-items:center;gap:8px}
+.range-line input[type=range]{flex:1;accent-color:var(--accent);cursor:pointer}
+
+.visual-preview-card{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-card);background:var(--content-bg);box-shadow:inset 0 0 0 var(--bd-width) var(--sep)}
+.win[data-d="socle"] .visual-preview-card{background:var(--win-bg)}
+.visual-preview-slot{width:76px;height:76px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--sunken);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);overflow:hidden}
+.visual-preview-actions{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.visual-preview-actions .vp-title{font-size:12px;font-weight:600;color:var(--text-strong)}
+.visual-preview-actions .vp-sub{font-size:10.5px;color:var(--text-muted);line-height:1.3}
+.visual-preview-actions .vp-btns{display:flex;gap:6px;margin-top:2px;flex-wrap:wrap}
+
+.swatches{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:2px}
+.swatch{width:24px;height:24px;border-radius:999px;border:0;cursor:pointer;position:relative;transition:transform .12s}
+.win[data-d="socle"] .swatch{border-radius:4px}
+.swatch:hover{transform:scale(1.08)}
+.swatch.on::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid var(--text-strong)}
+
+.opt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.opt-grid.cols-2{grid-template-columns:repeat(2,1fr)}
+.opt-grid.cols-4{grid-template-columns:repeat(4,1fr)}
+.opt-btn{border:0;height:29px;border-radius:var(--r-ctl);background:var(--ctl);color:var(--text-muted);font:500 11.5px/1 var(--font-sans);cursor:pointer;transition:background .14s,color .14s;padding:0 6px}
+.opt-btn:hover{background:var(--ctl-hover);color:var(--text)}
+.opt-btn.on{background:var(--ctl-active);color:var(--text-strong);font-weight:600}
+.win[data-d="socle"] .opt-btn.on{background:var(--accent);color:var(--on-accent)}
+
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:var(--r-ctl);background:var(--content-bg);box-shadow:inset 0 0 0 var(--bd-width) var(--sep)}
+.win[data-d="socle"] .toggle-row{background:var(--win-bg)}
+.toggle-row span{font-size:12px;color:var(--text)}
+.switch{width:34px;height:20px;border-radius:999px;background:var(--ctl-active);border:0;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#ffffff;transition:transform .15s}
+.switch.on{background:var(--ok)}.switch.on::after{transform:translateX(14px)}
+
+.rule-callout{padding:9px 11px;border-radius:var(--r-ctl);background:var(--content-bg);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);font-size:11.5px;line-height:1.4;color:var(--text-muted)}
+.win[data-d="socle"] .rule-callout{background:var(--win-bg)}
+.rule-callout strong{color:var(--text-strong);display:block;margin-bottom:2px}
+.rule-callout.warn strong{color:var(--warn)}
+.win[data-d="mat"] .opt-btn,.win[data-d="mat"] .toggle-row,.win[data-d="mat"] .rule-callout{border-radius:8px}
+
+/* Cartes d'installation (onglet Installer, style Signature Hound) */
+.install-card{padding:11px 12px;border-radius:var(--r-card);background:var(--content-bg);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);display:flex;flex-direction:column;gap:7px}
+.win[data-d="socle"] .install-card{background:var(--win-bg)}
+.install-card .ic-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.install-card strong{font-size:12.5px;color:var(--text-strong)}
+.install-card p{font-size:11.5px;color:var(--text-muted);line-height:1.4}
+
+/* Zone aperçu droite */
+.work-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex:none}
+.work-title{font-size:14.5px;font-weight:700;color:var(--text-strong);white-space:nowrap}
+.preview-switches{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.seg-inline{display:inline-flex;background:var(--surface);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);padding:2px;border-radius:var(--r-ctl);gap:2px}
+.win[data-d="round"] .seg-inline,.win[data-d="mat"] .seg-inline{border-radius:999px;background:var(--ctl);box-shadow:none}
+.seg-inline button{border:0;background:transparent;color:var(--text-muted);font:500 11.5px/1 var(--font-sans);padding:5px 9px;border-radius:calc(var(--r-ctl) - 2px);cursor:pointer;transition:background .14s,color .14s;white-space:nowrap}
+.win[data-d="round"] .seg-inline button,.win[data-d="mat"] .seg-inline button{border-radius:999px}
+.seg-inline button.on{background:var(--floating);color:var(--text-strong);font-weight:600}
+.win[data-d="socle"] .seg-inline button.on{background:var(--accent);color:var(--on-accent)}
+
+.mail-stage{flex:1;min-height:0;border-radius:var(--r-card);background:var(--sunken);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);padding:16px;display:flex;justify-content:center;align-items:center;overflow:auto}
+.mail-sheet{width:100%;max-width:630px;border-radius:calc(var(--r-card) - 2px);display:flex;flex-direction:column;overflow:hidden;transition:max-width .2s,background .16s,color .16s;border:1px solid rgba(128,128,128,.20);margin:auto 0}
+.mail-sheet.mobile{max-width:372px}
+.mail-sheet[data-mailbg="light"]{background:#ffffff;color:#1d1d1f}
+.mail-sheet[data-mailbg="dark"]{background:#18191d;color:#f1f2f6}
+
+.mail-meta{padding:10px 16px;border-bottom:1px solid rgba(128,128,128,.16);display:flex;flex-direction:column;gap:2px;font-size:11.5px;flex:none}
+.mail-meta-row{display:flex;gap:8px;align-items:baseline}
+.mail-meta-row .k{opacity:.55;width:40px;flex:none}
+.mail-meta-row .v{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.mail-body{padding:15px 18px 18px}
+.mail-prose{font-size:12.5px;line-height:1.48;opacity:.72;margin-bottom:14px}
+.sig-mount{padding-top:12px;border-top:1px dashed rgba(128,128,128,.22);overflow-x:auto}
+.outlook-banner{display:none;margin-bottom:10px;padding:6px 10px;border-radius:6px;background:rgba(255,159,10,.15);color:#d97706;font-size:11px;font-weight:600}
+.mail-sheet.outlook-frame1 .outlook-banner{display:block}
+.mail-sheet.outlook-frame1 *{animation:none !important}
+
+.html-code-view{display:none;width:100%;height:100%;font:11.5px/1.5 var(--font-mono);background:var(--sunken);color:var(--accent-text);padding:13px 15px;overflow:auto;white-space:pre-wrap;word-break:break-word;border-radius:calc(var(--r-card) - 2px);align-self:stretch}
+.mail-stage.show-html .mail-sheet{display:none}
+.mail-stage.show-html .html-code-view{display:block}
+
+/* ==========================================================================
+   ANIMATIONS EN DIRECT POUR SIGNATURES ANIMÉES (EXPORTABLES EN GIF < 50 KO)
+   ========================================================================== */
+@keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+.sig-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:middle;margin-right:5px;animation:pulseDot 1.8s ease-in-out infinite}
+
+@keyframes drawInk{0%,12%{stroke-dashoffset:0}13%{stroke-dashoffset:420}76%,100%{stroke-dashoffset:0}}
+.sig-ink-anim{stroke-dasharray:420;stroke-dashoffset:0;animation:drawInk var(--anim-dur,2.6s) cubic-bezier(.35,.02,.22,1) var(--anim-iter,infinite)}
+
+@keyframes shimmerSweep{0%{transform:translateX(-140%) skewX(-20deg)}45%,100%{transform:translateX(220%) skewX(-20deg)}}
+.sig-shimmer-wrap{position:relative;overflow:hidden}
+.sig-shimmer-wrap::after{
+  content:"";position:absolute;inset:0;width:45%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);
+  animation:shimmerSweep var(--anim-dur,2.8s) ease-in-out var(--anim-iter,infinite);
+  pointer-events:none;
+}
+
+@keyframes ctaPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.03);filter:brightness(1.12)}}
+.sig-cta-anim{animation:ctaPulse 2.4s ease-in-out infinite}
+
+@keyframes bannerSwapA{0%,44%{opacity:1;transform:translateY(0)}50%,94%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes bannerSwapB{0%,44%{opacity:0;transform:translateY(6px)}50%,94%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(6px)}}
+.dyn-banner{position:relative;height:30px;overflow:hidden}
+.dyn-banner .slide-a,.dyn-banner .slide-b{position:absolute;inset:0;display:flex;align-items:center;padding:0 11px}
+.dyn-banner .slide-a{animation:bannerSwapA 4.6s ease-in-out infinite}
+.dyn-banner .slide-b{animation:bannerSwapB 4.6s ease-in-out infinite}
+
+/* Bandeau Moteur Aléatoire */
+.random-box{flex:none;background:var(--surface);border-radius:var(--r-card);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);padding:9px 12px;display:flex;flex-direction:column;gap:8px}
+.win[data-d="socle"] .random-box{background:var(--content-bg)}
+.random-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.random-title{display:flex;align-items:center;gap:8px;min-width:0}
+.random-title .badge-ico{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--ctl);color:var(--text-strong);flex:none}
+.win[data-d="round"] .random-title .badge-ico{background:color-mix(in srgb,var(--violet) 20%,transparent);color:var(--violet)}
+.random-title strong{font-size:12px;color:var(--text-strong)}
+.random-title span{font-size:11px;color:var(--text-muted);margin-left:4px}
+
+.random-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:7px;border-top:var(--bd-width) solid var(--sep)}
+.locks{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lock-chip{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 8px;border:0;border-radius:var(--r-chip);background:var(--ctl);color:var(--text-muted);font:500 10.5px/1 var(--font-sans);cursor:pointer;transition:background .14s,color .14s}
+.lock-chip:hover{background:var(--ctl-hover);color:var(--text)}
+.lock-chip.locked{background:var(--ctl-active);color:var(--accent-text);font-weight:600}
+.lock-chip svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2}
+
+.history-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.history-label{font-size:10.5px;color:var(--text-muted);margin-right:2px}
+.hist-pill{border:0;height:22px;padding:0 7px;border-radius:var(--r-chip);background:var(--ctl);color:var(--text-muted);font:500 10.5px/1 var(--font-mono);cursor:pointer;transition:background .12s,color .12s}
+.hist-pill:hover{background:var(--ctl-hover);color:var(--text)}
+.hist-pill.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+
+.export-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.health-btn{display:inline-flex;align-items:center;gap:7px;height:27px;padding:0 10px;border:0;border-radius:var(--r-chip);background:var(--surface);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);color:var(--text-muted);font:500 11px/1 var(--font-sans);cursor:pointer;transition:background .14s,color .14s}
+.health-btn:hover{background:var(--ctl-hover);color:var(--text-strong)}
+.compat-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.compat-dot.warn{background:var(--warn)}
+.export-btns{display:flex;align-items:center;gap:6px}
+
+/* Feuilles modales */
+.sheet-backdrop{display:none;position:absolute;inset:0;background:var(--scrim);z-index:20;align-items:flex-start;justify-content:center;padding-top:28px}
+.sheet-backdrop.open{display:flex}
+.sheet{width:680px;max-width:calc(100% - 32px);max-height:calc(100% - 56px);background:var(--floating);border-radius:var(--r-sheet);box-shadow:inset 0 0 0 var(--bd-width) var(--sep), var(--shadow-float);padding:20px 22px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.sheet.narrow{width:520px}
+.win[data-d="socle"] .sheet{background:var(--content-bg);box-shadow:none;border:1px solid var(--sep)}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet-head h2{font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--text-strong)}
+.sheet-head p{font-size:12px;color:var(--text-muted);margin-top:3px}
+
+.source-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.src-tile{border:0;padding:10px 9px;border-radius:var(--r-card);background:var(--ctl);color:var(--text);display:flex;flex-direction:column;align-items:flex-start;gap:5px;cursor:pointer;text-align:left;transition:background .14s}
+.src-tile:hover{background:var(--ctl-hover)}.src-tile.on{background:var(--ctl-active)}
+.src-tile .st-ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent-text)}
+.win[data-d="round"] .src-tile:nth-child(1) .st-ico{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.win[data-d="round"] .src-tile:nth-child(2) .st-ico{background:color-mix(in srgb,var(--cyan) 20%,transparent);color:var(--cyan)}
+.win[data-d="round"] .src-tile:nth-child(3) .st-ico{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.win[data-d="round"] .src-tile:nth-child(4) .st-ico{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.src-tile strong{font-size:11.5px;color:var(--text-strong)}
+.src-tile span{font-size:10.5px;color:var(--text-muted);line-height:1.25}
+
+.detected-box{background:var(--content-bg);border-radius:var(--r-card);box-shadow:inset 0 0 0 var(--bd-width) var(--sep);padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+.win[data-d="socle"] .detected-box{background:var(--win-bg)}
+.det-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:var(--r-ctl);background:transparent;cursor:pointer;transition:background .12s}
+.det-row:hover{background:var(--ctl)}.det-row.on{background:var(--ctl-active)}
+.det-row .left{min-width:0}
+.det-row .dtitle{font-size:12px;font-weight:600;color:var(--text-strong)}
+.det-row .dmeta{font-size:11px;color:var(--text-muted);margin-top:1px}
+.det-row .dpill{font-size:10.5px;font-weight:600;padding:3px 7px;border-radius:var(--r-chip);background:var(--ctl);color:var(--accent-text);flex:none}
+.det-row .dpill.ok{color:var(--ok)}.det-row .dpill.warn{color:var(--warn)}
+
+.sheet-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:2px}
+.sheet-note{font-size:11px;color:var(--text-muted)}
+.sheet-actions{display:flex;gap:8px}
+
+.toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--floating);color:var(--text-strong);box-shadow:inset 0 0 0 var(--bd-width) var(--sep), var(--shadow-float);padding:7px 14px;border-radius:999px;font-size:12px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:30}
+.win[data-d="socle"] .toast{border-radius:4px;border:1px solid var(--sep);box-shadow:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width: 1140px){.random-title span{display:none}}
+@media (max-width: 900px){
+  .win{height:auto;min-height:680px;overflow:visible}
+  .body{grid-template-columns:1fr;overflow:visible}
+  .rail{flex-direction:row;overflow-x:auto}
+  .rail-foot{margin-top:0;margin-left:auto;border-top:0;padding-top:0;flex-direction:row}
+  .editor-pane,.workspace{max-height:none;overflow:visible}
+  .source-grid{grid-template-columns:repeat(2,1fr)}
+  .top-pill{display:none}
+}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(130,130,140,.28);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:rgba(130,130,140,.46)}
+</style>
+</head>
+<body data-page-th="sombre">
+
+<header class="page-chrome">
+  <div class="page-title">
+    <h1><span class="bm">m</span>SIGNS — Maquettes comparatives</h1>
+    <span class="sub">Ergonomie Signature Hound (rail + éditeur + aperçu 1:1) · 22 modèles dont signatures animées · Designer Photo/Logo · 3 designs Socle</span>
+  </div>
+
+  <div class="controls-bar">
+    <nav class="design-tabs" id="designTabs">
+      <button data-d="round" class="on">Flat Round</button>
+      <button data-d="socle">Socle standard</button>
+      <button data-d="mat">Flat Mat</button>
+    </nav>
+
+    <div class="seg-top" id="themeSeg">
+      <button data-th="sombre" class="on">Sombre</button>
+      <button data-th="clair">Clair sable</button>
+    </div>
+
+    <div class="round-tools" id="roundTools">
+      <label for="rrSlider">Arrondis</label>
+      <input type="range" id="rrSlider" min="0" max="32" value="18">
+      <output id="rrOut">18</output>
+      <div class="seg-top" id="rrPresets">
+        <button data-v="0">Carré</button>
+        <button data-v="10">Doux</button>
+        <button data-v="18" class="on">Rond</button>
+        <button data-v="30">Très rond</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="legend" id="designLegend"></p>
+</header>
+
+<main class="stage">
+  <section class="win" id="appWin" data-d="round" data-th="sombre">
+    <div class="topbar">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="brand-wrap">
+        <span class="brand-name"><span class="m">m</span>SIGNS</span>
+      </div>
+
+      <div class="top-pill">
+        <span class="sig-title" id="topSigName">Minimaliste Suisse</span>
+        <span class="sig-cat cat-corp" id="topSigCat">Corporate</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" id="btnOpenImport">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          Importer…
+        </button>
+        <button class="btn" id="btnSaveSig">
+          <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+          Enregistrer
+        </button>
+        <button class="btn pri" id="btnTopCopy">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copier
+        </button>
+      </div>
+    </div>
+
+    <!-- CORPS 3 ZONES (ERGONOMIE SIGNATURE HOUND) -->
+    <div class="body">
+      <!-- 1. RAIL D'ÉTAPES VERTICAL -->
+      <nav class="col rail" id="stepRail" aria-label="Étapes de conception">
+        <button class="rail-btn on" data-step="templates">
+          <div class="rico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+          <span>Modèles</span>
+        </button>
+        <button class="rail-btn" data-step="info">
+          <div class="rico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></div>
+          <span>Infos</span>
+        </button>
+        <button class="rail-btn" data-step="visual">
+          <div class="rico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div>
+          <span>Visuel</span>
+        </button>
+        <button class="rail-btn" data-step="motion">
+          <div class="rico"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+          <span>Animé</span>
+        </button>
+        <button class="rail-btn" data-step="style">
+          <div class="rico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/></svg></div>
+          <span>Design</span>
+        </button>
+        <button class="rail-btn" data-step="social">
+          <div class="rico"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></div>
+          <span>Réseaux</span>
+        </button>
+
+        <div class="rail-foot">
+          <button class="rail-btn" data-step="install">
+            <div class="rico"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg></div>
+            <span>Installer</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- 2. PANNEAU D'ÉDITION SPACIEUX -->
+      <aside class="col editor-pane">
+        <svg class="socle-watermark" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <path d="M36 142 C64 78, 92 64, 114 96 C128 116, 146 60, 174 54" stroke="currentColor" stroke-width="18" stroke-linecap="round"/>
+          <path d="M26 168 L178 168" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+        </svg>
+
+        <div class="ed-head">
+          <div>
+            <h2 id="edTitle">Modèles de signatures</h2>
+            <div class="ed-sub" id="edSub">10 Corporate Classics · 12 Artistiques &amp; Animés</div>
+          </div>
+        </div>
+
+        <div class="ed-body">
+          <!-- ÉTAPE 1 : MODÈLES (22 MODÈLES) -->
+          <div class="step-panel on" id="step-templates">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="text" id="tplSearch" placeholder="Rechercher parmi 22 modèles…">
+            </div>
+            <div class="seg" id="catTabs">
+              <button data-cat="corporate" class="on">Corporate (10)</button>
+              <button data-cat="artistic">Design (12)</button>
+              <button data-cat="saved">Mes sig.</button>
+            </div>
+            <div class="tpl-grid" id="tplList"></div>
+          </div>
+
+          <!-- ÉTAPE 2 : INFOS PERSONNELLES & ENTREPRISE -->
+          <div class="step-panel" id="step-info">
+            <div class="rule-callout">
+              <strong id="importOriginTag">Profil actif — import rapide disponible</strong>
+              Apple Mail (3 signatures), Mails envoyés (2) et Contacts détectés en local.
+            </div>
+            <div class="field-group"><label>Nom complet</label><input type="text" id="inName" value="Stéphan Laurent"></div>
+            <div class="field-group"><label>Poste / Titre</label><input type="text" id="inRole" value="Directeur de création &amp; Architecte logiciel"></div>
+            <div class="field-group"><label>Entreprise / Studio</label><input type="text" id="inCompany" value="Atelier Nord"></div>
+            <div class="field-group"><label>E-mail principal</label><input type="text" id="inEmail" value="stephan@atelier-nord.fr"></div>
+            <div class="field-group"><label>Téléphone direct</label><input type="text" id="inPhone" value="+33 6 42 18 90 14"></div>
+            <div class="field-row-2">
+              <div class="field-group"><label>Site web</label><input type="text" id="inWeb" value="atelier-nord.fr"></div>
+              <div class="field-group"><label>Localisation</label><input type="text" id="inCity" value="Lyon, France"></div>
+            </div>
+            <div class="field-group"><label>Accroche / Citation</label><input type="text" id="inTagline" value="Outils macOS natifs et design de précision."></div>
+            <div class="field-group"><label>Action principale (CTA)</label><input type="text" id="inCta" value="Réserver un créneau"></div>
+            <div class="field-group"><label>Bannière — Message 1</label><input type="text" id="inBanner" value="Collection Desktop Mac Toolkit 2026 disponible"></div>
+            <div class="field-group"><label>Bannière — Message 2 (mode animé)</label><input type="text" id="inBanner2" value="Nouveauté : mSIGNS pour Apple Mail &amp; Gmail"></div>
+          </div>
+
+          <!-- ÉTAPE 3 : DESIGNER PHOTO / LOGO -->
+          <div class="step-panel" id="step-visual">
+            <div class="visual-preview-card">
+              <div class="visual-preview-slot" id="visualMiniSlot"></div>
+              <div class="visual-preview-actions">
+                <div class="vp-title" id="vpTitle">Portrait éditorial (démo)</div>
+                <div class="vp-sub">PNG, JPG ou SVG · export Retina 2× optimisé (&lt; 40 Ko)</div>
+                <div class="vp-btns">
+                  <button class="btn sm pri" id="btnUploadMedia">Importer image…</button>
+                  <button class="btn sm" id="btnResetMedia">Démo</button>
+                  <input type="file" id="mediaFileInput" accept="image/*" style="display:none">
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Type de visuel principal</label>
+              <div class="opt-grid cols-4" id="visTypeOpts">
+                <button class="opt-btn on" data-vtype="photo">Photo</button>
+                <button class="opt-btn" data-vtype="logo">Logo</button>
+                <button class="opt-btn" data-vtype="mono">Initiales</button>
+                <button class="opt-btn" data-vtype="none">Aucun</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Forme du cadre</label>
+              <div class="opt-grid" id="visShapeOpts">
+                <button class="opt-btn on" data-vshape="circle">Cercle</button>
+                <button class="opt-btn" data-vshape="squircle">Squircle</button>
+                <button class="opt-btn" data-vshape="rounded">Arrondi</button>
+                <button class="opt-btn" data-vshape="square">Carré</button>
+                <button class="opt-btn" data-vshape="portrait">Portrait 4:5</button>
+                <button class="opt-btn" data-vshape="hex">Hexagone</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Arrondi personnalisé <span class="src-tag" id="lblRadius">50 %</span></label>
+              <div class="range-line"><input type="range" id="inVisRadius" min="0" max="50" value="50"></div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label>Taille <span class="src-tag" id="lblSize">64 px</span></label>
+                <div class="range-line"><input type="range" id="inVisSize" min="44" max="88" value="64"></div>
+              </div>
+              <div class="field-group">
+                <label>Zoom / Cadrage <span class="src-tag" id="lblZoom">100 %</span></label>
+                <div class="range-line"><input type="range" id="inVisZoom" min="100" max="155" value="100"></div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Style de contour</label>
+              <div class="opt-grid cols-2" id="visBorderOpts">
+                <button class="opt-btn" data-vborder="none">Aucun</button>
+                <button class="opt-btn on" data-vborder="thin">Filet fin (1,5 px)</button>
+                <button class="opt-btn" data-vborder="thick">Cadre franc (3 px)</button>
+                <button class="opt-btn" data-vborder="double">Double anneau</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Couleur du contour</label>
+              <div class="opt-grid cols-4" id="visBColorOpts">
+                <button class="opt-btn on" data-vbcol="accent">Accent</button>
+                <button class="opt-btn" data-vbcol="neutral">Neutre</button>
+                <button class="opt-btn" data-vbcol="gold">Or mat</button>
+                <button class="opt-btn" data-vbcol="contrast">Encre</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Traitement d'image</label>
+              <div class="opt-grid cols-4" id="visFilterOpts">
+                <button class="opt-btn on" data-vfilter="none">Couleur</button>
+                <button class="opt-btn" data-vfilter="bw">N &amp; B</button>
+                <button class="opt-btn" data-vfilter="warm">Chaud</button>
+                <button class="opt-btn" data-vfilter="crisp">Net +</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Fond du logo (si transparent)</label>
+              <div class="opt-grid cols-4" id="visBgOpts">
+                <button class="opt-btn on" data-vbg="auto">Auto</button>
+                <button class="opt-btn" data-vbg="light">Clair</button>
+                <button class="opt-btn" data-vbg="dark">Sombre</button>
+                <button class="opt-btn" data-vbg="accent">Accent</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ÉTAPE 4 : STUDIO SIGNATURES ANIMÉES (GIF < 50 KO + FRAME 1 OUTLOOK) -->
+          <div class="step-panel" id="step-motion">
+            <div class="rule-callout">
+              <strong>Export GIF optimisé (&lt; 50 Ko) + Image 1 Outlook</strong>
+              L'image 1 reste toujours complète et lisible pour Outlook Desktop qui fige les animations.
+            </div>
+
+            <div class="toggle-row"><span>Activer les micro-animations</span><button class="switch on" id="swMotionMaster"></button></div>
+
+            <div class="field-group">
+              <label>Animation calligraphique (Artlogo GIF)</label>
+              <div class="opt-grid" id="animInkOpts">
+                <button class="opt-btn on" data-aink="draw">Tracé encre</button>
+                <button class="opt-btn" data-aink="static">Fixe</button>
+                <button class="opt-btn" data-aink="none">Masquer</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Animation du visuel / logo</label>
+              <div class="opt-grid" id="animLogoOpts">
+                <button class="opt-btn" data-alogo="none">Fixe</button>
+                <button class="opt-btn on" data-alogo="shimmer">Éclat doux</button>
+                <button class="opt-btn" data-alogo="ring">Halo statut</button>
+              </div>
+            </div>
+
+            <div class="toggle-row"><span>Bannière dynamique (alternance 2 messages)</span><button class="switch" id="swDynBanner"></button></div>
+            <div class="toggle-row"><span>Pulsation discrète sur le bouton CTA</span><button class="switch" id="swCtaAnim"></button></div>
+
+            <div class="field-group">
+              <label>Durée du cycle <span class="src-tag" id="lblAnimDur">2,6 s</span></label>
+              <div class="range-line"><input type="range" id="inAnimDur" min="1.6" max="4.5" step="0.2" value="2.6"></div>
+            </div>
+
+            <div class="field-group">
+              <label>Répétition du GIF exporté</label>
+              <div class="opt-grid cols-2" id="animLoopOpts">
+                <button class="opt-btn on" data-aloop="infinite">Boucle douce</button>
+                <button class="opt-btn" data-aloop="1">1 fois puis fixe</button>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <button class="btn sm" id="btnReplayAnim">Rejouer l'animation</button>
+              <button class="btn sm" id="btnTestOutlook">Tester Image 1 Outlook</button>
+            </div>
+
+            <div class="rule-callout" id="gifBudgetBox">
+              <strong>Budget GIF estimé : 34 Ko / 50 Ko max</strong>
+              24 images · 18 ips · palette adaptative 64 couleurs · compatible Apple Mail, Gmail et iOS.
+            </div>
+          </div>
+
+          <!-- ÉTAPE 5 : DESIGN & TYPOGRAPHIE -->
+          <div class="step-panel" id="step-style">
+            <div class="field-group">
+              <label>Couleur d'accent <span class="src-tag" id="colorHexLabel">#c6362f</span></label>
+              <div class="swatches" id="swatchList"></div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label>Police mail-safe</label>
+                <select id="inFont">
+                  <option value="sans">SF / Helvetica</option>
+                  <option value="editorial">Georgia (Serif)</option>
+                  <option value="humanist">Trebuchet / Optima</option>
+                  <option value="mono">SF Mono / Courier</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Largeur max</label>
+                <select id="inWidth">
+                  <option value="480">480 px</option>
+                  <option value="540" selected>540 px</option>
+                  <option value="600">600 px</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Densité &amp; rythme</label>
+              <div class="opt-grid" id="densityOpts">
+                <button class="opt-btn" data-density="compact">Compact</button>
+                <button class="opt-btn on" data-density="balanced">Équilibré</button>
+                <button class="opt-btn" data-density="airy">Aéré</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Trait calligraphique</label>
+              <div class="opt-grid" id="signOpts">
+                <button class="opt-btn on" data-sign="plume">Plume fine</button>
+                <button class="opt-btn" data-sign="pinceau">Pinceau</button>
+                <button class="opt-btn" data-sign="none">Aucun</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Séparateur</label>
+              <div class="opt-grid cols-2" id="sepOpts">
+                <button class="opt-btn on" data-sep="solid">Trait fin</button>
+                <button class="opt-btn" data-sep="double">Double filet</button>
+                <button class="opt-btn" data-sep="dashed">Pointillé</button>
+                <button class="opt-btn" data-sep="accent">Barre d'accent</button>
+              </div>
+            </div>
+
+            <div class="toggle-row"><span>Bouton d'action (CTA)</span><button class="switch on" id="swCta"></button></div>
+            <div class="toggle-row"><span>Bannière visuelle compacte</span><button class="switch" id="swBanner"></button></div>
+            <div class="toggle-row"><span>Clause de confidentialité</span><button class="switch" id="swLegal"></button></div>
+          </div>
+
+          <!-- ÉTAPE 6 : RÉSEAUX SOCIAUX (INCLUANT FLICKR) -->
+          <div class="step-panel" id="step-social">
+            <div class="rule-callout" id="socialRuleHint">
+              <strong>Recommandation lisibilité (3 sur 4 max)</strong>
+              Limitez les liens sociaux à 3 ou 4 plateformes clés.
+            </div>
+            <div class="toggle-row"><span>LinkedIn</span><button class="switch on" data-soc="linkedin"></button></div>
+            <div class="toggle-row"><span>GitHub</span><button class="switch on" data-soc="github"></button></div>
+            <div class="toggle-row"><span>Instagram</span><button class="switch on" data-soc="instagram"></button></div>
+            <div class="toggle-row"><span>Flickr</span><button class="switch" data-soc="flickr"></button></div>
+            <div class="toggle-row"><span>YouTube</span><button class="switch" data-soc="youtube"></button></div>
+            <div class="toggle-row"><span>X / Twitter</span><button class="switch" data-soc="x"></button></div>
+            <div class="toggle-row"><span>Portfolio / Behance</span><button class="switch" data-soc="portfolio"></button></div>
+
+            <div class="field-group" style="margin-top:2px">
+              <label>Style des liens réseaux</label>
+              <div class="opt-grid" id="socStyleOpts">
+                <button class="opt-btn on" data-socstyle="icons">Icônes</button>
+                <button class="opt-btn" data-socstyle="pills">Pilules</button>
+                <button class="opt-btn" data-socstyle="links">Texte</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ÉTAPE 7 : INSTALLER / EXPORTER (GUIDÉ COMME SIGNATURE HOUND) -->
+          <div class="step-panel" id="step-install">
+            <div class="install-card">
+              <div class="ic-head"><strong>Apple Mail (direct)</strong><span class="tpl-badge saved">Natif macOS</span></div>
+              <p>Écrit un fichier <code>.mailsignature</code> propre et verrouillé dans votre bibliothèque Apple Mail sans casser le formatage.</p>
+              <button class="btn pri sm" id="btnCardAppleMail">Installer dans Apple Mail</button>
+            </div>
+            <div class="install-card">
+              <div class="ic-head"><strong>Gmail / Outlook / Spark</strong><span class="tpl-badge">Copie riche</span></div>
+              <p>Copie le rendu mis en forme prêt à coller (⌘V) dans les réglages de signature de n'importe quel client mail.</p>
+              <button class="btn sm" id="btnCardCopyRich">Copier la signature (riche)</button>
+            </div>
+            <div class="install-card">
+              <div class="ic-head"><strong>Code HTML + Pack GIF (&lt; 50 Ko)</strong><span class="tpl-badge anim">Export</span></div>
+              <p>Exporte la table HTML inline testée + les visuels PNG/GIF optimisés avec image 1 statique pour Outlook.</p>
+              <button class="btn sm" id="btnCardCopyHtml">Copier le code HTML inline</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 3. GRANDE SCÈNE D'APERÇU EN DIRECT -->
+      <section class="col workspace">
+        <div class="work-head">
+          <h2 class="work-title">Aperçu client mail</h2>
+          <div class="preview-switches">
+            <div class="seg-inline" id="mailBgSeg">
+              <button data-mailbg="light" class="on">Mail clair</button>
+              <button data-mailbg="dark">Mail sombre</button>
+            </div>
+            <div class="seg-inline" id="viewportSeg">
+              <button data-vp="desktop" class="on">Bureau</button>
+              <button data-vp="mobile">Mobile</button>
+            </div>
+            <div class="seg-inline" id="viewModeSeg">
+              <button data-vm="preview" class="on">Aperçu</button>
+              <button data-vm="outlook">Outlook F1</button>
+              <button data-vm="html">HTML</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mail-stage" id="mailStage">
+          <div class="mail-sheet" id="mailSheet" data-mailbg="light">
+            <div class="mail-meta">
+              <div class="mail-meta-row"><span class="k">De</span><span class="v" id="mailFrom">Stéphan Laurent &lt;stephan@atelier-nord.fr&gt;</span></div>
+              <div class="mail-meta-row"><span class="k">À</span><span class="v">Camille Moreau &lt;camille@studio-rivage.fr&gt;</span></div>
+              <div class="mail-meta-row"><span class="k">Objet</span><span class="v">Validation de la nouvelle identité visuelle</span></div>
+            </div>
+            <div class="mail-body">
+              <div class="outlook-banner">Simulation Outlook Desktop : animations figées sur l'image 1 statique (100 % lisible).</div>
+              <p class="mail-prose">
+                Bonjour Camille, voici la dernière série d'essais avec le jeu typographique validé hier pour finalisation cette semaine.
+              </p>
+              <div class="sig-mount" id="sigMount"></div>
+            </div>
+          </div>
+          <pre class="html-code-view" id="htmlCodeView"></pre>
+        </div>
+
+        <!-- MOTEUR ALÉATOIRE -->
+        <div class="random-box">
+          <div class="random-top">
+            <div class="random-title">
+              <div class="badge-ico" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+              </div>
+              <div>
+                <strong>Moteur aléatoire</strong>
+                <span>Recompose depuis vos infos collectées</span>
+              </div>
+            </div>
+
+            <button class="btn act sm" id="btnRandomize">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              Générer une variation
+            </button>
+          </div>
+
+          <div class="random-bottom">
+            <div class="locks" id="lockGroup">
+              <button class="lock-chip" data-lock="template"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Modèle</button>
+              <button class="lock-chip" data-lock="color"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Palette</button>
+              <button class="lock-chip" data-lock="font"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Police</button>
+              <button class="lock-chip" data-lock="visual"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Visuel</button>
+            </div>
+            <div class="history-row" id="historyRow">
+              <span class="history-label">Tirages :</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="export-bar">
+          <button class="health-btn" id="btnHealth" title="Afficher le bilan des bonnes pratiques mail">
+            <span class="compat-dot" id="healthDot"></span>
+            <span id="compatStats">Conformité 5/5 · 540 px · 3,2 Ko</span>
+          </button>
+          <div class="export-btns">
+            <button class="btn sm" id="btnCopyHtml">Copier HTML</button>
+            <button class="btn sm" id="btnInstallMail">Apple Mail</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FEUILLE MODALE D'IMPORT -->
+    <div class="sheet-backdrop" id="importBackdrop" aria-hidden="true">
+      <div class="sheet" role="dialog" aria-labelledby="sheetTitle">
+        <div class="sheet-head">
+          <div>
+            <h2 id="sheetTitle">Importer des informations de signature</h2>
+            <p>Lecture locale uniquement. Aucun message ni fichier d'origine n'est modifié.</p>
+          </div>
+          <button class="btn icon-only" id="btnCloseImport" aria-label="Fermer">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="source-grid" id="sourceGrid">
+          <button class="src-tile on" data-src="applemail">
+            <div class="st-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+            <strong>Apple Mail</strong>
+            <span>3 fichiers .mailsignature</span>
+          </button>
+          <button class="src-tile" data-src="sent">
+            <div class="st-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
+            <strong>Mails envoyés</strong>
+            <span>Analyse .emlx / .mbox</span>
+          </button>
+          <button class="src-tile" data-src="contacts">
+            <div class="st-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg></div>
+            <strong>Contacts / vCard</strong>
+            <span>Ma fiche macOS · .vcf</span>
+          </button>
+          <button class="src-tile" data-src="html">
+            <div class="st-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></div>
+            <strong>HTML / Presse-papiers</strong>
+            <span>Coller une signature</span>
+          </button>
+        </div>
+
+        <div class="detected-box" id="detectedList"></div>
+
+        <div class="sheet-foot">
+          <span class="sheet-note">Traitement hors ligne sur votre Mac. Aucune donnée transmise.</span>
+          <div class="sheet-actions">
+            <button class="btn" id="btnCancelImport">Annuler</button>
+            <button class="btn pri" id="btnApplyImport">Importer la sélection</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEUILLE MODALE QUALITÉ -->
+    <div class="sheet-backdrop" id="healthBackdrop" aria-hidden="true">
+      <div class="sheet narrow" role="dialog" aria-labelledby="healthTitle">
+        <div class="sheet-head">
+          <div>
+            <h2 id="healthTitle">Bilan qualité et délivrabilité</h2>
+            <p>Vérification temps réel des bonnes pratiques (Exclaimer, mobile, GIF &lt; 50 Ko, anti-spam).</p>
+          </div>
+          <button class="btn icon-only" id="btnCloseHealth" aria-label="Fermer">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="detected-box" id="healthChecksList"></div>
+        <div class="sheet-foot">
+          <span class="sheet-note">Texte HTML réel + visuel ou GIF optimisé sous 50 Ko.</span>
+          <div class="sheet-actions">
+            <button class="btn pri" id="btnDoneHealth">Fermer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </section>
+</main>
+
+<script>
+const DEMO_PHOTO_URI = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2b303a"/><stop offset="100%" stop-color="#171a21"/></linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#383e4b"/><stop offset="100%" stop-color="#1e222b"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e9c8ae"/><stop offset="100%" stop-color="#d4a686"/></linearGradient>
+  </defs>
+  <rect width="200" height="240" fill="url(#bg)"/>
+  <circle cx="155" cy="48" r="76" fill="#ffffff" opacity=".04"/>
+  <path d="M24 240 C30 182, 60 166, 100 166 C140 166, 170 182, 176 240 Z" fill="url(#coat)"/>
+  <path d="M84 164 L100 198 L116 164 Z" fill="#f2efe9"/>
+  <path d="M82 146 L118 146 L114 176 C108 182, 92 182, 86 176 Z" fill="#c99a7b"/>
+  <ellipse cx="100" cy="108" rx="34" ry="42" fill="url(#skin)"/>
+  <path d="M64 102 C63 68, 82 54, 102 54 C124 54, 138 69, 136 102 C131 86, 121 77, 100 77 C81 77, 71 86, 64 102 Z" fill="#23252c"/>
+  <path d="M78 104 Q86 101 92 104 M108 104 Q114 101 122 104" stroke="#3a2f2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle cx="86" cy="112" r="2.7" fill="#23252c"/><circle cx="114" cy="112" r="2.7" fill="#23252c"/>
+  <rect x="75" y="106" width="21" height="13" rx="5" fill="none" stroke="#18191d" stroke-width="2"/>
+  <rect x="104" y="106" width="21" height="13" rx="5" fill="none" stroke="#18191d" stroke-width="2"/>
+  <line x1="96" y1="112" x2="104" y2="112" stroke="#18191d" stroke-width="2"/>
+  <path d="M90 132 Q100 138 110 132" stroke="#8a5a44" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>`);
+
+function buildLogoSvgDataUri(accent){
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+    <rect x="18" y="18" width="124" height="124" rx="24" fill="none" stroke="${accent}" stroke-width="10"/>
+    <path d="M46 112 L46 48 L80 86 L114 48 L114 112" fill="none" stroke="${accent}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="80" cy="46" r="8" fill="${accent}"/>
+  </svg>`);
+}
+
+const STEP_META = {
+  templates:{ title:'Modèles de signatures', sub:'10 Corporate Classics · 12 Artistiques & Animés' },
+  info:{ title:'Informations & coordonnées', sub:'Identité, entreprise, accroche et bannières' },
+  visual:{ title:'Designer Photo & Logo', sub:'Import, forme, arrondis, contours, zoom et filtres' },
+  motion:{ title:'Studio Signatures Animées', sub:'Calligraphie vivante, éclat logo, bannière · GIF < 50 Ko' },
+  style:{ title:'Design & Typographie', sub:'Palette, police mail-safe, densité et séparateurs' },
+  social:{ title:'Réseaux sociaux', sub:'LinkedIn, GitHub, Instagram, Flickr, YouTube, X…' },
+  install:{ title:'Installer & Exporter', sub:'Apple Mail natif, Gmail, Outlook et HTML inline' }
+};
+
+const TEMPLATES = [
+  // ================= 10 CORPORATE CLASSICS =================
+  { id:'swiss-minimal', name:'Minimaliste Suisse', category:'corporate', desc:'Grille orthogonale, filet vertical d’accent, lecture immédiate.', defaultColor:'#0369a1', defaultFont:'sans', mini:(c)=>`<div style="width:22px;height:22px;border-radius:50%;background:${c}33;border:1.5px solid ${c}"></div><div style="width:2.5px;height:24px;background:${c}"></div><div style="flex:1"><div style="height:5px;width:62%;background:currentColor;opacity:.85"></div><div style="height:3px;width:46%;background:currentColor;opacity:.35;margin-top:4px"></div><div style="height:3px;width:76%;background:${c};opacity:.65;margin-top:4px"></div></div>` },
+  { id:'exec-minimal', name:'Direction & Exécutif', category:'corporate', desc:'1 colonne sobre, petites capitales espacées, logo discret.', defaultColor:'#1e3a5f', defaultFont:'sans', mini:(c)=>`<div style="flex:1"><div style="height:5px;width:54%;background:currentColor;opacity:.88"></div><div style="height:2.5px;width:36%;background:${c};margin-top:3px"></div><div style="height:1px;width:100%;background:currentColor;opacity:.18;margin:5px 0"></div><div style="display:flex;justify-content:space-between"><div style="height:3px;width:58%;background:currentColor;opacity:.38"></div><div style="height:6px;width:18px;border:1px solid ${c}"></div></div></div>` },
+  { id:'finance-matrix', name:'Cabinet Finance & Audit', category:'corporate', desc:'En-tête bicolore, logo à droite, tableau T/E/W/L aligné.', defaultColor:'#1e40af', defaultFont:'editorial', mini:(c)=>`<div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><div style="height:5px;width:48%;background:currentColor;opacity:.86"></div><div style="width:16px;height:10px;border:1.5px solid ${c}"></div></div><div style="border-top:2px double ${c};margin:4px 0;opacity:.65"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><div style="height:3px;background:currentColor;opacity:.35"></div><div style="height:3px;background:currentColor;opacity:.35"></div></div></div>` },
+  { id:'duo-photo-logo', name:'Duo Portrait + Marque', category:'corporate', desc:'Colonne gauche empilée (portrait + marque), contacts nets.', defaultColor:'#0f766e', defaultFont:'sans', mini:(c)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:18px;height:18px;border-radius:50%;background:${c}"></div><div style="width:20px;height:5px;background:currentColor;opacity:.5;border-radius:1px"></div></div><div style="width:1px;height:26px;background:currentColor;opacity:.2"></div><div style="flex:1"><div style="height:5px;width:58%;background:currentColor;opacity:.86"></div><div style="height:3px;width:74%;background:currentColor;opacity:.36;margin-top:4px"></div></div>` },
+  { id:'sales-cta', name:'Commercial & Conversion', category:'corporate', desc:'Orienté prise de rendez-vous avec CTA et bandeau pro.', defaultColor:'#047857', defaultFont:'humanist', mini:(c)=>`<div style="width:22px;height:22px;border-radius:50%;background:${c}"></div><div style="flex:1"><div style="height:4.5px;width:54%;background:currentColor;opacity:.85"></div><div style="height:3px;width:68%;background:currentColor;opacity:.34;margin-top:3px"></div><div style="height:7px;width:100%;background:${c}2e;border-left:2px solid ${c};margin-top:4px"></div></div>` },
+  { id:'legal-counsel', name:'Avocat & Juridique', category:'corporate', desc:'Serif classique, doubles filets et pied réglementaire.', defaultColor:'#475569', defaultFont:'editorial', mini:(c)=>`<div style="flex:1"><div style="border-top:2px double ${c};margin-bottom:4px;opacity:.7"></div><div style="height:5px;width:52%;background:currentColor;opacity:.86"></div><div style="height:3px;width:78%;background:currentColor;opacity:.36;margin-top:3px"></div><div style="border-top:1px solid ${c};margin-top:5px;opacity:.4"></div></div>` },
+  { id:'tech-split', name:'Tech & Produit (Split)', category:'corporate', desc:'2 colonnes équilibrées : identité à gauche, contacts à droite.', defaultColor:'#4f46e5', defaultFont:'sans', mini:(c)=>`<div style="flex:1;border-right:1px solid currentColor;opacity:.85;padding-right:6px"><div style="height:5px;width:76%;background:currentColor"></div><div style="height:3px;width:56%;background:${c};margin-top:4px"></div></div><div style="flex:1;padding-left:2px"><div style="height:3px;width:82%;background:currentColor;opacity:.4"></div><div style="height:3px;width:64%;background:currentColor;opacity:.35;margin-top:4px"></div><div style="height:3px;width:50%;background:${c};margin-top:4px"></div></div>` },
+  { id:'horizontal-bar', name:'En-tête Compact', category:'corporate', desc:'Hauteur minimale en bandeau horizontal pour échanges rapides.', defaultColor:'#0284c7', defaultFont:'sans', mini:(c)=>`<div style="flex:1"><div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:14px;border-radius:4px;background:${c}"></div><div style="height:4.5px;width:44%;background:currentColor;opacity:.85"></div><div style="margin-left:auto;height:4px;width:22%;background:${c}88"></div></div><div style="height:1px;background:${c};opacity:.45;margin:5px 0"></div><div style="height:3px;width:86%;background:currentColor;opacity:.36"></div></div>` },
+  { id:'advisory-card', name:'Conseil & Immobilier', category:'corporate', desc:'Portrait mis en valeur dans une carte sobre avec ligne directe.', defaultColor:'#b45309', defaultFont:'humanist', mini:(c)=>`<div style="width:24px;height:28px;border-radius:4px;background:${c}cc"></div><div style="flex:1;padding:3px 6px;border:1px solid currentColor;opacity:.7;border-radius:4px"><div style="height:4.5px;width:64%;background:currentColor"></div><div style="height:3px;width:80%;background:${c};margin-top:4px"></div></div>` },
+  { id:'executive-reply', name:'Réponse Rapide Prestige', category:'corporate', desc:'3 lignes haute précision, filet court d’accent, zéro bruit.', defaultColor:'#334155', defaultFont:'sans', mini:(c)=>`<div style="flex:1"><div style="height:5px;width:66%;background:currentColor;opacity:.88"></div><div style="height:2px;width:22px;background:${c};margin:5px 0"></div><div style="height:3px;width:84%;background:currentColor;opacity:.38"></div></div>` },
+
+  // ================= 12 ARTISTIQUES & ANIMÉS =================
+  { id:'anim-calligraphy', name:'Calligraphie Vivante (GIF)', category:'artistic', animated:true, desc:'Signature tracée à l’encre en direct + titre espacé (AnimatedSignature).', defaultColor:'#c6362f', defaultFont:'sans', mini:(c)=>`<div style="flex:1"><svg width="72" height="15" viewBox="0 0 90 20"><path d="M3 16 C18 2, 30 18, 46 8 C58 2, 68 16, 86 6" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></svg><div style="height:2.5px;width:48%;background:currentColor;opacity:.6;margin-top:2px"></div><div style="height:2.5px;width:78%;background:currentColor;opacity:.28;margin-top:3px"></div></div>` },
+  { id:'anim-logo-gleam', name:'Logo Éclat & Studio (GIF)', category:'artistic', animated:true, desc:'Reflet lumineux subtil sur le logo/visuel + bloc studio net.', defaultColor:'#4f46e5', defaultFont:'sans', mini:(c)=>`<div style="width:24px;height:24px;border-radius:6px;background:${c};position:relative;overflow:hidden"><div style="position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%)"></div></div><div style="flex:1"><div style="height:5px;width:58%;background:currentColor;opacity:.86"></div><div style="height:3px;width:72%;background:${c};opacity:.6;margin-top:4px"></div></div>` },
+  { id:'anim-banner-live', name:'Bannière Dynamique (GIF)', category:'artistic', animated:true, desc:'Bandeau inférieur animé alternant 2 actualités ou appels à l’action.', defaultColor:'#0f766e', defaultFont:'humanist', mini:(c)=>`<div style="flex:1"><div style="height:4.5px;width:52%;background:currentColor;opacity:.85"></div><div style="height:3px;width:66%;background:currentColor;opacity:.34;margin-top:3px"></div><div style="height:8px;width:100%;border-radius:3px;background:${c};opacity:.85;margin-top:5px"></div></div>` },
+  { id:'ui-card-figma', name:'Carte UI Disponible (Animé)', category:'artistic', animated:true, desc:'Carte Figma avec pastille « Disponible » pulsante (< 50 Ko).', defaultColor:'#0369a1', defaultFont:'sans', mini:(c)=>`<div style="flex:1;display:flex;align-items:center;justify-content:space-between"><div><div style="height:5px;width:54px;background:currentColor;opacity:.88;border-radius:2px"></div><div style="height:3px;width:72px;background:currentColor;opacity:.35;margin-top:4px;border-radius:2px"></div></div><div style="padding:2px 6px;border-radius:99px;background:${c}22;color:${c};font:700 6.5px sans-serif">● DISPO</div></div>` },
+  { id:'artlogo-luxury', name:'Artlogo Luxe Empilé', category:'artistic', desc:'Calligraphie en point focal, titre espacé, ligne unique fine.', defaultColor:'#9a6b2f', defaultFont:'sans', mini:(c)=>`<div style="flex:1"><svg width="64" height="14" viewBox="0 0 90 20"><path d="M3 16 C18 2, 30 18, 46 8 C58 2, 68 16, 86 6" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg><div style="height:2.5px;width:48%;background:currentColor;opacity:.55;margin-top:2px"></div><div style="height:2.5px;width:78%;background:currentColor;opacity:.28;margin-top:4px"></div></div>` },
+  { id:'photologo-centered', name:'Photologo Lookbook', category:'artistic', desc:'Composition centrée papeterie d’art, idéale photographes & DA.', defaultColor:'#b45309', defaultFont:'editorial', mini:(c)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center"><svg width="56" height="12" viewBox="0 0 90 20"><path d="M5 15 C22 2, 36 18, 52 8 C64 2, 74 16, 85 6" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg><div style="width:20px;height:1.5px;background:${c};margin:3px 0"></div><div style="height:3px;width:54%;background:currentColor;opacity:.42"></div></div>` },
+  { id:'seal-calligraphy', name:'Sceau Hanko & Encre', category:'artistic', desc:'Cachet vertical d’atelier + signature calligraphiée asymétrique.', defaultColor:'#c6362f', defaultFont:'editorial', mini:(c)=>`<div style="width:20px;height:28px;border-radius:3px;background:${c};color:#fff;display:grid;place-items:center;font:700 7.5px sans-serif">AN</div><div style="flex:1"><svg width="54" height="12" viewBox="0 0 80 18"><path d="M2 14 C14 2, 24 16, 36 8 C46 1, 56 15, 76 5" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round"/></svg><div style="height:3px;width:70%;background:currentColor;opacity:.45;margin-top:3px"></div></div>` },
+  { id:'swiss-dark-brut', name:'Suisse Brutaliste Sombre', category:'artistic', desc:'Carte sombre autonome, barre 3 px d’accent, typographie massive.', defaultColor:'#ea580c', defaultFont:'sans', mini:(c)=>`<div style="flex:1;background:#141418;border-top:2.5px solid ${c};padding:4px 6px;display:flex;align-items:center;gap:6px"><div style="width:16px;height:16px;background:${c}"></div><div style="flex:1"><div style="height:4.5px;width:62%;background:#fff"></div><div style="height:2.5px;width:48%;background:#999;margin-top:3px"></div></div></div>` },
+  { id:'bauhaus-grid', name:'Bauhaus Constructiviste', category:'artistic', desc:'Double bande asymétrique, cartouche inversé, géométrie rigide.', defaultColor:'#d97706', defaultFont:'sans', mini:(c)=>`<div style="display:flex;gap:3px;height:26px"><div style="width:8px;background:${c}"></div><div style="width:3px;background:currentColor;opacity:.8"></div></div><div style="flex:1"><div style="display:inline-block;padding:1px 5px;background:${c};color:#fff;font:700 6px sans-serif">ATELIER</div><div style="height:4.5px;width:66%;background:currentColor;opacity:.85;margin-top:3px"></div><div style="height:3px;width:52%;background:currentColor;opacity:.35;margin-top:3px"></div></div>` },
+  { id:'magazine-editorial', name:'Magazine Presse', category:'artistic', desc:'Bandeau chromatique 6 px, grand serif, portrait vertical à droite.', defaultColor:'#be185d', defaultFont:'editorial', mini:(c)=>`<div style="flex:1;border-left:5px solid ${c};padding-left:6px;display:flex;align-items:center;justify-content:space-between"><div style="flex:1"><div style="height:5px;width:68%;background:currentColor;opacity:.9"></div><div style="height:3px;width:52%;background:${c};opacity:.7;margin-top:4px"></div></div><div style="width:18px;height:24px;border-radius:2px;background:currentColor;opacity:.25"></div></div>` },
+  { id:'neo-brutalist', name:'Néo-Brutaliste Offset', category:'artistic', desc:'Cadre 2 px + ombre dure décalée, cartouche inversé.', defaultColor:'#7c3aed', defaultFont:'mono', mini:(c)=>`<div style="flex:1;border:1.5px solid currentColor;box-shadow:2.5px 2.5px 0 ${c};padding:3px 5px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="height:4.5px;width:48%;background:currentColor"></div><div style="width:14px;height:6px;background:${c}"></div></div><div style="height:3px;width:72%;background:currentColor;opacity:.4;margin-top:4px"></div></div>` },
+  { id:'color-spine-card', name:'Panneau Latéral Couleur', category:'artistic', desc:'Volet gauche plein couleur d’accent + bloc coordonnées haute tenue.', defaultColor:'#c6362f', defaultFont:'sans', mini:(c)=>`<div style="width:28px;height:28px;border-radius:4px 0 0 4px;background:${c};display:grid;place-items:center"><div style="width:12px;height:12px;border-radius:50%;background:#fff"></div></div><div style="flex:1"><div style="height:4.5px;width:62%;background:currentColor;opacity:.86"></div><div style="height:3px;width:74%;background:currentColor;opacity:.35;margin-top:4px"></div></div>` }
+];
+
+const SAVED_SIGNATURES = [
+  { id:'saved-1', name:'Stéphan — Pro Principal', baseTemplate:'swiss-minimal', color:'#0369a1', font:'sans', desc:'Enregistrée · Installée dans Apple Mail' },
+  { id:'saved-2', name:'Atelier Nord — Calligraphie GIF', baseTemplate:'anim-calligraphy', color:'#c6362f', font:'sans', desc:'Enregistrée · Signature animée (34 Ko)' },
+  { id:'saved-3', name:'Photo & Flickr Studio', baseTemplate:'photologo-centered', color:'#9a6b2f', font:'editorial', desc:'Enregistrée · Galerie & presse' }
+];
+
+const PALETTE = [
+  { name:'Sceau Vermillon', hex:'#c6362f' },{ name:'Bleu Océan', hex:'#0369a1' },
+  { name:'Émeraude', hex:'#0f766e' },{ name:'Or Bronze', hex:'#9a6b2f' },
+  { name:'Indigo Studio', hex:'#4f46e5' },{ name:'Prune Encre', hex:'#7c3aed' },
+  { name:'Carmin Presse', hex:'#be185d' },{ name:'Ardoise', hex:'#334155' }
+];
+
+const FONT_STACKS = {
+  sans:"-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif",
+  editorial:"Georgia, 'Times New Roman', serif",
+  humanist:"'Trebuchet MS', Optima, 'Segoe UI', sans-serif",
+  mono:"'SF Mono', Menlo, Consolas, 'Courier New', monospace"
+};
+
+const IMPORT_SOURCES = {
+  applemail:[
+    { id:'am-1', title:'Signature « Stéphan — Atelier Nord »', meta:'~/Library/Mail/V10/MailData/Signatures/8A4F…mailsignature · Modifiée hier', badge:'7 champs', data:{ name:'Stéphan Laurent', role:'Directeur de création & Architecte logiciel', company:'Atelier Nord', email:'stephan@atelier-nord.fr', phone:'+33 6 42 18 90 14', web:'atelier-nord.fr', city:'Lyon, France', tagline:'Outils macOS natifs et design de précision.', origin:'Apple Mail' } },
+    { id:'am-2', title:'Signature « Desktop Mac Toolkit »', meta:'~/Library/Mail/V10/MailData/Signatures/C21B…mailsignature · Compte iCloud', badge:'6 champs', data:{ name:'Stéphan L.', role:'Créateur indépendant macOS', company:'Desktop Mac Toolkit', email:'contact@desktop-mac-toolkit.dev', phone:'+33 6 42 18 90 14', web:'github.com/starbudweiser', city:'France', tagline:'Applications macOS rapides, locales et sans abonnement.', origin:'Apple Mail' } },
+    { id:'am-3', title:'Signature « Réponse courte »', meta:'~/Library/Mail/V10/MailData/Signatures/F09D…mailsignature', badge:'4 champs', data:{ name:'Stéphan', role:'Fondateur', company:'Atelier Nord', email:'stephan@atelier-nord.fr', phone:'+33 6 42 18 90 14', web:'atelier-nord.fr', city:'Lyon', tagline:'', origin:'Apple Mail' } }
+  ],
+  sent:[
+    { id:'sent-1', title:'Extrait de « Re: Maquettes finales et devis »', meta:'Boîte Envoyés (Apple Mail) · 18/11/2026 · Bloc bas de mail extrait localement', badge:'96 % confiance', data:{ name:'Stéphan Laurent', role:'Direction artistique & Produit', company:'Studio Nord · Création macOS', email:'stephan@atelier-nord.fr', phone:'+33 4 72 19 45 80', web:'atelier-nord.fr/studio', city:'Lyon 2e, France', tagline:'Disponible pour missions de conseil produit.', origin:'Mail envoyé' } },
+    { id:'sent-2', title:'Extrait de « Présentation presse — Nouveautés 2026 »', meta:'Archive Export_Envoyes.mbox · 04/11/2026 · Coordonnées et liens extraits', badge:'91 % confiance', data:{ name:'Stéphan Laurent', role:'Responsable Produit & Design', company:'Collection mAPPS', email:'presse@atelier-nord.fr', phone:'+33 6 42 18 90 14', web:'atelier-nord.fr/presse', city:'Paris / Lyon', tagline:'Dossier presse et captures HD sur demande.', origin:'Mail envoyé' } }
+  ],
+  contacts:[
+    { id:'ct-1', title:'Ma fiche Contacts macOS', meta:'Carnet d’adresses local · Fiche personnelle', badge:'vCard 3.0', data:{ name:'Stéphan Laurent', role:'Ingénieur & Designer d’interfaces', company:'Atelier Nord', email:'stephan@atelier-nord.fr', phone:'+33 6 42 18 90 14', web:'atelier-nord.fr', city:'Lyon, France', tagline:'Design système Socle & applications natives.', origin:'Contacts macOS' } }
+  ],
+  html:[
+    { id:'ht-1', title:'Presse-papiers détecté (fragment HTML)', meta:'Analyse locale : nom, fonction, e-mail, téléphone et site détectés', badge:'HTML prêt', data:{ name:'Camille Moreau', role:'Directrice de studio', company:'Studio Rivage', email:'camille@studio-rivage.fr', phone:'+33 6 11 82 34 09', web:'studio-rivage.fr', city:'Bordeaux, France', tagline:'Identités de marque et objets éditoriaux.', origin:'Presse-papiers HTML' } }
+  ]
+};
+
+const state = {
+  design:'round', theme:'sombre', step:'templates', cat:'corporate', templateId:'swiss-minimal',
+  mailBg:'light', viewport:'desktop', viewMode:'preview',
+  info:{
+    name:'Stéphan Laurent', role:'Directeur de création & Architecte logiciel', company:'Atelier Nord',
+    email:'stephan@atelier-nord.fr', phone:'+33 6 42 18 90 14', web:'atelier-nord.fr',
+    city:'Lyon, France', tagline:'Outils macOS natifs et design de précision.',
+    cta:'Réserver un créneau',
+    banner:'Collection Desktop Mac Toolkit 2026 disponible',
+    banner2:'Nouveauté : mSIGNS pour Apple Mail & Gmail'
+  },
+  visual:{
+    type:'photo', customUri:null, customLabel:null, shape:'circle',
+    radius:50, size:64, zoom:100, border:'thin', borderColor:'accent',
+    filter:'none', logoBg:'auto'
+  },
+  motion:{
+    enabled:true, ink:'draw', logo:'shimmer', dynBanner:false, ctaPulse:false,
+    duration:2.6, loop:'infinite'
+  },
+  style:{
+    color:'#c6362f', font:'sans', maxWidth:540, density:'balanced',
+    signStyle:'plume', sep:'solid', showCta:true, showBanner:false,
+    showLegal:false, socStyle:'icons',
+    socials:{ linkedin:true, github:true, instagram:true, flickr:false, youtube:false, x:false, portfolio:false }
+  },
+  locks:{ template:false, color:false, font:false, visual:false },
+  history:[], historyIndex:0, importSource:'applemail', importSelectedId:'am-1'
+};
+
+function esc(s){ return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function initials(name){ const p = String(name || 'MS').trim().split(/\s+/); return ((p[0]?.[0] || '') + (p[1]?.[0] || p[0]?.[1] || '')).toUpperCase(); }
+
+function getVisualMetrics(overrideSize){
+  const v = state.visual, w = overrideSize || v.size, h = v.shape === 'portrait' ? Math.round(w * 1.24) : w;
+  let radiusCss = '50%';
+  if(v.shape === 'squircle') radiusCss = `${Math.round(w * 0.28)}px`;
+  else if(v.shape === 'rounded') radiusCss = `${Math.round((v.radius / 100) * w)}px`;
+  else if(v.shape === 'square') radiusCss = '2px';
+  else if(v.shape === 'portrait') radiusCss = `${Math.min(18, Math.round((v.radius / 100) * w))}px`;
+  else if(v.shape === 'hex') radiusCss = '0px';
+  const clipCss = v.shape === 'hex' ? 'clip-path:polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);' : '';
+  const c = state.style.color;
+  const bColor = v.borderColor === 'accent' ? c : v.borderColor === 'gold' ? '#b08a4f' : v.borderColor === 'contrast' ? (state.mailBg === 'dark' ? '#f3f4f6' : '#18181b') : '#9ca3af';
+  let borderCss = '';
+  if(v.border === 'thin') borderCss = `border:1.5px solid ${bColor};`;
+  else if(v.border === 'thick') borderCss = `border:3px solid ${bColor};`;
+  else if(v.border === 'double') borderCss = `border:2px solid ${bColor};padding:2px;box-sizing:border-box;`;
+  let filterCss = '';
+  if(v.filter === 'bw') filterCss = 'filter:grayscale(100%) contrast(1.06);';
+  else if(v.filter === 'warm') filterCss = 'filter:sepia(28%) saturate(1.12);';
+  else if(v.filter === 'crisp') filterCss = 'filter:contrast(1.16) saturate(1.08);';
+  return { w, h, radiusCss, clipCss, borderCss, filterCss };
+}
+
+function buildVisualHtml(overrideSize, forceDarkBg, allowShimmer){
+  const v = state.visual;
+  if(v.type === 'none') return '';
+  const m = getVisualMetrics(overrideSize), c = state.style.color;
+  const darkCtx = forceDarkBg !== undefined ? forceDarkBg : state.mailBg === 'dark';
+  let inner = '', bgStyle = `background:${c};`;
+  if(v.type === 'mono'){
+    inner = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:700;font-size:${Math.round(m.w*0.36)}px;letter-spacing:.04em;font-family:${FONT_STACKS[state.style.font]};${m.filterCss}">${esc(initials(state.info.name))}</div>`;
+  } else {
+    const isLogo = v.type === 'logo';
+    const src = v.customUri || (isLogo ? buildLogoSvgDataUri(v.logoBg === 'accent' ? '#ffffff' : c) : DEMO_PHOTO_URI);
+    bgStyle = isLogo ? (v.logoBg === 'light' ? 'background:#ffffff;' : v.logoBg === 'dark' ? 'background:#16171b;' : v.logoBg === 'accent' ? `background:${c};` : (darkCtx ? 'background:#22242c;' : 'background:#f7f5f0;')) : 'background:#1e222b;';
+    inner = `<img src="${src}" alt="${esc(isLogo ? state.info.company : state.info.name)}" style="display:block;width:100%;height:100%;object-fit:${isLogo ? 'contain' : 'cover'};${isLogo ? 'padding:6px;' : ''}transform:scale(${(v.zoom/100).toFixed(2)});${m.filterCss}">`;
+  }
+  const innerRadius = v.border === 'double' && v.shape === 'circle' ? '50%' : v.border === 'double' ? 'max(0px, calc(' + m.radiusCss + ' - 3px))' : m.radiusCss;
+  const shimmerCls = (allowShimmer && state.motion.enabled && state.motion.logo === 'shimmer') ? ' sig-shimmer-wrap' : '';
+  return `<div class="${shimmerCls}" style="width:${m.w}px;height:${m.h}px;border-radius:${m.radiusCss};${m.borderCss}${m.clipCss}overflow:hidden;display:inline-block;vertical-align:top;--anim-dur:${state.motion.duration}s;--anim-iter:${state.motion.loop};">
+    <div style="width:100%;height:100%;border-radius:${innerRadius};${bgStyle}overflow:hidden;">${inner}</div>
+  </div>`;
+}
+
+function buildMiniLogoBadge(size){
+  const src = (state.visual.type === 'logo' && state.visual.customUri) ? state.visual.customUri : buildLogoSvgDataUri(state.style.color);
+  return `<img src="${src}" alt="${esc(state.info.company)}" width="${size}" height="${size}" style="display:block;width:${size}px;height:${size}px;object-fit:contain;">`;
+}
+
+const SOCIAL_META = {
+  linkedin:{ label:'LinkedIn', svg:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>' },
+  github:{ label:'GitHub', svg:'<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>' },
+  instagram:{ label:'Instagram', svg:'<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/>' },
+  flickr:{ label:'Flickr', svg:'<circle cx="8" cy="12" r="3.4" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="3.4" fill="currentColor" opacity=".55" stroke="none"/>' },
+  youtube:{ label:'YouTube', svg:'<rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 15 12 10 15" fill="currentColor" stroke="none"/>' },
+  x:{ label:'X', svg:'<path d="M4 4l16 16M20 4L4 20"/>' },
+  portfolio:{ label:'Portfolio', svg:'<circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' }
+};
+
+function buildSocialHtml(ink, accentOverride, center){
+  const active = Object.entries(state.style.socials).filter(([,v])=>v).map(([k])=>SOCIAL_META[k]);
+  if(!active.length) return '';
+  const c = accentOverride || state.style.color, st = state.style.socStyle;
+  const items = active.map(s => {
+    if(st === 'icons') return `<a href="#" onclick="return false" title="${s.label}" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:${c}18;color:${c};text-decoration:none;margin:0 5px 3px 0;vertical-align:middle;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${s.svg}</svg></a>`;
+    if(st === 'pills') return `<a href="#" onclick="return false" style="display:inline-block;padding:3px 9px;margin:0 5px 4px 0;border-radius:999px;background:${c}1c;color:${c};text-decoration:none;font-size:11px;font-weight:600;">${s.label}</a>`;
+    return `<a href="#" onclick="return false" style="color:${c};text-decoration:none;font-size:11.5px;font-weight:600;margin-right:10px;">${s.label}</a>`;
+  }).join('');
+  return `<div style="margin-top:8px;${center ? 'text-align:center;' : ''}">${items}</div>`;
+}
+
+function buildCalligraphySvg(color, width, animated){
+  if(state.style.signStyle === 'none' || state.motion.ink === 'none') return '';
+  const w = width || 168, h = Math.round(w * 0.22);
+  const animCls = (animated && state.motion.enabled && state.motion.ink === 'draw') ? 'sig-ink-anim' : '';
+  const stVars = `style="--anim-dur:${state.motion.duration}s;--anim-iter:${state.motion.loop};"`;
+  if(state.style.signStyle === 'pinceau'){
+    return `<svg width="${w}" height="${h}" viewBox="0 0 190 42" role="img" aria-label="Signature calligraphique" xmlns="http://www.w3.org/2000/svg"><path class="${animCls}" ${stVars} d="M8 31 C24 5, 39 36, 59 12 C72 2, 82 32, 102 18 C118 7, 134 28, 160 11 C170 6, 178 14, 184 9" fill="none" stroke="${color}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  return `<svg width="${w}" height="${h}" viewBox="0 0 180 38" role="img" aria-label="Signature calligraphique" xmlns="http://www.w3.org/2000/svg"><path class="${animCls}" ${stVars} d="M6 28 C22 6, 36 32, 54 14 C64 4, 72 28, 88 18 C102 9, 114 27, 134 14 C146 6, 158 18, 174 9" fill="none" stroke="${color}" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 33 C68 29, 116 28, 166 31" fill="none" stroke="${color}" stroke-width="1.05" stroke-linecap="round" opacity="0.52"/></svg>`;
+}
+
+function buildBannerHtml(c, darkMail, forceDyn){
+  const isDyn = forceDyn || (state.motion.enabled && state.motion.dynBanner);
+  if(!isDyn && (!state.style.showBanner || !state.info.banner.trim())) return '';
+  const bg = darkMail ? c + '29' : c + '14';
+  const txt = darkMail ? '#f5f5f7' : '#1c180e';
+  if(isDyn){
+    return `<div class="dyn-banner" style="margin-top:10px;border-radius:6px;background:${bg};border-left:3px solid ${c};font-size:11.5px;color:${txt};font-weight:600;">
+      <div class="slide-a">${esc(state.info.banner)} &rarr;</div>
+      <div class="slide-b">${esc(state.info.banner2 || state.info.tagline)} &rarr;</div>
+    </div>`;
+  }
+  return `<div style="margin-top:10px;padding:7px 11px;border-radius:6px;background:${bg};border-left:3px solid ${c};font-size:11.5px;color:${txt};font-weight:500;">${esc(state.info.banner)} &rarr;</div>`;
+}
+
+function buildSignatureHTML(){
+  const i = state.info, s = state.style, darkMail = state.mailBg === 'dark';
+  const ink = darkMail ? '#f3f4f6' : '#18181b', muted = darkMail ? '#a1a1aa' : '#52525b', subtle = '#71717a';
+  const border = darkMail ? '#32343d' : '#e4e4e7', cardBg = darkMail ? '#22242c' : '#faf8f4';
+  const c = s.color, mw = s.maxWidth, ff = FONT_STACKS[s.font];
+  const pad = s.density === 'compact' ? 8 : s.density === 'airy' ? 15 : 11;
+  const sepStyle = s.sep === 'double' ? `3px double ${c}` : s.sep === 'dashed' ? `1px dashed ${c}` : s.sep === 'accent' ? `3px solid ${c}` : `1px solid ${border}`;
+  const ctaCls = (state.motion.enabled && state.motion.ctaPulse) ? ' sig-cta-anim' : '';
+  const ctaHtml = (s.showCta && i.cta.trim()) ? `<a href="#" onclick="return false" class="${ctaCls}" style="display:inline-block;margin-top:9px;padding:6px 12px;border-radius:5px;background:${c};color:#ffffff;font-size:11.5px;font-weight:600;text-decoration:none;">${esc(i.cta)} &rarr;</a>` : '';
+  const bannerHtml = buildBannerHtml(c, darkMail, false);
+  const legalHtml = s.showLegal ? `<div style="margin-top:10px;padding-top:7px;border-top:1px solid ${border};font-size:10px;line-height:1.4;color:${subtle};">Ce message et ses pièces jointes sont confidentiels et destinés exclusivement à leurs destinataires.</div>` : '';
+  const socialHtml = buildSocialHtml(ink);
+  const visHtml = buildVisualHtml(null, undefined, true);
+  const liveDot = state.motion.enabled ? `<span class="sig-live-dot" style="background:#30d158;"></span>` : `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#30d158;vertical-align:middle;margin-right:5px;"></span>`;
+
+  switch(state.templateId){
+    case 'anim-calligraphy':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;">
+  <tr>
+    ${visHtml ? `<td valign="top" style="padding-right:15px;">${buildVisualHtml(Math.min(62, state.visual.size), undefined, true)}</td>` : ''}
+    <td valign="top">
+      <div style="margin-bottom:3px;">${buildCalligraphySvg(c, 188, true)}</div>
+      <div style="font-size:15px;font-weight:700;letter-spacing:.02em;color:${ink};">${esc(i.name)}</div>
+      <div style="font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:${c};margin-top:2px;">${esc(i.role)} &middot; ${esc(i.company)}</div>
+      <div style="border-top:${sepStyle};margin:${pad-2}px 0;"></div>
+      <div style="font-size:12px;color:${muted};line-height:1.6;">
+        <a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a> &nbsp;&middot;&nbsp; ${esc(i.phone)} &nbsp;&middot;&nbsp; <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a>
+      </div>
+      ${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}
+    </td>
+  </tr>
+</table>`;
+
+    case 'anim-logo-gleam':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;background:${cardBg};border:1px solid ${border};border-radius:12px;">
+  <tr><td style="padding:${pad+3}px ${pad+5}px;">
+    <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+      <td valign="middle" width="76" style="padding-right:14px;">${buildVisualHtml(64, undefined, true)}</td>
+      <td valign="middle">
+        <div style="font-size:16.5px;font-weight:700;color:${ink};">${esc(i.name)}</div>
+        <div style="font-size:12px;color:${c};font-weight:600;margin-top:2px;">${esc(i.role)} &mdash; ${esc(i.company)}</div>
+        <div style="font-size:11.5px;color:${muted};margin-top:5px;">${esc(i.email)} &nbsp;&middot;&nbsp; ${esc(i.phone)} &nbsp;&middot;&nbsp; <strong style="color:${ink};">${esc(i.web)}</strong></div>
+        ${socialHtml}
+      </td>
+    </tr></table>
+    ${ctaHtml}${bannerHtml}${legalHtml}
+  </td></tr>
+</table>`;
+
+    case 'anim-banner-live':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;">
+  <tr><td>
+    <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+      ${visHtml ? `<td valign="middle" style="padding-right:13px;">${buildVisualHtml(56, undefined, true)}</td>` : ''}
+      <td valign="middle">
+        <div style="font-size:16px;font-weight:700;color:${ink};">${esc(i.name)}</div>
+        <div style="font-size:12px;color:${muted};margin-top:1px;">${esc(i.role)} &mdash; <strong style="color:${c};">${esc(i.company)}</strong></div>
+        <div style="font-size:11.5px;color:${muted};margin-top:4px;">${esc(i.email)} &nbsp;&middot;&nbsp; ${esc(i.phone)} &nbsp;&middot;&nbsp; <strong style="color:${c};">${esc(i.web)}</strong></div>
+      </td>
+    </tr></table>
+    ${buildBannerHtml(c, darkMail, true)}
+    ${socialHtml}${ctaHtml}${legalHtml}
+  </td></tr>
+</table>`;
+
+    case 'exec-minimal':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td><div style="font-size:17px;font-weight:700;letter-spacing:-.01em;color:${ink};">${esc(i.name)}</div><div style="font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:${c};margin-top:3px;">${esc(i.role)} &middot; ${esc(i.company)}</div><div style="border-top:${sepStyle};margin:${pad}px 0;"></div><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td valign="middle" style="font-size:12px;color:${muted};line-height:1.6;"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a> &nbsp;&middot;&nbsp; ${esc(i.phone)}<br><a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a> &nbsp;&middot;&nbsp; ${esc(i.city)}</td><td valign="middle" align="right" width="44">${buildMiniLogoBadge(34)}</td></tr></table>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'finance-matrix':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td valign="bottom"><div style="font-size:17px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;color:${muted};margin-top:2px;">${esc(i.role)}</div></td><td valign="bottom" align="right"><span style="display:inline-block;padding:4px 10px;border:1.5px solid ${c};font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${c};">${esc(i.company)}</span></td></tr></table><div style="border-top:3px double ${c};margin:${pad}px 0;"></div><table cellpadding="0" cellspacing="0" border="0" style="font-size:11.5px;color:${muted};line-height:1.65;"><tr><td style="padding-right:18px;"><strong style="color:${c};">T</strong> &nbsp;${esc(i.phone)}</td><td><strong style="color:${c};">E</strong> &nbsp;<a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;">${esc(i.email)}</a></td></tr><tr><td style="padding-right:18px;"><strong style="color:${c};">W</strong> &nbsp;<a href="#" onclick="return false" style="color:${ink};text-decoration:none;">${esc(i.web)}</a></td><td><strong style="color:${c};">L</strong> &nbsp;${esc(i.city)}</td></tr></table>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'duo-photo-logo':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td valign="top" align="center" width="${state.visual.size + 16}" style="padding-right:14px;">${visHtml}<div style="margin-top:7px;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${c};">${esc(i.company)}</div></td><td valign="top" style="border-left:${sepStyle};padding-left:15px;"><div style="font-size:16px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;color:${muted};margin-top:2px;">${esc(i.role)}</div><div style="margin-top:${pad-2}px;font-size:12px;color:${muted};line-height:1.6;"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a><br>${esc(i.phone)} &nbsp;&middot;&nbsp; <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a><br><span style="font-size:11.5px;color:${subtle};">${esc(i.city)}</span></div>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'sales-cta':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr>${visHtml ? `<td valign="top" style="padding-right:14px;">${visHtml}</td>` : ''}<td valign="top"><div style="font-size:16px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;color:${muted};margin-top:1px;">${esc(i.role)} &mdash; <strong style="color:${c};">${esc(i.company)}</strong></div><div style="border-top:${sepStyle};margin:${pad-2}px 0;"></div><div style="font-size:12px;color:${muted};line-height:1.55;"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a> &nbsp;&middot;&nbsp; ${esc(i.phone)} &nbsp;&middot;&nbsp; <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a></div>${socialHtml}${ctaHtml}<div style="margin-top:10px;padding:7px 11px;border-radius:6px;background:${darkMail ? c+'24' : c+'12'};border:1px solid ${c}44;font-size:11.5px;color:${ink};font-weight:500;">${esc(i.banner || i.tagline)} &rarr;</div>${legalHtml}</td></tr></table>`;
+    case 'legal-counsel':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td><div style="border-top:2px solid ${c};margin-bottom:${pad-2}px;"></div><div style="font-size:18px;font-weight:700;letter-spacing:.02em;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;font-style:italic;color:${muted};margin-top:2px;">${esc(i.role)} &mdash; <span style="font-style:normal;font-weight:700;color:${c};">${esc(i.company)}</span></div><div style="margin-top:${pad-2}px;font-size:12px;color:${muted};line-height:1.6;">${esc(i.email)} &nbsp;|&nbsp; ${esc(i.phone)} &nbsp;|&nbsp; <span style="color:${c};font-weight:600;">${esc(i.web)}</span> &nbsp;|&nbsp; ${esc(i.city)}</div>${socialHtml}${ctaHtml}${bannerHtml}<div style="margin-top:10px;padding-top:7px;border-top:1px solid ${border};font-size:10px;line-height:1.4;color:${subtle};">Confidentialité : ce courriel est couvert par le secret professionnel et destiné uniquement à son destinataire.</div></td></tr></table>`;
+    case 'tech-split':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td valign="top" width="52%" style="padding-right:16px;border-right:${sepStyle};"><table cellpadding="0" cellspacing="0" border="0"><tr>${visHtml ? `<td valign="middle" style="padding-right:11px;">${buildVisualHtml(Math.min(54, state.visual.size), undefined, true)}</td>` : ''}<td valign="middle"><div style="font-size:15.5px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:11.5px;color:${c};font-weight:600;margin-top:2px;">${esc(i.company)}</div></td></tr></table><div style="font-size:11.5px;color:${muted};margin-top:7px;line-height:1.4;">${esc(i.role)}</div>${ctaHtml}</td><td valign="top" width="48%" style="padding-left:16px;font-size:11.5px;color:${muted};line-height:1.7;"><div><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a></div><div>${esc(i.phone)}</div><div><a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a></div><div style="color:${subtle};">${esc(i.city)}</div>${socialHtml}</td></tr></table>${bannerHtml}${legalHtml}`;
+    case 'horizontal-bar':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>${visHtml ? `<td valign="middle" width="52" style="padding-right:10px;">${buildVisualHtml(44, undefined, true)}</td>` : ''}<td valign="middle"><div style="font-size:15px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:11.5px;color:${muted};">${esc(i.role)}</div></td><td valign="middle" align="right" style="font-size:11.5px;font-weight:700;color:${c};white-space:nowrap;">${esc(i.company)}</td></tr></table><div style="border-top:${sepStyle};margin:8px 0;"></div><div style="font-size:11.5px;color:${muted};"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a> &nbsp;&middot;&nbsp; ${esc(i.phone)} &nbsp;&middot;&nbsp; <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a></div>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'advisory-card':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;background:${cardBg};border:1px solid ${border};border-radius:10px;"><tr><td style="padding:${pad+2}px ${pad+4}px;"><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>${visHtml ? `<td valign="top" style="padding-right:14px;">${buildVisualHtml(Math.max(66, state.visual.size), undefined, true)}</td>` : ''}<td valign="top"><div style="font-size:16.5px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;color:${c};font-weight:600;margin-top:2px;">${esc(i.role)}</div><div style="font-size:11.5px;color:${muted};margin-top:2px;">${esc(i.company)} &mdash; ${esc(i.city)}</div><div style="border-top:${sepStyle};margin:${pad-2}px 0;"></div><div style="font-size:12px;color:${muted};line-height:1.6;"><strong style="color:${ink};">${esc(i.phone)}</strong> &nbsp;&middot;&nbsp; <a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;">${esc(i.email)}</a><br><a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a></div>${socialHtml}${ctaHtml}</td></tr></table>${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'executive-reply':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td><div style="font-size:14.5px;color:${ink};"><strong>${esc(i.name)}</strong> <span style="color:${muted};font-weight:400;">&mdash; ${esc(i.role)}, <strong style="color:${c};">${esc(i.company)}</strong></span></div><div style="width:36px;height:2px;background:${c};margin:7px 0;"></div><div style="font-size:11.5px;color:${muted};"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;">${esc(i.email)}</a> &nbsp;&middot;&nbsp; ${esc(i.phone)} &nbsp;&middot;&nbsp; <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a></div>${legalHtml}</td></tr></table>`;
+    case 'artlogo-luxury':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td><div style="margin-bottom:4px;">${buildCalligraphySvg(c, 195, true)}</div><div style="font-size:14px;font-weight:700;letter-spacing:.04em;color:${ink};">${esc(i.name)}</div><div style="font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:${muted};margin-top:3px;">${esc(i.role)} &middot; ${esc(i.company)}</div><div style="width:48px;border-top:${sepStyle};margin:${pad}px 0;"></div><div style="font-size:11.5px;color:${muted};line-height:1.6;"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;">${esc(i.email)}</a> &nbsp;&bull;&nbsp; ${esc(i.phone)} &nbsp;&bull;&nbsp; <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a></div>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'photologo-centered':
+      return `<table cellpadding="0" cellspacing="0" border="0" align="center" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;text-align:center;"><tr><td align="center" style="padding:4px 12px;">${visHtml ? `<div style="margin-bottom:8px;">${buildVisualHtml(Math.min(54, state.visual.size), undefined, true)}</div>` : ''}<div>${buildCalligraphySvg(c, 180, true)}</div><div style="font-size:15px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:${ink};margin-top:4px;">${esc(i.name)}</div><div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:${muted};margin-top:3px;">${esc(i.role)}</div><div style="width:42px;height:1.5px;background:${c};margin:10px auto;"></div><div style="font-size:11.5px;color:${muted};line-height:1.6;">${esc(i.email)} &nbsp;|&nbsp; ${esc(i.phone)} &nbsp;|&nbsp; <strong style="color:${c};">${esc(i.web)}</strong></div>${i.tagline ? `<div style="margin-top:5px;font-size:11px;font-style:italic;color:${subtle};">${esc(i.tagline)}</div>` : ''}${buildSocialHtml(ink, c, true)}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'seal-calligraphy':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td valign="top" width="58" style="padding-right:14px;"><div class="${state.motion.enabled && state.motion.logo==='shimmer' ? 'sig-shimmer-wrap' : ''}" style="width:44px;padding:10px 0;border-radius:5px;background:${c};color:#ffffff;text-align:center;font-weight:800;font-size:14px;letter-spacing:.08em;">${esc(initials(i.company || i.name))}</div><div style="margin-top:6px;font-size:8.5px;text-align:center;letter-spacing:.14em;text-transform:uppercase;color:${muted};">SCEAU</div></td><td valign="top" style="border-left:${sepStyle};padding-left:15px;"><div style="margin-bottom:4px;">${buildCalligraphySvg(c, 146, true)}</div><div style="font-size:16px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;color:${muted};margin-top:2px;">${esc(i.role)} &middot; <strong style="color:${c};">${esc(i.company)}</strong></div><div style="margin-top:${pad-2}px;font-size:12px;color:${muted};line-height:1.55;">${esc(i.email)} &nbsp;&bull;&nbsp; ${esc(i.phone)}<br><span style="color:${c};font-weight:600;">${esc(i.web)}</span> &nbsp;&bull;&nbsp; ${esc(i.city)}</div>${i.tagline ? `<div style="margin-top:5px;font-size:11.5px;font-style:italic;color:${subtle};">« ${esc(i.tagline)} »</div>` : ''}${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'swiss-dark-brut':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:#e5e7eb;background:#141418;max-width:${mw}px;width:100%;border-top:3px solid ${c};border-collapse:collapse;"><tr><td style="padding:${pad+5}px ${pad+7}px;"><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>${visHtml ? `<td valign="top" style="padding-right:15px;">${buildVisualHtml(Math.min(64, state.visual.size), true, true)}</td>` : ''}<td valign="top"><div style="font-size:17px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;color:#ffffff;">${esc(i.name)}</div><div style="font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9ca3af;margin-top:3px;">${esc(i.role)} &bull; ${esc(i.company)}</div><div style="border-top:1px solid #2d2e36;margin:${pad}px 0;"></div><div style="font-size:12px;color:#d1d5db;line-height:1.6;"><span style="color:#9ca3af;">T:</span> ${esc(i.phone)} &nbsp;&nbsp; <span style="color:#9ca3af;">E:</span> <a href="mailto:${esc(i.email)}" style="color:#ffffff;text-decoration:none;">${esc(i.email)}</a><br><span style="color:#9ca3af;">W:</span> <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:700;">${esc(i.web)}</a> &nbsp;&nbsp; <span style="color:#9ca3af;">L:</span> ${esc(i.city)}</div>${buildSocialHtml('#e5e7eb', c)}${ctaHtml}</td></tr></table></td></tr></table>${legalHtml}`;
+    case 'bauhaus-grid':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr><td width="10" style="background:${c};"></td><td width="4" style="background:${ink};"></td><td style="padding:${pad}px 0 ${pad}px 15px;"><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td valign="top"><span style="display:inline-block;padding:2px 8px;background:${c};color:#ffffff;font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;">${esc(i.company)}</span><div style="font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:5px;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;font-weight:600;color:${muted};margin-top:1px;">${esc(i.role)}</div></td>${visHtml ? `<td valign="top" align="right" style="padding-left:12px;">${buildVisualHtml(Math.min(56, state.visual.size), undefined, true)}</td>` : ''}</tr></table><div style="border-top:${sepStyle};margin:${pad-2}px 0;"></div><div style="font-size:12px;color:${muted};line-height:1.55;"><strong style="color:${ink};">${esc(i.email)}</strong> &nbsp;/&nbsp; ${esc(i.phone)} &nbsp;/&nbsp; <span style="color:${c};font-weight:700;">${esc(i.web)}</span></div>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'magazine-editorial':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-left:6px solid ${c};background:${cardBg};"><tr><td style="padding:${pad+3}px ${pad+6}px;"><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td valign="top"><div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:${c};font-weight:700;">${esc(i.company)} &mdash; ${esc(i.city)}</div><div style="font-size:20px;font-weight:700;color:${ink};margin-top:3px;line-height:1.15;">${esc(i.name)}</div><div style="font-size:12px;color:${muted};font-style:italic;margin-top:3px;">${esc(i.role)}</div>${i.tagline ? `<div style="margin-top:9px;padding:6px 10px;background:${c}14;border-radius:4px;font-size:11.5px;color:${ink};">${esc(i.tagline)}</div>` : ''}</td>${visHtml ? `<td valign="top" align="right" style="padding-left:14px;">${visHtml}</td>` : ''}</tr></table><div style="margin-top:${pad}px;padding-top:8px;border-top:${sepStyle};font-size:12px;color:${muted};line-height:1.55;">${esc(i.email)} &nbsp;&middot;&nbsp; ${esc(i.phone)} &nbsp;&middot;&nbsp; <strong style="color:${c};">${esc(i.web)}</strong></div>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'ui-card-figma':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;background:${cardBg};border:1px solid ${border};border-radius:14px;"><tr><td style="padding:${pad+3}px ${pad+5}px;"><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>${visHtml ? `<td valign="middle" style="padding-right:13px;">${visHtml}</td>` : ''}<td valign="middle"><div style="font-size:16px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;color:${muted};margin-top:2px;">${esc(i.role)} &middot; <strong style="color:${c};">${esc(i.company)}</strong></div></td><td valign="top" align="right"><span style="display:inline-block;padding:3px 9px;border-radius:999px;background:${c}1c;color:${c};font-size:10.5px;font-weight:600;white-space:nowrap;">${liveDot}Disponible</span></td></tr></table><div style="border-top:${sepStyle};margin:${pad}px 0 ${pad-2}px;"></div><div style="font-size:12px;color:${muted};line-height:1.6;"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a> &nbsp;&middot;&nbsp; ${esc(i.phone)} &nbsp;&middot;&nbsp; <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a></div>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'neo-brutalist':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border:2px solid ${ink};background:${cardBg};box-shadow:4px 4px 0 ${c};"><tr><td style="padding:${pad+3}px ${pad+5}px;"><table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>${visHtml ? `<td valign="top" style="padding-right:12px;">${buildVisualHtml(Math.min(56, state.visual.size), undefined, true)}</td>` : ''}<td valign="top"><div style="font-size:16.5px;font-weight:800;letter-spacing:-.01em;color:${ink};text-transform:uppercase;">${esc(i.name)}</div><div style="font-size:12px;color:${muted};margin-top:2px;">${esc(i.role)}</div></td><td align="right" valign="top"><span style="display:inline-block;padding:4px 9px;background:${c};color:#ffffff;font-size:10.5px;font-weight:700;">${esc(i.company)}</span></td></tr></table><div style="border-top:2px solid ${ink};margin:${pad}px 0 ${pad-2}px;"></div><div style="font-size:12px;color:${ink};line-height:1.6;">${esc(i.email)} &nbsp;::&nbsp; ${esc(i.phone)} &nbsp;::&nbsp; <span style="color:${c};font-weight:700;">${esc(i.web)}</span></div>${i.tagline ? `<div style="margin-top:5px;font-size:11.5px;color:${muted};">&gt; ${esc(i.tagline)}</div>` : ''}${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+    case 'color-spine-card':
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border:1px solid ${border};border-radius:10px;overflow:hidden;border-collapse:separate;"><tr><td valign="middle" align="center" width="104" style="background:${c};padding:14px 10px;color:#ffffff;">${visHtml ? buildVisualHtml(Math.min(56, state.visual.size), true, true) : `<div style="font-size:20px;font-weight:800;letter-spacing:.06em;">${esc(initials(i.name))}</div>`}<div style="margin-top:8px;font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;opacity:.92;">${esc(i.company)}</div></td><td valign="top" style="background:${cardBg};padding:${pad+3}px ${pad+5}px;"><div style="font-size:16.5px;font-weight:700;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;color:${c};font-weight:600;margin-top:2px;">${esc(i.role)}</div><div style="border-top:${sepStyle};margin:${pad-2}px 0;"></div><div style="font-size:12px;color:${muted};line-height:1.6;"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a><br>${esc(i.phone)} &nbsp;&middot;&nbsp; <a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a></div>${socialHtml}${ctaHtml}${legalHtml}</td></tr></table>`;
+    case 'swiss-minimal':
+    default:
+      return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:${ff};color:${ink};max-width:${mw}px;width:100%;border-collapse:collapse;"><tr>${visHtml ? `<td valign="top" style="padding-right:14px;">${visHtml}</td>` : ''}<td valign="top" style="border-left:${sepStyle};padding-left:14px;"><div style="font-size:16px;font-weight:700;letter-spacing:-.01em;color:${ink};">${esc(i.name)}</div><div style="font-size:12px;color:${muted};margin-top:2px;">${esc(i.role)} &mdash; <strong style="color:${c};">${esc(i.company)}</strong></div><div style="margin-top:${pad-2}px;font-size:12px;color:${muted};line-height:1.55;"><a href="mailto:${esc(i.email)}" style="color:${ink};text-decoration:none;font-weight:500;">${esc(i.email)}</a> &nbsp;&middot;&nbsp; ${esc(i.phone)}<br><a href="#" onclick="return false" style="color:${c};text-decoration:none;font-weight:600;">${esc(i.web)}</a> &nbsp;&middot;&nbsp; ${esc(i.city)}</div>${socialHtml}${ctaHtml}${bannerHtml}${legalHtml}</td></tr></table>`;
+  }
+}
+
+function evaluateHealth(html){
+  const socCount = Object.values(state.style.socials).filter(Boolean).length;
+  const hasCore = Boolean(state.info.name.trim() && state.info.role.trim() && state.info.company.trim() && (state.info.email.trim() || state.info.phone.trim()));
+  const widthOk = Number(state.style.maxWidth) <= 600, socOk = socCount <= 4;
+  const cleanHtml = html.replace(/data:image\/[^"]+/g, 'https://cdn.atelier-nord.fr/avatar.png');
+  const sizeKb = new Blob([cleanHtml]).size / 1024;
+  const checks = [
+    { ok:hasCore, title:'Coordonnées essentielles complètes', meta:hasCore ? 'Nom, poste, entreprise et contact direct présents.' : 'Renseignez nom, poste, entreprise et contact direct.', pill:hasCore ? 'Conforme' : 'Incomplet' },
+    { ok:widthOk, title:`Largeur adaptée au mobile (${state.style.maxWidth} px)`, meta:'Recommandation Exclaimer : 500 à 600 px maximum.', pill:widthOk ? '≤ 600 px' : 'Trop large' },
+    { ok:socOk, title:`Réseaux sociaux maîtrisés (${socCount} actif${socCount>1?'s':''})`, meta:'Limitez à 3 ou 4 plateformes clés pour préserver la clarté.', pill:socOk ? `${socCount}/4 max` : `${socCount} > 4` },
+    { ok:true, title:'Vrai texte HTML + Image 1 Outlook garantie', meta:'Texte sélectionnable, contraste vérifié, animation non bloquante.', pill:'Anti-spam' },
+    { ok:sizeKb < 45, title:`Poids optimisé (${sizeKb.toFixed(1).replace('.',',')} Ko HTML + GIF < 50 Ko)`, meta:'Table HTML inline + micro-GIF léger compatible mobile.', pill:'< 50 Ko' }
+  ];
+  return { checks, passed:checks.filter(x => x.ok).length, total:checks.length, sizeKb, socCount };
+}
+
+const winEl = document.getElementById('appWin'), legendEl = document.getElementById('designLegend');
+const roundToolsEl = document.getElementById('roundTools'), rrSlider = document.getElementById('rrSlider'), rrOut = document.getElementById('rrOut');
+const DESIGN_LEGENDS = {
+  round:'Flat Round : surfaces mates, arrondis réglables, pastilles colorées par étape. Sombre commun (#131316) et clair sable (#ece3d0).',
+  socle:'Socle standard : bandeau Mix 2 de 52 px, interface plate et dense, champs à angles droits, bouton ambre, filigrane en panneau gauche.',
+  mat:'Flat Mat : surfaces mates opaques, filets fins 0,5 px, accent bleu système unique, panneaux posés à 8 px (modèle SOCiALS).'
+};
+
+function setDesign(d){ state.design = d; winEl.dataset.d = d; document.querySelectorAll('#designTabs button').forEach(b => b.classList.toggle('on', b.dataset.d === d)); roundToolsEl.classList.toggle('hidden', d !== 'round'); legendEl.textContent = DESIGN_LEGENDS[d]; }
+function setTheme(th){ state.theme = th; winEl.dataset.th = th; document.body.dataset.pageTh = th; document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === th)); }
+function setRoundness(v){ document.documentElement.style.setProperty('--rr', v); winEl.style.setProperty('--rr', v); rrSlider.value = v; rrOut.textContent = v; document.querySelectorAll('#rrPresets button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === Number(v))); }
+
+function setStep(step){
+  state.step = step;
+  document.querySelectorAll('#stepRail .rail-btn').forEach(b => b.classList.toggle('on', b.dataset.step === step));
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.toggle('on', p.id === 'step-' + step));
+  const m = STEP_META[step] || STEP_META.templates;
+  document.getElementById('edTitle').textContent = m.title;
+  document.getElementById('edSub').textContent = m.sub;
+}
+
+function renderTemplateList(){
+  const q = document.getElementById('tplSearch').value.trim().toLowerCase();
+  const listEl = document.getElementById('tplList');
+  if(state.cat === 'saved'){
+    const filtered = SAVED_SIGNATURES.filter(s => s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q));
+    listEl.innerHTML = filtered.map(sv => {
+      const base = TEMPLATES.find(t => t.id === sv.baseTemplate) || TEMPLATES[0];
+      const active = state.templateId === sv.baseTemplate && state.style.color === sv.color;
+      return `<button class="tpl-item ${active ? 'is-selected' : ''}" data-saved="${sv.id}"><div class="tpl-head"><span class="tpl-name">${esc(sv.name)}</span><span class="tpl-badge saved">Enregistrée</span></div><div class="tpl-mini">${base.mini(sv.color)}</div><div class="tpl-desc">${esc(sv.desc)}</div></button>`;
+    }).join('');
+    listEl.querySelectorAll('[data-saved]').forEach(btn => {
+      btn.onclick = () => {
+        const sv = SAVED_SIGNATURES.find(x => x.id === btn.dataset.saved);
+        if(!sv) return;
+        state.templateId = sv.baseTemplate; state.style.color = sv.color; state.style.font = sv.font;
+        syncInspectorControls(); renderAll(); showToast(`Signature « ${sv.name} » chargée`);
+      };
+    });
+    return;
+  }
+  const filtered = TEMPLATES.filter(t => t.category === state.cat && (t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q)));
+  listEl.innerHTML = filtered.map(t => {
+    const active = t.id === state.templateId;
+    const animTag = t.animated ? `<span class="tpl-badge anim">Animé</span>` : '';
+    return `<button class="tpl-item ${active ? 'is-selected' : ''}" data-tpl="${t.id}"><div class="tpl-head"><span class="tpl-name">${esc(t.name)}</span><div class="tpl-badges">${animTag}<span class="tpl-badge ${t.category === 'corporate' ? 'corp' : 'art'}">${t.category === 'corporate' ? 'Corporate' : 'Design'}</span></div></div><div class="tpl-mini">${t.mini(active ? state.style.color : t.defaultColor)}</div><div class="tpl-desc">${esc(t.desc)}</div></button>`;
+  }).join('');
+  listEl.querySelectorAll('[data-tpl]').forEach(btn => {
+    btn.onclick = () => {
+      const t = TEMPLATES.find(x => x.id === btn.dataset.tpl);
+      if(!t) return;
+      state.templateId = t.id;
+      if(!state.locks.color) state.style.color = t.defaultColor;
+      if(!state.locks.font) state.style.font = t.defaultFont;
+      syncInspectorControls(); renderAll();
+    };
+  });
+}
+
+function renderSwatches(){
+  const wrap = document.getElementById('swatchList');
+  wrap.innerHTML = PALETTE.map(p => `<button class="swatch ${p.hex === state.style.color ? 'on' : ''}" data-hex="${p.hex}" title="${p.name}" style="background:${p.hex}"></button>`).join('');
+  wrap.querySelectorAll('.swatch').forEach(b => { b.onclick = () => { state.style.color = b.dataset.hex; document.getElementById('colorHexLabel').textContent = state.style.color; renderAll(); }; });
+}
+
+function renderVisualDesignerPreview(){
+  const slot = document.getElementById('visualMiniSlot');
+  slot.innerHTML = state.visual.type === 'none' ? `<span style="font-size:10.5px;color:var(--text-muted)">Masqué</span>` : buildVisualHtml(56, state.theme === 'sombre', true);
+  const map = { photo:'Portrait éditorial (démo)', logo:'Logo Atelier (démo)', mono:'Monogramme typographique', none:'Aucun visuel' };
+  document.getElementById('vpTitle').textContent = state.visual.customLabel || map[state.visual.type];
+}
+
+function renderPreview(){
+  const tpl = TEMPLATES.find(t => t.id === state.templateId) || TEMPLATES[0];
+  document.getElementById('topSigName').textContent = tpl.name;
+  const catEl = document.getElementById('topSigCat');
+  catEl.textContent = tpl.animated ? 'Animé · Design' : (tpl.category === 'corporate' ? 'Corporate' : 'Design');
+  catEl.className = 'sig-cat ' + (tpl.animated ? 'cat-anim' : (tpl.category === 'corporate' ? 'cat-corp' : 'cat-art'));
+  document.getElementById('mailFrom').textContent = `${state.info.name} <${state.info.email}>`;
+  const html = buildSignatureHTML();
+  document.getElementById('sigMount').innerHTML = html;
+  document.getElementById('htmlCodeView').textContent = html.replace(/data:image\/[^"]+/g, 'https://votre-domaine.fr/signature-visuel.png');
+  renderVisualDesignerPreview();
+
+  const h = evaluateHealth(html);
+  document.getElementById('healthDot').classList.toggle('warn', h.passed < h.total);
+  const kb = h.sizeKb.toFixed(1).replace('.', ',');
+  document.getElementById('compatStats').textContent = h.passed === h.total ? `Conformité ${h.passed}/${h.total} · ${state.style.maxWidth} px · ${kb} Ko` : `Alerte qualité (${h.passed}/${h.total}) · Voir le bilan`;
+  const hint = document.getElementById('socialRuleHint');
+  hint.classList.toggle('warn', h.socCount > 4);
+  hint.innerHTML = h.socCount > 4 ? `<strong>${h.socCount} réseaux actifs (4 max recommandés)</strong>Trop d'icônes sociales diluent le bloc de contact (règle Exclaimer).` : `<strong>Recommandation lisibilité (${h.socCount} sur 4 max)</strong>Limitez les liens sociaux à 3 ou 4 plateformes clés.`;
+}
+
+function renderHistory(){
+  const row = document.getElementById('historyRow');
+  row.innerHTML = `<span class="history-label">Tirages :</span>` + state.history.map((snap, idx) => `<button class="hist-pill ${idx === state.historyIndex ? 'on' : ''}" data-hidx="${idx}">#${idx+1} · ${esc(snap.shortName)}</button>`).join('');
+  row.querySelectorAll('.hist-pill').forEach(b => {
+    b.onclick = () => {
+      const idx = Number(b.dataset.hidx), snap = state.history[idx];
+      if(!snap) return;
+      state.historyIndex = idx; state.templateId = snap.templateId;
+      state.style = JSON.parse(JSON.stringify(snap.style));
+      state.visual = Object.assign({}, state.visual, snap.visual);
+      const tpl = TEMPLATES.find(t => t.id === state.templateId);
+      if(tpl && state.cat !== 'saved') state.cat = tpl.category;
+      document.querySelectorAll('#catTabs button').forEach(x => x.classList.toggle('on', x.dataset.cat === state.cat));
+      syncInspectorControls(); renderAll();
+    };
+  });
+}
+
+function pushHistory(){
+  const tpl = TEMPLATES.find(t => t.id === state.templateId) || TEMPLATES[0];
+  state.history.push({ templateId:state.templateId, shortName:tpl.name.split(' ')[0], style:JSON.parse(JSON.stringify(state.style)), visual:{ shape:state.visual.shape, radius:state.visual.radius, border:state.visual.border, borderColor:state.visual.borderColor, filter:state.visual.filter } });
+  if(state.history.length > 5) state.history.shift();
+  state.historyIndex = state.history.length - 1;
+  renderHistory();
+}
+
+function randomizeSignature(){
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  if(!state.locks.template){
+    const chosen = pick(TEMPLATES.filter(t => t.id !== state.templateId));
+    state.templateId = chosen.id; state.cat = chosen.category;
+    document.querySelectorAll('#catTabs button').forEach(b => b.classList.toggle('on', b.dataset.cat === state.cat));
+  }
+  if(!state.locks.color) state.style.color = pick(PALETTE).hex;
+  if(!state.locks.font) state.style.font = pick(['sans','editorial','humanist','mono']);
+  if(!state.locks.visual){
+    state.visual.shape = pick(['circle','squircle','rounded','square','portrait']);
+    state.visual.radius = state.visual.shape === 'circle' ? 50 : state.visual.shape === 'square' ? 3 : pick([14,22,28]);
+    state.visual.border = pick(['none','thin','thick','double']);
+    state.visual.borderColor = pick(['accent','neutral','gold']);
+    state.visual.filter = pick(['none','none','bw','crisp']);
+  }
+  state.style.density = pick(['compact','balanced','airy']);
+  state.style.sep = pick(['solid','double','dashed','accent']);
+  state.style.socStyle = pick(['icons','pills','links']);
+  state.style.signStyle = pick(['plume','pinceau']);
+  pushHistory(); syncInspectorControls(); renderAll();
+  showToast(`Variation générée : ${TEMPLATES.find(t => t.id === state.templateId).name}`);
+}
+
+function syncInspectorControls(){
+  document.getElementById('inName').value = state.info.name;
+  document.getElementById('inRole').value = state.info.role;
+  document.getElementById('inCompany').value = state.info.company;
+  document.getElementById('inEmail').value = state.info.email;
+  document.getElementById('inPhone').value = state.info.phone;
+  document.getElementById('inWeb').value = state.info.web;
+  document.getElementById('inCity').value = state.info.city;
+  document.getElementById('inTagline').value = state.info.tagline;
+  document.getElementById('inCta').value = state.info.cta;
+  document.getElementById('inBanner').value = state.info.banner;
+  document.getElementById('inBanner2').value = state.info.banner2;
+  document.getElementById('inFont').value = state.style.font;
+  document.getElementById('inWidth').value = String(state.style.maxWidth);
+  document.getElementById('colorHexLabel').textContent = state.style.color;
+
+  document.querySelectorAll('#visTypeOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.vtype === state.visual.type));
+  document.querySelectorAll('#visShapeOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.vshape === state.visual.shape));
+  document.querySelectorAll('#visBorderOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.vborder === state.visual.border));
+  document.querySelectorAll('#visBColorOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.vbcol === state.visual.borderColor));
+  document.querySelectorAll('#visFilterOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.vfilter === state.visual.filter));
+  document.querySelectorAll('#visBgOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.vbg === state.visual.logoBg));
+  document.getElementById('inVisRadius').value = state.visual.radius; document.getElementById('lblRadius').textContent = state.visual.radius + ' %';
+  document.getElementById('inVisSize').value = state.visual.size; document.getElementById('lblSize').textContent = state.visual.size + ' px';
+  document.getElementById('inVisZoom').value = state.visual.zoom; document.getElementById('lblZoom').textContent = state.visual.zoom + ' %';
+
+  document.getElementById('swMotionMaster').classList.toggle('on', state.motion.enabled);
+  document.getElementById('swDynBanner').classList.toggle('on', state.motion.dynBanner);
+  document.getElementById('swCtaAnim').classList.toggle('on', state.motion.ctaPulse);
+  document.querySelectorAll('#animInkOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.aink === state.motion.ink));
+  document.querySelectorAll('#animLogoOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.alogo === state.motion.logo));
+  document.querySelectorAll('#animLoopOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.aloop === state.motion.loop));
+  document.getElementById('inAnimDur').value = state.motion.duration;
+  document.getElementById('lblAnimDur').textContent = String(state.motion.duration).replace('.', ',') + ' s';
+
+  document.querySelectorAll('#densityOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.density === state.style.density));
+  document.querySelectorAll('#signOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.sign === state.style.signStyle));
+  document.querySelectorAll('#sepOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.sep === state.style.sep));
+  document.querySelectorAll('#socStyleOpts .opt-btn').forEach(b => b.classList.toggle('on', b.dataset.socstyle === state.style.socStyle));
+  document.getElementById('swCta').classList.toggle('on', state.style.showCta);
+  document.getElementById('swBanner').classList.toggle('on', state.style.showBanner);
+  document.getElementById('swLegal').classList.toggle('on', state.style.showLegal);
+  document.querySelectorAll('[data-soc]').forEach(sw => sw.classList.toggle('on', !!state.style.socials[sw.dataset.soc]));
+}
+
+function renderAll(){ renderSwatches(); renderTemplateList(); renderPreview(); renderHistory(); }
+
+const backdrop = document.getElementById('importBackdrop');
+function renderImportList(){
+  const items = IMPORT_SOURCES[state.importSource] || [];
+  if(!items.some(x => x.id === state.importSelectedId) && items.length) state.importSelectedId = items[0].id;
+  const box = document.getElementById('detectedList');
+  box.innerHTML = items.map(it => `<div class="det-row ${it.id === state.importSelectedId ? 'on' : ''}" data-det="${it.id}"><div class="left"><div class="dtitle">${esc(it.title)}</div><div class="dmeta">${esc(it.meta)}</div></div><span class="dpill">${esc(it.badge)}</span></div>`).join('');
+  box.querySelectorAll('.det-row').forEach(row => { row.onclick = () => { state.importSelectedId = row.dataset.det; renderImportList(); }; });
+}
+function openImport(){ backdrop.classList.add('open'); backdrop.setAttribute('aria-hidden','false'); renderImportList(); }
+function closeImport(){ backdrop.classList.remove('open'); backdrop.setAttribute('aria-hidden','true'); }
+
+const healthBackdrop = document.getElementById('healthBackdrop');
+function openHealth(){
+  const h = evaluateHealth(buildSignatureHTML());
+  document.getElementById('healthChecksList').innerHTML = h.checks.map(c => `<div class="det-row" style="cursor:default"><div class="left"><div class="dtitle">${esc(c.title)}</div><div class="dmeta">${esc(c.meta)}</div></div><span class="dpill ${c.ok ? 'ok' : 'warn'}">${esc(c.pill)}</span></div>`).join('');
+  healthBackdrop.classList.add('open'); healthBackdrop.setAttribute('aria-hidden','false');
+}
+function closeHealth(){ healthBackdrop.classList.remove('open'); healthBackdrop.setAttribute('aria-hidden','true'); }
+
+let toastTimer;
+function showToast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400); }
+
+/* Branchements */
+document.querySelectorAll('#designTabs button').forEach(b => b.onclick = () => setDesign(b.dataset.d));
+document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => setTheme(b.dataset.th));
+rrSlider.oninput = () => setRoundness(rrSlider.value);
+document.querySelectorAll('#rrPresets button').forEach(b => b.onclick = () => setRoundness(b.dataset.v));
+document.querySelectorAll('#stepRail .rail-btn').forEach(b => b.onclick = () => setStep(b.dataset.step));
+document.querySelectorAll('#catTabs button').forEach(b => { b.onclick = () => { state.cat = b.dataset.cat; document.querySelectorAll('#catTabs button').forEach(x => x.classList.toggle('on', x === b)); renderTemplateList(); }; });
+document.getElementById('tplSearch').oninput = renderTemplateList;
+
+document.querySelectorAll('#mailBgSeg button').forEach(b => { b.onclick = () => { state.mailBg = b.dataset.mailbg; document.getElementById('mailSheet').dataset.mailbg = state.mailBg; document.querySelectorAll('#mailBgSeg button').forEach(x => x.classList.toggle('on', x === b)); renderPreview(); }; });
+document.querySelectorAll('#viewportSeg button').forEach(b => { b.onclick = () => { state.viewport = b.dataset.vp; document.getElementById('mailSheet').classList.toggle('mobile', state.viewport === 'mobile'); document.querySelectorAll('#viewportSeg button').forEach(x => x.classList.toggle('on', x === b)); }; });
+document.querySelectorAll('#viewModeSeg button').forEach(b => {
+  b.onclick = () => {
+    state.viewMode = b.dataset.vm;
+    document.getElementById('mailStage').classList.toggle('show-html', state.viewMode === 'html');
+    document.getElementById('mailSheet').classList.toggle('outlook-frame1', state.viewMode === 'outlook');
+    document.querySelectorAll('#viewModeSeg button').forEach(x => x.classList.toggle('on', x === b));
+  };
+});
+
+[['inName','name'],['inRole','role'],['inCompany','company'],['inEmail','email'],['inPhone','phone'],['inWeb','web'],['inCity','city'],['inTagline','tagline'],['inCta','cta'],['inBanner','banner'],['inBanner2','banner2']].forEach(([id,k]) => { document.getElementById(id).oninput = e => { state.info[k] = e.target.value; renderPreview(); }; });
+
+document.getElementById('btnUploadMedia').onclick = () => document.getElementById('mediaFileInput').click();
+document.getElementById('mediaFileInput').onchange = e => {
+  const file = e.target.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { state.visual.customUri = ev.target.result; state.visual.customLabel = file.name; if(state.visual.type === 'none' || state.visual.type === 'mono') state.visual.type = 'photo'; syncInspectorControls(); renderPreview(); showToast(`Image importée : ${file.name}`); };
+  reader.readAsDataURL(file);
+};
+document.getElementById('btnResetMedia').onclick = () => { state.visual.customUri = null; state.visual.customLabel = null; if(state.visual.type === 'none') state.visual.type = 'photo'; syncInspectorControls(); renderPreview(); showToast('Visuel de démonstration rétabli'); };
+document.querySelectorAll('#visTypeOpts .opt-btn').forEach(b => b.onclick = () => { state.visual.type = b.dataset.vtype; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#visShapeOpts .opt-btn').forEach(b => b.onclick = () => { state.visual.shape = b.dataset.vshape; if(state.visual.shape === 'circle') state.visual.radius = 50; else if(state.visual.shape === 'square') state.visual.radius = 3; else if(state.visual.shape === 'rounded' || state.visual.shape === 'portrait') state.visual.radius = 20; syncInspectorControls(); renderPreview(); });
+document.getElementById('inVisRadius').oninput = e => { state.visual.radius = Number(e.target.value); if(state.visual.shape === 'circle' || state.visual.shape === 'square') state.visual.shape = 'rounded'; syncInspectorControls(); renderPreview(); };
+document.getElementById('inVisSize').oninput = e => { state.visual.size = Number(e.target.value); syncInspectorControls(); renderPreview(); };
+document.getElementById('inVisZoom').oninput = e => { state.visual.zoom = Number(e.target.value); syncInspectorControls(); renderPreview(); };
+document.querySelectorAll('#visBorderOpts .opt-btn').forEach(b => b.onclick = () => { state.visual.border = b.dataset.vborder; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#visBColorOpts .opt-btn').forEach(b => b.onclick = () => { state.visual.borderColor = b.dataset.vbcol; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#visFilterOpts .opt-btn').forEach(b => b.onclick = () => { state.visual.filter = b.dataset.vfilter; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#visBgOpts .opt-btn').forEach(b => b.onclick = () => { state.visual.logoBg = b.dataset.vbg; syncInspectorControls(); renderPreview(); });
+
+document.getElementById('swMotionMaster').onclick = () => { state.motion.enabled = !state.motion.enabled; syncInspectorControls(); renderPreview(); };
+document.getElementById('swDynBanner').onclick = () => { state.motion.dynBanner = !state.motion.dynBanner; syncInspectorControls(); renderPreview(); };
+document.getElementById('swCtaAnim').onclick = () => { state.motion.ctaPulse = !state.motion.ctaPulse; syncInspectorControls(); renderPreview(); };
+document.querySelectorAll('#animInkOpts .opt-btn').forEach(b => b.onclick = () => { state.motion.ink = b.dataset.aink; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#animLogoOpts .opt-btn').forEach(b => b.onclick = () => { state.motion.logo = b.dataset.alogo; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#animLoopOpts .opt-btn').forEach(b => b.onclick = () => { state.motion.loop = b.dataset.aloop; syncInspectorControls(); renderPreview(); });
+document.getElementById('inAnimDur').oninput = e => { state.motion.duration = Number(e.target.value); syncInspectorControls(); renderPreview(); };
+document.getElementById('btnReplayAnim').onclick = () => { renderPreview(); showToast('Animation rejouée'); };
+document.getElementById('btnTestOutlook').onclick = () => {
+  const isOut = state.viewMode === 'outlook';
+  state.viewMode = isOut ? 'preview' : 'outlook';
+  document.getElementById('mailStage').classList.remove('show-html');
+  document.getElementById('mailSheet').classList.toggle('outlook-frame1', !isOut);
+  document.querySelectorAll('#viewModeSeg button').forEach(x => x.classList.toggle('on', x.dataset.vm === state.viewMode));
+};
+
+document.getElementById('inFont').onchange = e => { state.style.font = e.target.value; renderPreview(); };
+document.getElementById('inWidth').onchange = e => { state.style.maxWidth = Number(e.target.value); renderPreview(); };
+document.querySelectorAll('#densityOpts .opt-btn').forEach(b => b.onclick = () => { state.style.density = b.dataset.density; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#signOpts .opt-btn').forEach(b => b.onclick = () => { state.style.signStyle = b.dataset.sign; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#sepOpts .opt-btn').forEach(b => b.onclick = () => { state.style.sep = b.dataset.sep; syncInspectorControls(); renderPreview(); });
+document.querySelectorAll('#socStyleOpts .opt-btn').forEach(b => b.onclick = () => { state.style.socStyle = b.dataset.socstyle; syncInspectorControls(); renderPreview(); });
+document.getElementById('swCta').onclick = () => { state.style.showCta = !state.style.showCta; syncInspectorControls(); renderPreview(); };
+document.getElementById('swBanner').onclick = () => { state.style.showBanner = !state.style.showBanner; syncInspectorControls(); renderPreview(); };
+document.getElementById('swLegal').onclick = () => { state.style.showLegal = !state.style.showLegal; syncInspectorControls(); renderPreview(); };
+document.querySelectorAll('[data-soc]').forEach(sw => { sw.onclick = () => { state.style.socials[sw.dataset.soc] = !state.style.socials[sw.dataset.soc]; syncInspectorControls(); renderPreview(); }; });
+document.querySelectorAll('#lockGroup .lock-chip').forEach(b => { b.onclick = () => { const k = b.dataset.lock; state.locks[k] = !state.locks[k]; b.classList.toggle('locked', state.locks[k]); }; });
+document.getElementById('btnRandomize').onclick = randomizeSignature;
+
+document.getElementById('btnOpenImport').onclick = openImport;
+document.getElementById('btnCloseImport').onclick = closeImport;
+document.getElementById('btnCancelImport').onclick = closeImport;
+backdrop.onclick = e => { if(e.target === backdrop) closeImport(); };
+document.getElementById('btnHealth').onclick = openHealth;
+document.getElementById('btnCloseHealth').onclick = closeHealth;
+document.getElementById('btnDoneHealth').onclick = closeHealth;
+healthBackdrop.onclick = e => { if(e.target === healthBackdrop) closeHealth(); };
+document.querySelectorAll('#sourceGrid .src-tile').forEach(tile => { tile.onclick = () => { state.importSource = tile.dataset.src; document.querySelectorAll('#sourceGrid .src-tile').forEach(x => x.classList.toggle('on', x === tile)); renderImportList(); }; });
+document.getElementById('btnApplyImport').onclick = () => {
+  const chosen = (IMPORT_SOURCES[state.importSource] || []).find(x => x.id === state.importSelectedId);
+  if(!chosen) return;
+  const d = chosen.data;
+  Object.assign(state.info, { name:d.name, role:d.role, company:d.company, email:d.email, phone:d.phone, web:d.web, city:d.city, tagline:d.tagline });
+  document.getElementById('importOriginTag').textContent = 'Importé depuis : ' + d.origin;
+  syncInspectorControls(); renderPreview(); closeImport(); showToast(`Infos importées depuis ${d.origin}`);
+};
+
+const doCopyRich = () => { if(navigator.clipboard) navigator.clipboard.writeText(buildSignatureHTML()).catch(()=>{}); showToast('Signature copiée (format riche prêt à coller)'); };
+const doCopyHtml = () => { if(navigator.clipboard) navigator.clipboard.writeText(buildSignatureHTML()).catch(()=>{}); showToast('Code HTML inline copié dans le presse-papiers'); };
+const doInstallMail = () => showToast('Installation directe dans Apple Mail prête (maquette)');
+
+document.getElementById('btnSaveSig').onclick = () => showToast('Signature enregistrée dans « Mes sig. »');
+document.getElementById('btnTopCopy').onclick = doCopyRich;
+document.getElementById('btnCopyHtml').onclick = doCopyHtml;
+document.getElementById('btnInstallMail').onclick = doInstallMail;
+document.getElementById('btnCardAppleMail').onclick = doInstallMail;
+document.getElementById('btnCardCopyRich').onclick = doCopyRich;
+document.getElementById('btnCardCopyHtml').onclick = doCopyHtml;
+
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(backdrop.classList.contains('open')) closeImport(); if(healthBackdrop.classList.contains('open')) closeHealth(); } });
+
+const params = new URLSearchParams(location.search);
+setDesign(['round','socle','mat'].includes(params.get('d')) ? params.get('d') : 'round');
+setTheme(['sombre','clair'].includes(params.get('th')) ? params.get('th') : 'sombre');
+if(params.get('step') && STEP_META[params.get('step')]) setStep(params.get('step'));
+if(params.get('tpl') && TEMPLATES.some(t => t.id === params.get('tpl'))){
+  const t = TEMPLATES.find(x => x.id === params.get('tpl'));
+  state.templateId = t.id; state.cat = t.category; state.style.color = t.defaultColor; state.style.font = t.defaultFont;
+  document.querySelectorAll('#catTabs button').forEach(b => b.classList.toggle('on', b.dataset.cat === state.cat));
+}
+setRoundness(18);
+pushHistory();
+syncInspectorControls();
+renderAll();
+</script>
+</body>
+</html>

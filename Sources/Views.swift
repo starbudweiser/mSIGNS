@@ -1,0 +1,1260 @@
+// mSIGNS — Interface Flat Round Design (ergonomie Signature Hound) fidèle à la maquette validée.
+import AppKit
+import SwiftUI
+
+struct ContentView: View {
+    @ObservedObject var store = AppStore.shared
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Theme.winBg.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                TopBarView(store: store)
+                HStack(spacing: M.gap) {
+                    StepRailView(store: store)
+                        .frame(width: M.railWidth)
+                    EditorPanelView(store: store)
+                        .frame(width: M.editorWidth)
+                    PreviewWorkspaceView(store: store)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .padding(.horizontal, M.gap)
+                .padding(.bottom, M.gap)
+                .padding(.top, 4)
+            }
+            .ignoresSafeArea(.container, edges: .top)
+
+            if let toast = store.toastMessage {
+                Text(toast)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Theme.textStrong)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .matSurface(radius: 999, fill: Theme.floating, floating: true)
+                    .padding(.bottom, 16)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .sheet(isPresented: $store.showImportSheet) {
+            ImportSheetView(store: store).flatRoundSheet()
+        }
+        .sheet(isPresented: $store.showHealthSheet) {
+            HealthSheetView(store: store).flatRoundSheet()
+        }
+        .sheet(isPresented: $store.showSettingsSheet) {
+            SettingsSheetView(store: store).flatRoundSheet()
+        }
+        .animation(.easeOut(duration: 0.18), value: store.toastMessage)
+    }
+}
+
+// MARK: - Barre supérieure (sur l'axe des boutons de fenêtre, aucune icône devant mSIGNS)
+
+private struct TopBarView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        HStack(spacing: 10) {
+            // Espace réservé aux trois boutons de fenêtre natifs macOS
+            Spacer().frame(width: 82)
+
+            brandText("mSIGNS")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(Theme.textStrong)
+
+            // Capsule d'identité du modèle actif
+            HStack(spacing: 8) {
+                Text(L.t(store.currentTemplate.nameKey))
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(Theme.textStrong)
+                    .lineLimit(1)
+
+                let badgeColor: Color = store.currentTemplate.animated
+                    ? Theme.violet
+                    : (store.currentTemplate.category == .corporate ? Theme.indigo : Theme.amber)
+                let badgeText = store.currentTemplate.animated
+                    ? L.t("cat.animated")
+                    : L.t(store.currentTemplate.category == .corporate ? "cat.corporate" : "cat.artistic")
+
+                Text(badgeText)
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(badgeColor)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(badgeColor.opacity(0.18)))
+            }
+            .padding(.horizontal, 11)
+            .frame(height: 30)
+            .matSurface(radius: 10, fill: Theme.surface)
+
+            Spacer(minLength: 8)
+
+            // Bascule rapide Sombre / Clair sable
+            HStack(spacing: 2) {
+                themeChip(icon: "moon.fill", active: store.themeMode == .dark) { store.themeMode = .dark }
+                themeChip(icon: "sun.max.fill", active: store.themeMode == .light) { store.themeMode = .light }
+            }
+            .padding(2)
+            .matSurface(radius: 999, fill: Theme.surface)
+
+            Button {
+                store.openImporter()
+            } label: {
+                Label(L.t("top.import"), systemImage: "square.and.arrow.down")
+            }
+            .buttonStyle(TopBarButtonStyle(prominent: false))
+
+            Button {
+                store.saveCurrentSignature()
+            } label: {
+                Label(L.t("top.save"), systemImage: "bookmark")
+            }
+            .buttonStyle(TopBarButtonStyle(prominent: false))
+
+            Button {
+                store.copyRich()
+            } label: {
+                Label(L.t("top.copy"), systemImage: "doc.on.doc")
+            }
+            .buttonStyle(TopBarButtonStyle(prominent: true))
+        }
+        .padding(.trailing, 16)
+        .frame(height: M.topBarHeight)
+    }
+
+    private func themeChip(icon: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 11.5, weight: .semibold))
+                .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
+                .frame(width: 26, height: 24)
+                .background(Capsule().fill(active ? Theme.controlActive : Color.clear))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct TopBarButtonStyle: ButtonStyle {
+    let prominent: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12, weight: prominent ? .semibold : .medium))
+            .foregroundStyle(prominent ? Color.white : Theme.text)
+            .padding(.horizontal, 12)
+            .frame(height: 30)
+            .background(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(prominent ? Theme.accent.opacity(configuration.isPressed ? 0.85 : 1) : (configuration.isPressed ? Theme.floating : Theme.surface))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .strokeBorder(prominent ? Color.clear : Theme.sep, lineWidth: 0.5)
+            )
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+    }
+}
+
+// MARK: - 1. Rail vertical d'étapes (ergonomie Signature Hound)
+
+private struct StepRailView: View {
+    @ObservedObject var store: AppStore
+
+    private let mainSteps: [(EditorStep, String, Color)] = [
+        (.templates, "square.grid.2x2", Theme.indigo),
+        (.info, "person", Theme.accent),
+        (.visual, "photo", Theme.cyan),
+        (.motion, "play.fill", Theme.violet),
+        (.style, "paintpalette", Theme.amber),
+        (.social, "point.3.connected.trianglepath.dotted", Theme.pink)
+    ]
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ForEach(mainSteps, id: \.0) { step, icon, tint in
+                railItem(step: step, icon: icon, tint: tint)
+            }
+            Spacer(minLength: 4)
+            Divider().overlay(Theme.sep).padding(.horizontal, 6)
+            railItem(step: .install, icon: "arrow.down.to.line", tint: Theme.ok)
+            Button {
+                store.showSettingsSheet = true
+            } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 13.5, weight: .medium))
+                    .foregroundStyle(Theme.textMuted)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 30)
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.control))
+            }
+            .buttonStyle(.plain)
+            .help(L.t("set.title"))
+        }
+        .padding(7)
+        .matSurface(radius: M.panelRadius, fill: Theme.surface)
+    }
+
+    private func railItem(step: EditorStep, icon: String, tint: Color) -> some View {
+        let active = store.step == step
+        return Button {
+            withAnimation(M.anim) { store.step = step }
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(active ? Color.white : Theme.textMuted)
+                    .frame(width: 28, height: 28)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(active ? tint : Color.clear)
+                    )
+                Text(L.t("step.\(step.rawValue)"))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(active ? Theme.controlActive : Color.clear)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - 2. Panneau d'édition spacieux
+
+private struct EditorPanelView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L.t("step.\(store.step.rawValue).title"))
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Theme.textStrong)
+                Text(L.t("step.\(store.step.rawValue).sub"))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Theme.accentText)
+                    .lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+
+            Divider().overlay(Theme.sep)
+
+            ScrollView(.vertical, showsIndicators: true) {
+                VStack(alignment: .leading, spacing: 11) {
+                    switch store.step {
+                    case .templates: TemplatesStepView(store: store)
+                    case .info: InfoStepView(store: store)
+                    case .visual: VisualDesignerStepView(store: store)
+                    case .motion: MotionStepView(store: store)
+                    case .style: DesignStepView(store: store)
+                    case .social: SocialStepView(store: store)
+                    case .install: InstallStepView(store: store)
+                    }
+                }
+                .padding(13)
+            }
+        }
+        .matSurface(radius: M.panelRadius, fill: Theme.surface)
+    }
+}
+
+// MARK: - Étape 1 : Modèles (22 modèles + Mes signatures)
+
+private struct TemplatesStepView: View {
+    @ObservedObject var store: AppStore
+
+    private var filteredTemplates: [TemplateSpec] {
+        let q = store.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return TemplateCatalog.all.filter { tpl in
+            guard tpl.category == store.category else { return false }
+            if q.isEmpty { return true }
+            return L.t(tpl.nameKey).lowercased().contains(q) || L.t(tpl.descKey).lowercased().contains(q)
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textMuted)
+            TextField(L.t("tpl.search"), text: $store.searchQuery)
+                .textFieldStyle(.plain)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textStrong)
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 31)
+        .background(Capsule().fill(Theme.control))
+
+        SegmentedPillBar(items: [
+            (TemplateCategory.corporate, L.t("tpl.tab.corp")),
+            (TemplateCategory.artistic, L.t("tpl.tab.art")),
+            (TemplateCategory.saved, L.t("tpl.tab.saved"))
+        ], selection: $store.category)
+
+        if store.category == .saved {
+            if store.savedSignatures.isEmpty {
+                CalloutBox(title: L.t("tpl.tab.saved"), bodyText: L.t("tpl.saved.empty"))
+            } else {
+                ForEach(store.savedSignatures) { saved in
+                    let isSel = store.templateId == saved.templateId && store.info == saved.info
+                    Button { store.loadSavedSignature(saved) } label: {
+                        VStack(alignment: .leading, spacing: 5) {
+                            HStack {
+                                Text(saved.title)
+                                    .font(.system(size: 12.5, weight: .semibold))
+                                    .foregroundStyle(Theme.textStrong)
+                                    .lineLimit(1)
+                                Spacer()
+                                Text(L.t("tpl.badge.saved"))
+                                    .font(.system(size: 9.5, weight: .semibold))
+                                    .foregroundStyle(Theme.ok)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(Capsule().fill(Theme.ok.opacity(0.18)))
+                            }
+                            TemplateMiniPreview(tpl: TemplateCatalog.byId(saved.templateId), accentHex: saved.style.colorHex)
+                        }
+                        .padding(9)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(isSel ? Theme.controlActive : Color.clear))
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button(role: .destructive) { store.deleteSavedSignature(saved.id) } label: {
+                            Text(L.t("tpl.saved.delete"))
+                        }
+                    }
+                }
+            }
+        } else {
+            ForEach(filteredTemplates) { tpl in
+                let isSel = store.templateId == tpl.id
+                Button { store.selectTemplate(tpl) } label: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 5) {
+                            Text(L.t(tpl.nameKey))
+                                .font(.system(size: 12.5, weight: .semibold))
+                                .foregroundStyle(Theme.textStrong)
+                                .lineLimit(1)
+                            Spacer(minLength: 4)
+                            if tpl.animated {
+                                Text(L.t("tpl.badge.anim"))
+                                    .font(.system(size: 9.5, weight: .semibold))
+                                    .foregroundStyle(Theme.violet)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(Capsule().fill(Theme.violet.opacity(0.20)))
+                            }
+                            let c: Color = tpl.category == .corporate ? Theme.indigo : Theme.amber
+                            Text(L.t(tpl.category == .corporate ? "cat.corporate" : "cat.artistic"))
+                                .font(.system(size: 9.5, weight: .semibold))
+                                .foregroundStyle(c)
+                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .background(Capsule().fill(c.opacity(0.18)))
+                        }
+                        TemplateMiniPreview(tpl: tpl, accentHex: isSel ? store.style.colorHex : tpl.defaultColor)
+                        Text(L.t(tpl.descKey))
+                            .font(.system(size: 11))
+                            .foregroundStyle(Theme.textMuted)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(9)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Règle Socle 26/11/2026 : sélection par changement de fond uniquement (aucun contour bleu)
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(isSel ? Theme.controlActive : Color.clear))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
+private struct TemplateMiniPreview: View {
+    let tpl: TemplateSpec
+    let accentHex: String
+
+    var body: some View {
+        let accent = Color(hexString: accentHex)
+        HStack(spacing: 8) {
+            if tpl.id == "swiss-dark-brut" {
+                HStack(spacing: 7) {
+                    Rectangle().fill(accent).frame(width: 16, height: 16)
+                    VStack(alignment: .leading, spacing: 3) {
+                        RoundedRectangle(cornerRadius: 1).fill(Color.white).frame(width: 72, height: 4.5)
+                        RoundedRectangle(cornerRadius: 1).fill(Color.white.opacity(0.45)).frame(width: 54, height: 3)
+                    }
+                    Spacer()
+                }
+                .padding(.horizontal, 7).padding(.vertical, 5)
+                .background(Color(hexString: "#141418"))
+                .overlay(alignment: .top) { Rectangle().fill(accent).frame(height: 2.5) }
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+            } else if tpl.id == "color-spine-card" {
+                HStack(spacing: 8) {
+                    ZStack {
+                        accent
+                        Circle().fill(Color.white).frame(width: 12, height: 12)
+                    }
+                    .frame(width: 28, height: 28)
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    VStack(alignment: .leading, spacing: 4) {
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 82, height: 4.5)
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.32)).frame(width: 96, height: 3)
+                    }
+                    Spacer()
+                }
+            } else if tpl.id == "photologo-centered" {
+                VStack(spacing: 4) {
+                    Capsule().fill(accent).frame(width: 48, height: 2.5)
+                    RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 72, height: 4)
+                    RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.35)).frame(width: 96, height: 3)
+                }
+                .frame(maxWidth: .infinity)
+            } else if tpl.id == "bauhaus-grid" {
+                HStack(spacing: 4) {
+                    Rectangle().fill(accent).frame(width: 8, height: 26)
+                    Rectangle().fill(Theme.text.opacity(0.85)).frame(width: 3, height: 26)
+                    VStack(alignment: .leading, spacing: 4) {
+                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 34, height: 5)
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 84, height: 4)
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.35)).frame(width: 68, height: 3)
+                    }.padding(.leading, 4)
+                    Spacer()
+                }
+            } else {
+                if tpl.category == .corporate && tpl.id != "exec-minimal" && tpl.id != "legal-counsel" && tpl.id != "executive-reply" {
+                    Circle().fill(accent.opacity(0.85)).frame(width: 22, height: 22)
+                }
+                Rectangle().fill(accent).frame(width: 2.5, height: 24)
+                VStack(alignment: .leading, spacing: 4) {
+                    RoundedRectangle(cornerRadius: 1.5).fill(Theme.text.opacity(0.85)).frame(width: 88, height: 4.5)
+                    RoundedRectangle(cornerRadius: 1.5).fill(Theme.text.opacity(0.35)).frame(width: 64, height: 3)
+                    RoundedRectangle(cornerRadius: 1.5).fill(accent.opacity(0.65)).frame(width: 102, height: 3)
+                }
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 40)
+        .matSurface(radius: 7, fill: Theme.contentBg)
+    }
+}
+
+// MARK: - Étape 2 : Infos
+
+private struct InfoStepView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        let originTitle = store.info.originLabel.isEmpty
+            ? L.t("info.origin.default")
+            : L.t("info.origin.imported", store.info.originLabel)
+        CalloutBox(title: originTitle, bodyText: L.t("info.origin.sub"))
+
+        LabeledField(label: L.t("info.name"), text: $store.info.name)
+        LabeledField(label: L.t("info.role"), text: $store.info.role)
+        LabeledField(label: L.t("info.company"), text: $store.info.company)
+        LabeledField(label: L.t("info.email"), text: $store.info.email)
+        LabeledField(label: L.t("info.phone"), text: $store.info.phone)
+        HStack(spacing: 8) {
+            LabeledField(label: L.t("info.web"), text: $store.info.web)
+            LabeledField(label: L.t("info.city"), text: $store.info.city)
+        }
+        LabeledField(label: L.t("info.tagline"), text: $store.info.tagline)
+        LabeledField(label: L.t("info.cta"), text: $store.info.cta)
+        LabeledField(label: L.t("info.cta.url"), text: $store.info.ctaURL)
+        LabeledField(label: L.t("info.banner1"), text: $store.info.banner)
+        LabeledField(label: L.t("info.banner2"), text: $store.info.banner2)
+    }
+}
+
+// MARK: - Étape 3 : Designer Photo & Logo
+
+private struct VisualDesignerStepView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        // Carte d'aperçu en direct du visuel + import
+        HStack(spacing: 12) {
+            VisualMiniSwatch(store: store)
+                .frame(width: 74, height: 74)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.sunken))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.sep, lineWidth: 0.5))
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text(store.visual.customImageDisplayName ?? L.t("vis.demo.\(store.visual.type.rawValue)"))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.textStrong)
+                    .lineLimit(1)
+                Text(L.t("vis.hint"))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(Theme.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    Button(L.t("vis.import")) { store.importCustomImage() }
+                        .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    Button(L.t("vis.reset")) { store.resetDemoVisual() }
+                        .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .matSurface(radius: 11, fill: Theme.contentBg)
+
+        OptionGridSection(title: L.t("vis.type"), columns: 4, items: VisualType.allCases.map { ($0, L.t("vis.type.\($0.rawValue)")) }, selection: $store.visual.type)
+
+        OptionGridSection(title: L.t("vis.shape"), columns: 3, items: VisualShape.allCases.map { ($0, L.t("vis.shape.\($0.rawValue)")) }, selection: Binding(
+            get: { store.visual.shape },
+            set: { newShape in
+                store.visual.shape = newShape
+                if newShape == .circle { store.visual.radiusPercent = 50 }
+                else if newShape == .square { store.visual.radiusPercent = 3 }
+                else if newShape == .rounded || newShape == .portrait { store.visual.radiusPercent = 20 }
+            }
+        ))
+
+        LabeledSlider(title: L.t("vis.radius"), valueText: "\(Int(store.visual.radiusPercent)) %", value: Binding(
+            get: { store.visual.radiusPercent },
+            set: { v in
+                store.visual.radiusPercent = v
+                if store.visual.shape == .circle || store.visual.shape == .square { store.visual.shape = .rounded }
+            }
+        ), range: 0...50)
+
+        HStack(spacing: 10) {
+            LabeledSlider(title: L.t("vis.size"), valueText: "\(Int(store.visual.size)) px", value: $store.visual.size, range: 44...88)
+            LabeledSlider(title: L.t("vis.zoom"), valueText: "\(Int(store.visual.zoomPercent)) %", value: $store.visual.zoomPercent, range: 100...155)
+        }
+
+        OptionGridSection(title: L.t("vis.border"), columns: 2, items: VisualBorderStyle.allCases.map { ($0, L.t("vis.border.\($0.rawValue)")) }, selection: $store.visual.border)
+        OptionGridSection(title: L.t("vis.bcolor"), columns: 4, items: VisualBorderColor.allCases.map { ($0, L.t("vis.bcolor.\($0.rawValue)")) }, selection: $store.visual.borderColor)
+        OptionGridSection(title: L.t("vis.filter"), columns: 4, items: VisualFilter.allCases.map { ($0, L.t("vis.filter.\($0.rawValue)")) }, selection: $store.visual.filter)
+        OptionGridSection(title: L.t("vis.logobg"), columns: 4, items: LogoBackground.allCases.map { ($0, L.t("vis.logobg.\($0.rawValue)")) }, selection: $store.visual.logoBg)
+    }
+}
+
+private struct VisualMiniSwatch: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        if store.visual.type == .none {
+            Text(L.t("vis.type.none"))
+                .font(.system(size: 10.5))
+                .foregroundStyle(Theme.textMuted)
+        } else if let img = store.cachedVisualSwatchImage {
+            Image(nsImage: img)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 58, height: 58)
+        } else {
+            Circle()
+                .fill(Color(hexString: store.style.colorHex))
+                .frame(width: 50, height: 50)
+                .overlay(Text(SignatureRenderer.initials(of: store.info.name)).font(.system(size: 16, weight: .bold)).foregroundStyle(.white))
+        }
+    }
+}
+
+// MARK: - Étape 4 : Studio Signatures Animées
+
+private struct MotionStepView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        CalloutBox(title: L.t("anim.callout.title"), bodyText: L.t("anim.callout.body"))
+        ToggleRowView(title: L.t("anim.master"), isOn: $store.motion.enabled)
+
+        OptionGridSection(title: L.t("anim.ink"), columns: 3, items: InkAnimationMode.allCases.map { ($0, L.t("anim.ink.\($0.rawValue)")) }, selection: $store.motion.ink)
+        OptionGridSection(title: L.t("anim.logo"), columns: 3, items: LogoAnimationMode.allCases.map { ($0, L.t("anim.logo.\($0.rawValue)")) }, selection: $store.motion.logo)
+
+        ToggleRowView(title: L.t("anim.dynbanner"), isOn: $store.motion.dynBanner)
+        ToggleRowView(title: L.t("anim.ctapulse"), isOn: $store.motion.ctaPulse)
+
+        LabeledSlider(
+            title: L.t("anim.duration"),
+            valueText: String(format: "%.1f s", store.motion.duration),
+            value: $store.motion.duration,
+            range: 1.6...4.4,
+            step: 0.2
+        )
+
+        OptionGridSection(title: L.t("anim.loop"), columns: 2, items: [
+            (true, L.t("anim.loop.inf")),
+            (false, L.t("anim.loop.once"))
+        ], selection: $store.motion.loopInfinite)
+
+        HStack(spacing: 8) {
+            Button(L.t("anim.replay")) { store.replayAnimation() }
+                .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                .frame(maxWidth: .infinity)
+            Button(L.t("anim.test.outlook")) {
+                store.viewMode = store.viewMode == .outlook ? .preview : .outlook
+            }
+            .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+            .frame(maxWidth: .infinity)
+        }
+
+        Button(L.t("anim.export.gif")) { store.exportCalligraphyGIF() }
+            .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+            .frame(maxWidth: .infinity)
+
+        CalloutBox(title: L.t("anim.budget.title", 34), bodyText: L.t("anim.budget.body"))
+    }
+}
+
+// MARK: - Étape 5 : Design & Typographie
+
+private struct DesignStepView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(L.t("style.color")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Spacer()
+                Text(store.style.colorHex.uppercased()).font(.system(size: 10.5, weight: .medium, design: .monospaced)).foregroundStyle(Theme.accentText)
+            }
+            HStack(spacing: 8) {
+                ForEach(SignaturePalette.all, id: \.hex) { pal in
+                    let active = store.style.colorHex.lowercased() == pal.hex.lowercased()
+                    Button { store.style.colorHex = pal.hex } label: {
+                        Circle()
+                            .fill(Color(hexString: pal.hex))
+                            .frame(width: 24, height: 24)
+                            .overlay(Circle().strokeBorder(active ? Theme.textStrong : Color.clear, lineWidth: 2).padding(-3))
+                    }
+                    .buttonStyle(.plain)
+                    .help(L.t(pal.nameKey))
+                }
+            }
+        }
+
+        OptionGridSection(title: L.t("style.font"), columns: 2, items: MailFontFamily.allCases.map { ($0, L.t("style.font.\($0.rawValue)")) }, selection: $store.style.font)
+
+        OptionGridSection(title: L.t("style.width"), columns: 3, items: [
+            (480, "480 px"), (540, "540 px"), (600, "600 px")
+        ], selection: $store.style.maxWidth)
+
+        OptionGridSection(title: L.t("style.density"), columns: 3, items: LayoutDensity.allCases.map { ($0, L.t("style.density.\($0.rawValue)")) }, selection: $store.style.density)
+        OptionGridSection(title: L.t("style.calligraphy"), columns: 3, items: CalligraphyStyle.allCases.map { ($0, L.t("style.calligraphy.\($0.rawValue)")) }, selection: $store.style.signStyle)
+        OptionGridSection(title: L.t("style.sep"), columns: 2, items: SeparatorStyle.allCases.map { ($0, L.t("style.sep.\($0.rawValue)")) }, selection: $store.style.sep)
+
+        ToggleRowView(title: L.t("style.cta"), isOn: $store.style.showCta)
+        ToggleRowView(title: L.t("style.banner"), isOn: $store.style.showBanner)
+        ToggleRowView(title: L.t("style.legal"), isOn: $store.style.showLegal)
+    }
+}
+
+// MARK: - Étape 6 : Réseaux sociaux (avec Flickr et garde-fou Exclaimer)
+
+private struct SocialStepView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        let count = store.style.activeSocials.count
+        let isWarn = count > 4
+        CalloutBox(
+            title: L.t(isWarn ? "soc.rule.warn.title" : "soc.rule.ok.title", count),
+            bodyText: L.t(isWarn ? "soc.rule.warn.body" : "soc.rule.ok.body"),
+            warning: isWarn
+        )
+
+        ForEach(SocialNetwork.allCases) { net in
+            let isOn = Binding<Bool>(
+                get: { store.style.activeSocials.contains(net) },
+                set: { active in
+                    if active { store.style.activeSocials.insert(net) }
+                    else { store.style.activeSocials.remove(net) }
+                }
+            )
+            VStack(spacing: 5) {
+                ToggleRowView(title: net.displayName, isOn: isOn)
+                if isOn.wrappedValue {
+                    TextField(net.defaultURL, text: Binding(
+                        get: { store.style.socialURLs[net.rawValue] ?? net.defaultURL },
+                        set: { store.style.socialURLs[net.rawValue] = $0 }
+                    ))
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(Theme.text)
+                    .padding(.horizontal, 10)
+                    .frame(height: 27)
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
+                }
+            }
+        }
+
+        OptionGridSection(title: L.t("soc.style"), columns: 3, items: SocialStyle.allCases.map { ($0, L.t("soc.style.\($0.rawValue)")) }, selection: $store.style.socStyle)
+    }
+}
+
+// MARK: - Étape 7 : Installer & Exporter
+
+private struct InstallStepView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        installCard(title: L.t("inst.apple.title"), badge: L.t("inst.apple.badge"), badgeColor: Theme.ok, bodyText: L.t("inst.apple.body"), buttonTitle: L.t("inst.apple.btn"), prominent: true) {
+            store.installToAppleMail()
+        }
+        installCard(title: L.t("inst.rich.title"), badge: L.t("inst.rich.badge"), badgeColor: Theme.accent, bodyText: L.t("inst.rich.body"), buttonTitle: L.t("inst.rich.btn"), prominent: false) {
+            store.copyRich()
+        }
+        installCard(title: L.t("inst.html.title"), badge: L.t("inst.html.badge"), badgeColor: Theme.violet, bodyText: L.t("inst.html.body"), buttonTitle: L.t("inst.html.btn"), prominent: false) {
+            store.exportBundle()
+        }
+    }
+
+    private func installCard(title: String, badge: String, badgeColor: Color, bodyText: String, buttonTitle: String, prominent: Bool, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
+                Spacer()
+                Text(badge)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(badgeColor)
+                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .background(Capsule().fill(badgeColor.opacity(0.18)))
+            }
+            Text(bodyText)
+                .font(.system(size: 11.5))
+                .foregroundStyle(Theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(buttonTitle, action: action)
+                .buttonStyle(FlatButtonStyle(prominent: prominent, compact: true))
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .matSurface(radius: 11, fill: Theme.contentBg)
+    }
+}
+
+// MARK: - 3. Grande scène d'aperçu à droite + Moteur Aléatoire + Barre Qualité
+
+private struct PreviewWorkspaceView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        VStack(spacing: 10) {
+            // En-tête de l'aperçu
+            HStack(spacing: 8) {
+                Text(L.t("prev.title"))
+                    .font(.system(size: 14.5, weight: .bold))
+                    .foregroundStyle(Theme.textStrong)
+                Spacer(minLength: 6)
+
+                InlineSegmented(items: [
+                    (MailPreviewBg.light, L.t("prev.bg.light")),
+                    (MailPreviewBg.dark, L.t("prev.bg.dark"))
+                ], selection: $store.mailBg)
+
+                InlineSegmented(items: [
+                    (PreviewViewport.desktop, L.t("prev.vp.desktop")),
+                    (PreviewViewport.mobile, L.t("prev.vp.mobile"))
+                ], selection: $store.viewport)
+
+                InlineSegmented(items: [
+                    (PreviewViewMode.preview, L.t("prev.vm.preview")),
+                    (PreviewViewMode.outlook, L.t("prev.vm.outlook")),
+                    (PreviewViewMode.html, L.t("prev.vm.html"))
+                ], selection: $store.viewMode)
+            }
+
+            // Zone de rendu WKWebView ou HTML
+            Group {
+                if store.viewMode == .html {
+                    ScrollView([.vertical, .horizontal]) {
+                        Text(store.cachedSignatureHTML)
+                            .font(.system(size: 11.5, design: .monospaced))
+                            .foregroundStyle(Theme.accentText)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                    }
+                } else {
+                    PreviewWebView(html: store.cachedPreviewDocument, nonce: store.previewNonce)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .matSurface(radius: 10, fill: Theme.sunken)
+
+            // Bandeau Moteur Aléatoire
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.violet)
+                        .frame(width: 24, height: 24)
+                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.violet.opacity(0.20)))
+                    Text(L.t("rand.title"))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.textStrong)
+                    Text(L.t("rand.sub"))
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textMuted)
+                        .lineLimit(1)
+                    Spacer()
+                    Button {
+                        store.randomizeSignature()
+                    } label: {
+                        Label(L.t("rand.btn"), systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                }
+
+                Divider().overlay(Theme.sep)
+
+                HStack(spacing: 6) {
+                    lockChip(L.t("rand.lock.tpl"), locked: $store.locks.template)
+                    lockChip(L.t("rand.lock.color"), locked: $store.locks.color)
+                    lockChip(L.t("rand.lock.font"), locked: $store.locks.font)
+                    lockChip(L.t("rand.lock.vis"), locked: $store.locks.visual)
+
+                    Spacer(minLength: 6)
+
+                    Text(L.t("rand.history"))
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Theme.textMuted)
+
+                    ForEach(Array(store.history.enumerated()), id: \.element.id) { idx, snap in
+                        let active = idx == store.historyIndex
+                        Button("#\(snap.index) · \(snap.shortTitle)") {
+                            store.restoreHistory(at: idx)
+                        }
+                        .font(.system(size: 10.5, weight: active ? .semibold : .medium, design: .monospaced))
+                        .foregroundStyle(active ? Color.white : Theme.textMuted)
+                        .padding(.horizontal, 8)
+                        .frame(height: 22)
+                        .background(Capsule().fill(active ? Theme.accent : Theme.control))
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(11)
+            .matSurface(radius: 11, fill: Theme.surface)
+
+            // Barre Conformité Exclaimer & Export
+            HStack(spacing: 8) {
+                let h = store.cachedHealth
+                let kb = String(format: "%.1f", Double(h.htmlSizeBytes) / 1024.0)
+                Button { store.showHealthSheet = true } label: {
+                    HStack(spacing: 7) {
+                        Circle().fill(h.allPassed ? Theme.ok : Theme.warn).frame(width: 7, height: 7)
+                        Text(h.allPassed
+                             ? L.t("health.ok", h.passedCount, h.totalCount, store.style.maxWidth, kb)
+                             : L.t("health.warn", h.passedCount, h.totalCount))
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Theme.textMuted)
+                            .monospacedDigit()
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(height: 27)
+                    .matSurface(radius: 999, fill: Theme.surface)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button(L.t("menu.copy.html")) { store.copyHTML() }
+                    .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                Button("Apple Mail") { store.installToAppleMail() }
+                    .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+            }
+        }
+        .padding(14)
+        .matSurface(radius: M.cardRadius, fill: Theme.contentBg)
+    }
+
+    private func lockChip(_ title: String, locked: Binding<Bool>) -> some View {
+        Button { locked.wrappedValue.toggle() } label: {
+            HStack(spacing: 4) {
+                Image(systemName: locked.wrappedValue ? "lock.fill" : "lock.open")
+                    .font(.system(size: 9.5, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 10.5, weight: locked.wrappedValue ? .semibold : .medium))
+            }
+            .foregroundStyle(locked.wrappedValue ? Theme.accentText : Theme.textMuted)
+            .padding(.horizontal, 8)
+            .frame(height: 23)
+            .background(Capsule().fill(locked.wrappedValue ? Theme.controlActive : Theme.control))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Feuilles modales (Import, Qualité, Réglages)
+
+private struct ImportSheetView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L.t("imp.title")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
+                    Text(L.t("imp.sub")).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                }
+                Spacer()
+                Button { store.showImportSheet = false } label: {
+                    Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).frame(width: 28, height: 28)
+                }
+                .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+            }
+
+            HStack(spacing: 8) {
+                sourceTile(.appleMail, icon: "envelope", tint: Theme.accent)
+                sourceTile(.sentEmails, icon: "paperplane", tint: Theme.cyan)
+                sourceTile(.contacts, icon: "person.crop.rectangle", tint: Theme.ok)
+                sourceTile(.clipboardHTML, icon: "chevron.left.forwardslash.chevron.right", tint: Theme.amber)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                if store.detectedItems.isEmpty {
+                    Text(L.t("imp.empty"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textMuted)
+                        .frame(maxWidth: .infinity, minHeight: 90, alignment: .center)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                } else {
+                    ScrollView {
+                        VStack(spacing: 5) {
+                            ForEach(store.detectedItems) { item in
+                                let sel = item.id == store.selectedImportId
+                                Button { store.selectedImportId = item.id } label: {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(item.title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong).lineLimit(1)
+                                            Text(item.meta).font(.system(size: 11)).foregroundStyle(Theme.textMuted).lineLimit(1)
+                                        }
+                                        Spacer()
+                                        Text(item.badge)
+                                            .font(.system(size: 10.5, weight: .semibold))
+                                            .foregroundStyle(Theme.accentText)
+                                            .padding(.horizontal, 8).padding(.vertical, 3)
+                                            .background(Capsule().fill(Theme.control))
+                                    }
+                                    .padding(9)
+                                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(sel ? Theme.controlActive : Color.clear))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .frame(height: 165)
+                }
+            }
+            .padding(10)
+            .matSurface(radius: 11, fill: Theme.winBg)
+
+            HStack {
+                Button(L.t("imp.scan.btn")) { store.rescanImportSource() }
+                    .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                Button(L.t("imp.browse.btn")) { store.browseImportFile() }
+                    .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                Spacer()
+                Button(L.t("imp.cancel")) { store.showImportSheet = false }
+                    .buttonStyle(FlatButtonStyle(prominent: false, compact: false))
+                Button(L.t("imp.apply")) { store.applySelectedImport() }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: false))
+                    .disabled(store.selectedImportId == nil)
+            }
+        }
+        .padding(22)
+        .frame(width: 680)
+    }
+
+    private func sourceTile(_ kind: ImportSourceKind, icon: String, tint: Color) -> some View {
+        let on = store.importSource == kind
+        return Button {
+            store.importSource = kind
+            store.rescanImportSource()
+        } label: {
+            VStack(alignment: .leading, spacing: 5) {
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 28, height: 28)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(tint.opacity(0.18)))
+                Text(L.t("imp.src.\(kind.rawValue)")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textStrong).lineLimit(1)
+                Text(L.t("imp.src.\(kind.rawValue).sub")).font(.system(size: 10.5)).foregroundStyle(Theme.textMuted).lineLimit(2)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(on ? Theme.controlActive : Theme.control))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct HealthSheetView: View {
+    @ObservedObject var store: AppStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(L.t("health.sheet.title")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
+                Text(L.t("health.sheet.sub")).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+            }
+
+            VStack(spacing: 7) {
+                ForEach(store.cachedHealth.items) { item in
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
+                            Text(item.detail).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+                        }
+                        Spacer()
+                        Text(item.pill)
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundStyle(item.ok ? Theme.ok : Theme.warn)
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(Capsule().fill((item.ok ? Theme.ok : Theme.warn).opacity(0.16)))
+                    }
+                    .padding(9)
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.control))
+                }
+            }
+            .padding(10)
+            .matSurface(radius: 11, fill: Theme.winBg)
+
+            HStack {
+                Text(L.t("health.sheet.note")).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+                Spacer()
+                Button(L.t("imp.close")) { store.showHealthSheet = false }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: false))
+            }
+        }
+        .padding(22)
+        .frame(width: 530)
+    }
+}
+
+private struct SettingsSheetView: View {
+    @ObservedObject var store: AppStore
+    @ObservedObject var updater = Updater.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(L.t("set.title")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L.t("set.appearance")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(L.t("set.theme")).font(.system(size: 12.5)).foregroundStyle(Theme.text)
+                        Spacer()
+                        InlineSegmented(items: [
+                            (AppThemeMode.dark, L.t("set.theme.dark")),
+                            (AppThemeMode.light, L.t("set.theme.light")),
+                            (AppThemeMode.system, L.t("set.theme.system"))
+                        ], selection: $store.themeMode)
+                    }
+                    Text(L.t("set.theme.note")).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+                }
+                .padding(12)
+                .matSurface(radius: 11, fill: Theme.winBg)
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L.t("upd.section")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                VStack(alignment: .leading, spacing: 10) {
+                    ToggleRowView(title: L.t("upd.auto"), isOn: $updater.autoUpdate)
+                    HStack {
+                        Text(updaterStatusText).font(.system(size: 11.5)).foregroundStyle(Theme.textMuted)
+                        Spacer()
+                        if case .available(let v) = updater.state {
+                            Button(L.t("upd.install", v)) { Task { await updater.install() } }
+                                .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                        } else {
+                            Button(L.t("upd.check")) { Task { await updater.check() } }
+                                .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                                .disabled(updater.state == .checking || updater.state == .downloading)
+                        }
+                    }
+                }
+                .padding(12)
+                .matSurface(radius: 11, fill: Theme.winBg)
+            }
+
+            HStack {
+                Spacer()
+                Button(L.t("imp.close")) { store.showSettingsSheet = false }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: false))
+            }
+        }
+        .padding(22)
+        .frame(width: 500)
+    }
+
+    private var updaterStatusText: String {
+        switch updater.state {
+        case .idle, .upToDate: return L.t("upd.uptodate", updater.currentVersion)
+        case .checking: return L.t("upd.checking")
+        case .available(let v): return L.t("upd.available", v)
+        case .downloading: return L.t("upd.downloading")
+        case .failed(let msg): return msg
+        }
+    }
+}
+
+// MARK: - Composants réutilisables Flat Round
+
+private struct LabeledField: View {
+    let label: String
+    @Binding var text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+            TextField("", text: $text)
+                .textFieldStyle(.plain)
+                .font(.system(size: 12.5))
+                .foregroundStyle(Theme.textStrong)
+                .padding(.horizontal, 10)
+                .frame(height: 30)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
+        }
+    }
+}
+
+private struct LabeledSlider: View {
+    let title: String
+    let valueText: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    var step: Double? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Spacer()
+                Text(valueText).font(.system(size: 10.5, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.accentText)
+            }
+            if let s = step {
+                Slider(value: $value, in: range, step: s).tint(Theme.accent)
+            } else {
+                Slider(value: $value, in: range).tint(Theme.accent)
+            }
+        }
+    }
+}
+
+private struct ToggleRowView: View {
+    let title: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        HStack {
+            Text(title).font(.system(size: 12)).foregroundStyle(Theme.text)
+            Spacer()
+            Toggle("", isOn: $isOn).labelsHidden().toggleStyle(.switch).controlSize(.small).tint(Theme.ok)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .matSurface(radius: 9, fill: Theme.contentBg)
+    }
+}
+
+private struct CalloutBox: View {
+    let title: String
+    let bodyText: String
+    var warning: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(warning ? Theme.warn : Theme.textStrong)
+            Text(bodyText).font(.system(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .matSurface(radius: 9, fill: Theme.contentBg)
+    }
+}
+
+private struct OptionGridSection<T: Hashable>: View {
+    let title: String
+    let columns: Int
+    let items: [(T, String)]
+    @Binding var selection: T
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: columns), spacing: 5) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
+                    let active = selection == pair.0
+                    Button(pair.1) { selection = pair.0 }
+                        .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                        .foregroundStyle(active ? Theme.accentText : Theme.textMuted)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 28)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(active ? Theme.accent.opacity(0.15) : Theme.control)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .strokeBorder(active ? Theme.accent.opacity(0.45) : Color.clear, lineWidth: 1)
+                        )
+                        .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+private struct SegmentedPillBar<T: Hashable>: View {
+    let items: [(T, String)]
+    @Binding var selection: T
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
+                let active = selection == pair.0
+                Button(pair.1) { selection = pair.0 }
+                    .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                    .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 26)
+                    .background(Capsule().fill(active ? Theme.floating : Color.clear))
+                    .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .background(Capsule().fill(Theme.control))
+    }
+}
+
+private struct InlineSegmented<T: Hashable>: View {
+    let items: [(T, String)]
+    @Binding var selection: T
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
+                let active = selection == pair.0
+                Button(pair.1) { selection = pair.0 }
+                    .font(.system(size: 11, weight: active ? .semibold : .medium))
+                    .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
+                    .padding(.horizontal, 9)
+                    .frame(height: 24)
+                    .background(Capsule().fill(active ? Theme.floating : Color.clear))
+                    .buttonStyle(.plain)
+            }
+        }
+        .padding(2)
+        .background(Capsule().fill(Theme.control))
+    }
+}

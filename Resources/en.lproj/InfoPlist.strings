@@ -1,0 +1,2 @@
+"NSContactsUsageDescription" = "mSIGNS reads your Contacts card on request to prefill your email signature locally.";
+"NSDocumentsFolderUsageDescription" = "mSIGNS accesses the files you choose to import an existing signature or export HTML.";

@@ -1,0 +1,7 @@
+mSIGNS.app/
+mSIGNS dev.app/
+dist/
+.DS_Store
+Icon?
+*.log
+tests/run_tests

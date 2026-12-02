@@ -1,0 +1,317 @@
+// mSIGNS — Suite de tests unitaires, sécurité XSS/URL, rendu 22 modèles, GIF animé < 50 Ko, import et performance.
+import AppKit
+import Foundation
+import ImageIO
+
+@main
+struct MSignsTests {
+    static var passed = 0
+    static var failed = 0
+
+    static func check(_ condition: Bool, _ label: String) {
+        if condition {
+            passed += 1
+        } else {
+            failed += 1
+            fputs("FAIL: \(label)\n", stderr)
+        }
+    }
+
+    static func main() {
+        testL10nParity()
+        testCatalogAndTemplates()
+        testSecurityXSSAndURLs()
+        testVisualDesignerBaking()
+        testAnimatedCalligraphyGIF()
+        testSourceImporter()
+        testExclaimerHealthChecks()
+        testRenderPerformance()
+
+        print("mSIGNS tests: \(passed) passed, \(failed) failed")
+        if failed > 0 { exit(1) }
+    }
+
+    // 1. Parité 4 langues (fr, en, es, it) + Flickr présent
+    static func testL10nParity() {
+        let issues = L.allKeysMatch()
+        check(issues.isEmpty, "L10n 4-language parity (\(issues.joined(separator: ", ")))")
+        check(L.fr.count >= 180, "L10n rich key count (\(L.fr.count))")
+        for (lang, dict) in [("fr", L.fr), ("en", L.en), ("es", L.es), ("it", L.it)] {
+            let emptyKeys = dict.filter { $0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            check(emptyKeys.isEmpty, "L10n no empty values in \(lang)")
+        }
+        check(SocialNetwork.allCases.contains(.flickr), "SocialNetwork includes .flickr")
+        check(SocialNetwork.flickr.displayName == "Flickr", "Flickr displayName")
+    }
+
+    // 2. Catalogue 22 modèles (10 corporate + 12 créatifs/animés)
+    static func testCatalogAndTemplates() {
+        let all = TemplateCatalog.all
+        check(all.count == 22, "Catalog has 22 templates (got \(all.count))")
+        let corp = all.filter { $0.category == .corporate }
+        let art = all.filter { $0.category == .artistic }
+        check(corp.count == 10, "10 corporate templates (got \(corp.count))")
+        check(art.count == 12, "12 artistic/animated templates (got \(art.count))")
+        check(Set(all.map(\.id)).count == 22, "All 22 template IDs unique")
+
+        let info = SignatureInfo()
+        let visual = VisualConfig()
+        var motion = MotionConfig()
+        let style = StyleConfig()
+
+        for tpl in all {
+            motion.enabled = tpl.animated
+            let html = SignatureRenderer.renderSignatureFragment(
+                templateId: tpl.id,
+                info: info,
+                visual: visual,
+                motion: motion,
+                style: style,
+                customImageDataURI: nil,
+                isDarkMail: false,
+                outlookFrame1: false
+            )
+            check(html.contains("<table"), "Template \(tpl.id) uses HTML table layout")
+            check(html.contains("Stéphan Laurent"), "Template \(tpl.id) renders name")
+            check(!html.contains("<script"), "Template \(tpl.id) has zero <script>")
+            check(html.utf8.count < 45_000, "Template \(tpl.id) compact HTML (\(html.utf8.count) B)")
+        }
+    }
+
+    // 3. Sécurité XSS & blocage schémas dangereux (javascript:, data:, vbscript:, file:)
+    static func testSecurityXSSAndURLs() {
+        var info = SignatureInfo()
+        info.name = "<script>alert('xss')</script>\" onmouseover=\"evil()"
+        info.role = "<img src=x onerror=alert(1)>"
+        info.company = "Corp & <Co>"
+        info.email = "test@example.com\" onclick=\"x"
+        info.web = "javascript:alert(1)"
+        info.ctaURL = "data:text/html,<script>alert(1)</script>"
+        info.cta = "Book <script>bad</script>"
+
+        var style = StyleConfig()
+        style.activeSocials = [.linkedin, .flickr, .github]
+        style.socialURLs[SocialNetwork.linkedin.rawValue] = "javascript:alert(2)"
+        style.socialURLs[SocialNetwork.flickr.rawValue] = "vbscript:msgbox(1)"
+        style.socialURLs[SocialNetwork.github.rawValue] = "https://github.com/safe"
+
+        let visual = VisualConfig()
+        let motion = MotionConfig()
+
+        for tpl in TemplateCatalog.all {
+            let html = SignatureRenderer.renderSignatureFragment(
+                templateId: tpl.id,
+                info: info,
+                visual: visual,
+                motion: motion,
+                style: style,
+                customImageDataURI: nil,
+                isDarkMail: false
+            )
+            check(!html.contains("<script>"), "XSS <script> escaped in \(tpl.id)")
+            check(!html.contains("<img src=x"), "XSS <img> tag escaped in \(tpl.id)")
+            check(!html.lowercased().contains("href=\"javascript:"), "javascript: href blocked in \(tpl.id)")
+            check(!html.lowercased().contains("href=\"data:"), "data: href blocked in \(tpl.id)")
+            check(!html.lowercased().contains("href=\"vbscript:"), "vbscript: href blocked in \(tpl.id)")
+        }
+
+        check(SignatureRenderer.sanitizeURL("https://flickr.com/photos/demo") == "https://flickr.com/photos/demo", "Safe https URL preserved")
+        check(SignatureRenderer.sanitizeURL("flickr.com/photos/demo") == "https://flickr.com/photos/demo", "Bare domain promoted to https")
+        check(SignatureRenderer.sanitizeURL("javascript:void(0)") == "#", "javascript: rejected")
+        check(SignatureRenderer.sanitizeURL("file:///etc/passwd") == "#", "file: rejected")
+        check(SignatureRenderer.sanitizeHex("#zz1234") == "#c6362f", "Invalid hex fallback")
+
+        let previewDoc = SignatureRenderer.renderPreviewDocument(
+            signatureHTML: "<table></table>",
+            info: info,
+            isDarkMail: false,
+            isMobile: false,
+            outlookFrame1: false,
+            stageBgHex: "#0c0c0e"
+        )
+        check(previewDoc.contains("Content-Security-Policy"), "Preview document sets CSP")
+        check(previewDoc.contains("default-src 'none'"), "Preview CSP blocks external network")
+    }
+
+    // 4. Designer Photo / Logo (6 formes, 4 filtres, démo portrait + image custom)
+    static func testVisualDesignerBaking() {
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 160, pixelsHigh: 160,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        )!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSColor.systemRed.setFill()
+        NSRect(x: 0, y: 0, width: 160, height: 160).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        let srcPNG = rep.representation(using: .png, properties: [:])!
+
+        for shape in VisualShape.allCases {
+            for filter in VisualFilter.allCases {
+                var cfg = VisualConfig()
+                cfg.type = .photo
+                cfg.shape = shape
+                cfg.filter = filter
+                cfg.border = (shape == .hex) ? .thick : .doubleRing
+                let out = ImageProcessor.bakeStyledVisualPNG(
+                    sourceImageData: srcPNG,
+                    visual: cfg,
+                    accentHex: "#f25c54",
+                    initials: "SL",
+                    isDarkMail: false
+                )
+                check(out != nil, "Bake custom PNG for \(shape.rawValue)/\(filter.rawValue)")
+                if let d = out {
+                    check(d.prefix(4) == Data([0x89, 0x50, 0x4E, 0x47]), "Valid PNG magic bytes")
+                    check(d.count < 60_000, "Compact baked PNG (\(d.count) B)")
+                }
+            }
+        }
+
+        // Vérifier le rendu démo (photo + logo + initiales sans image importée)
+        for kind in [VisualType.photo, .logo, .mono] {
+            var cfg = VisualConfig()
+            cfg.type = kind
+            let out = ImageProcessor.bakeStyledVisualPNG(
+                sourceImageData: nil, visual: cfg, accentHex: "#0a84ff", initials: "SL", isDarkMail: true
+            )
+            check(out != nil && (out?.count ?? 0) > 200, "Demo visual PNG generated for \(kind.rawValue)")
+        }
+    }
+
+    // 5. Générateur GIF animé (< 50 Ko + Frame 1 complet Outlook)
+    static func testAnimatedCalligraphyGIF() {
+        for brush in [CalligraphyStyle.plume, .pinceau] {
+            let gif = ImageProcessor.generateCalligraphyGIF(
+                accentHex: "#f25c54",
+                brushStyle: brush,
+                duration: 2.6,
+                loopInfinite: true
+            )
+            check(gif != nil, "Calligraphy GIF generated (\(brush.rawValue))")
+            guard let data = gif else { continue }
+
+            let header = String(data: data.prefix(6), encoding: .ascii)
+            check(header == "GIF89a" || header == "GIF87a", "Valid GIF header (got \(header ?? "nil"))")
+            print("Calligraphy GIF (\(brush.rawValue)): \(data.count) bytes, header=\(header ?? "nil")")
+            check(data.count < 50 * 1024, "GIF under 50 KB budget (\(data.count) B)")
+
+            if let src = CGImageSourceCreateWithData(data as CFData, nil) {
+                let count = CGImageSourceGetCount(src)
+                check(count == 16, "GIF has 16 frames (got \(count))")
+                if let f0 = CGImageSourceCreateImageAtIndex(src, 0, nil) {
+                    check(f0.width == 320 && f0.height == 74, "Frame 0 valid dimensions (\(f0.width)x\(f0.height))")
+                } else {
+                    check(false, "Frame 0 decodable")
+                }
+            } else {
+                check(false, "GIF decodable by ImageIO")
+            }
+        }
+    }
+
+    // 6. Importateur multi-sources (offline, lecture seule, anti-symlink)
+    static func testSourceImporter() {
+        // Test vCard avec Flickr
+        let vcf = """
+        BEGIN:VCARD
+        VERSION:3.0
+        FN:Stéphan Test
+        TITLE:Directeur Créatif
+        ORG:Studio Nova
+        EMAIL;TYPE=WORK:stephan@studionova.fr
+        TEL;TYPE=CELL:+33 6 11 22 33 44
+        URL:https://studionova.fr
+        URL:https://flickr.com/photos/stephan
+        END:VCARD
+        """
+        let vcfItem = SourceImporter.parseVCardString(vcf, titleFallback: "test.vcf")
+        check(vcfItem != nil, "vCard parsed")
+        if let first = vcfItem {
+            check(first.extracted.name == "Stéphan Test", "vCard name extracted")
+            check(first.extracted.email == "stephan@studionova.fr", "vCard email extracted")
+            check(first.extracted.web == "studionova.fr", "vCard website extracted")
+            check(first.detectedSocials[.flickr] == "https://flickr.com/photos/stephan", "vCard Flickr detected")
+        }
+
+        // Test HTML / Presse-papiers avec Flickr
+        let htmlSig = """
+        <table><tr><td><strong>Elena Rossi</strong><br>Product Designer · Atelier Milan<br>
+        <a href="mailto:elena@atelier.it">elena@atelier.it</a> · +39 02 1234 5678<br>
+        <a href="https://linkedin.com/in/elenarossi">LinkedIn</a>
+        <a href="https://www.flickr.com/photos/elenarossi">Flickr</a>
+        </td></tr></table>
+        """
+        let (parsedInfo, parsedSocials, parsedCount) = SourceImporter.extractInfo(fromHTMLOrText: htmlSig, origin: "Clipboard")
+        check(parsedCount >= 3, "HTML fields extracted (\(parsedCount))")
+        check(parsedInfo.email == "elena@atelier.it", "HTML email extracted")
+        check(parsedSocials[.linkedin] != nil, "HTML LinkedIn detected")
+        check(parsedSocials[.flickr] != nil, "HTML Flickr detected")
+
+        // Test .mailsignature avec Quoted-Printable + rejet de symlink
+        let mimeSig = """
+        Content-Transfer-Encoding: quoted-printable
+        Content-Type: text/html; charset=utf-8
+        Mime-Version: 1.0
+
+        <p><strong>Marc Dupont</strong><br>Architecte r=C3=A9seau<br><a href=3D"mailto:marc@dupont.io">marc@dupont.io</a></p>
+        """
+        let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent("msigns_test_\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpDir) }
+        let sigFile = tmpDir.appendingPathComponent("demo.mailsignature")
+        try? mimeSig.write(to: sigFile, atomically: true, encoding: .utf8)
+        let parsedMime = SourceImporter.parseMailSignatureFile(url: sigFile)
+        check(parsedMime != nil, ".mailsignature MIME parsed")
+        check(parsedMime?.extracted.email == "marc@dupont.io", ".mailsignature email decoded")
+        check(parsedMime?.extracted.role.contains("réseau") == true, ".mailsignature UTF-8 QP decoded")
+
+        let symFile = tmpDir.appendingPathComponent("link.mailsignature")
+        try? FileManager.default.createSymbolicLink(at: symFile, withDestinationURL: sigFile)
+        check(SourceImporter.parseMailSignatureFile(url: symFile) == nil, "Symlink rejected by safeReadText")
+    }
+
+    // 7. Contrôles qualité Exclaimer
+    static func testExclaimerHealthChecks() {
+        let info = SignatureInfo()
+        var style = StyleConfig()
+        let html = SignatureRenderer.renderSignatureFragment(
+            templateId: "swiss-minimal", info: info, visual: VisualConfig(),
+            motion: MotionConfig(), style: style, customImageDataURI: nil, isDarkMail: false
+        )
+        let h1 = SignatureRenderer.evaluateHealth(info: info, style: style, signatureHTML: html)
+        check(h1.passedCount == h1.totalCount, "Default demo passes 5/5 Exclaimer checks (\(h1.passedCount)/\(h1.totalCount))")
+
+        // Trop de réseaux sociaux (> 4)
+        style.activeSocials = [.linkedin, .github, .instagram, .flickr, .youtube, .x]
+        let h2 = SignatureRenderer.evaluateHealth(info: info, style: style, signatureHTML: html)
+        check(h2.passedCount < h2.totalCount, "More than 4 socials flagged by Exclaimer")
+
+        // Largeur > 600 px
+        style.activeSocials = [.linkedin, .flickr]
+        style.maxWidth = 640
+        let h3 = SignatureRenderer.evaluateHealth(info: info, style: style, signatureHTML: html)
+        check(h3.passedCount < h3.totalCount, "Width > 600 px flagged by Exclaimer")
+    }
+
+    // 8. Performance du moteur de rendu (1100 rendus complets)
+    static func testRenderPerformance() {
+        let info = SignatureInfo()
+        let visual = VisualConfig()
+        let motion = MotionConfig()
+        let style = StyleConfig()
+        let start = CFAbsoluteTimeGetCurrent()
+        for _ in 0..<50 {
+            for tpl in TemplateCatalog.all {
+                _ = SignatureRenderer.renderSignatureFragment(
+                    templateId: tpl.id, info: info, visual: visual,
+                    motion: motion, style: style, customImageDataURI: nil, isDarkMail: false
+                )
+            }
+        }
+        let elapsedMs = (CFAbsoluteTimeGetCurrent() - start) * 1000.0
+        print(String(format: "Render benchmark (1100 full renders): %.1f ms", elapsedMs))
+        check(elapsedMs < 250.0, "1100 template renders under 250 ms (\(String(format: "%.1f", elapsedMs)) ms)")
+    }
+}
