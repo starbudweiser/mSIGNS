@@ -72,9 +72,11 @@ final class AppStore: ObservableObject {
     @Published var showHealthSheet: Bool = false
     @Published var showSettingsSheet: Bool = false
     @Published var toastMessage: String? = nil
+    @Published var justCopied: Bool = false
 
     // Import multi-sources
     @Published var importSource: ImportSourceKind = .appleMail
+    @Published var isScanningImport: Bool = false
     @Published var detectedItems: [DetectedImportItem] = []
     @Published var selectedImportId: UUID? = nil
 
@@ -91,6 +93,7 @@ final class AppStore: ObservableObject {
     private var previewWorkItem: DispatchWorkItem?
     private var saveWorkItem: DispatchWorkItem?
     private var toastWorkItem: DispatchWorkItem?
+    private var copyFeedbackWorkItem: DispatchWorkItem?
     private var isBootstrapping = true
 
     var currentTemplate: TemplateSpec { TemplateCatalog.byId(templateId) }
@@ -294,6 +297,41 @@ final class AppStore: ObservableObject {
         savedSignatures.removeAll { $0.id == id }
     }
 
+    // MARK: - Navigation guidée & nettoyage rapide
+
+    var canStepBackward: Bool {
+        guard let idx = EditorStep.allCases.firstIndex(of: step) else { return false }
+        return idx > 0
+    }
+
+    var canStepForward: Bool {
+        guard let idx = EditorStep.allCases.firstIndex(of: step) else { return false }
+        return idx + 1 < EditorStep.allCases.count
+    }
+
+    var nextStepTitle: String? {
+        guard let idx = EditorStep.allCases.firstIndex(of: step), idx + 1 < EditorStep.allCases.count else { return nil }
+        return L.t("step.\(EditorStep.allCases[idx + 1].rawValue)")
+    }
+
+    func stepBackward() {
+        guard let idx = EditorStep.allCases.firstIndex(of: step), idx > 0 else { return }
+        step = EditorStep.allCases[idx - 1]
+    }
+
+    func stepForward() {
+        guard let idx = EditorStep.allCases.firstIndex(of: step), idx + 1 < EditorStep.allCases.count else { return }
+        step = EditorStep.allCases[idx + 1]
+    }
+
+    func clearInfoFields() {
+        isBootstrapping = true
+        info = SignatureInfo(name: "", role: "", company: "", email: "", phone: "", web: "", city: "", tagline: "", cta: "", ctaURL: "", banner: "", banner2: "", originLabel: "")
+        isBootstrapping = false
+        rebuildPreview()
+        scheduleSave()
+    }
+
     // MARK: - Designer Photo / Logo
 
     func importCustomImage() {
@@ -302,6 +340,10 @@ final class AppStore: ObservableObject {
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        importCustomImage(from: url)
+    }
+
+    func importCustomImage(from url: URL) {
         do {
             let normalized = try ImageProcessor.importAndNormalizeImage(from: url)
             let filename = "visual-\(UUID().uuidString.prefix(8)).png"
@@ -366,9 +408,12 @@ final class AppStore: ObservableObject {
 
     func rescanImportSource() {
         let src = importSource
+        isScanningImport = true
         DispatchQueue.global(qos: .userInitiated).async {
             let found = SourceImporter.scan(source: src)
             Task { @MainActor in
+                guard self.importSource == src else { return }
+                self.isScanningImport = false
                 self.detectedItems = found
                 self.selectedImportId = found.first?.id
             }
@@ -415,6 +460,11 @@ final class AppStore: ObservableObject {
     func copyRich() {
         let plain = "\(info.name)\n\(info.role) — \(info.company)\n\(info.email) · \(info.phone) · \(info.web)"
         MailInstaller.copyRichSignature(htmlFragment: cachedSignatureHTML, plainFallback: plain)
+        justCopied = true
+        copyFeedbackWorkItem?.cancel()
+        let item = DispatchWorkItem { [weak self] in self?.justCopied = false }
+        copyFeedbackWorkItem = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: item)
         showToast(L.t("toast.copied.rich"))
     }
 
