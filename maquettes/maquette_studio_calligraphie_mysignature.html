@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mSIGNS — Maquette v2 : Moteur Calligraphique de Luxe, Photologo, Animation Live & Modules</title>
+<style>
+  :root {
+    --win-bg: #131316;
+    --content-bg: #1c1c1f;
+    --surface: #232327;
+    --floating: #2c2c31;
+    --sunken: #0c0c0e;
+    --control: rgba(255,255,255,0.08);
+    --control-hover: rgba(255,255,255,0.12);
+    --control-active: rgba(255,255,255,0.16);
+    --sep: rgba(255,255,255,0.09);
+    --text-strong: #ffffff;
+    --text: #f5f5f7;
+    --text-muted: #98989f;
+    --accent: #0a84ff;
+    --accent-soft: rgba(10,132,255,0.16);
+    --accent-border: rgba(10,132,255,0.48);
+    --accent-text: #409cff;
+    --brand: #f25c54;
+    --ok: #30d158;
+    --warn: #ff9f0a;
+    --violet: #bf5af2;
+    --indigo: #5e5ce6;
+    --cyan: #30b0c7;
+    --pink: #ec4899;
+    --amber: #ff9f0a;
+  }
+  [data-theme="light"] {
+    --win-bg: #ece3d0;
+    --content-bg: #f7f1e3;
+    --surface: #f7f1e3;
+    --floating: #fbf7ec;
+    --sunken: #e6dcc4;
+    --control: #e1d6bd;
+    --control-hover: #d8cbae;
+    --control-active: #dbcdae;
+    --sep: #d6c9ab;
+    --text-strong: #1c180e;
+    --text: #2b2619;
+    --text-muted: #5c533d;
+    --accent: #007aff;
+    --accent-soft: rgba(0,122,255,0.13);
+    --accent-border: rgba(0,122,255,0.44);
+    --accent-text: #035a87;
+    --brand: #c6362f;
+    --ok: #276038;
+    --warn: #764b06;
+    --violet: #8c3bc4;
+    --indigo: #4b48c8;
+    --cyan: #0e7a8c;
+    --pink: #be185d;
+    --amber: #b45309;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; background: var(--win-bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+  button, input, textarea, select { font-family: inherit; color: inherit; }
+
+  .app { display: flex; flex-direction: column; height: 100vh; min-height: 680px; background: var(--win-bg); }
+
+  .topbar { height: 52px; padding: 0 16px 0 18px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .traffic { display: flex; gap: 8px; margin-right: 10px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .brand { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text-strong); }
+  .brand .m { color: var(--brand); }
+
+  .pill-id {
+    display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--sep); font-size: 12.5px; font-weight: 600; color: var(--text-strong);
+  }
+  .badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+  .badge.new { background: rgba(242,92,84,0.18); color: var(--brand); }
+  .badge.violet { background: rgba(191,90,242,0.18); color: var(--violet); }
+  .spacer { flex: 1; }
+
+  .theme-switch { display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--sep); }
+  .theme-btn { border: none; background: transparent; cursor: pointer; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .theme-btn.active { background: var(--control-active); color: var(--text-strong); }
+
+  .top-btn {
+    height: 30px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--sep); background: var(--surface);
+    font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .top-btn.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+
+  .main { flex: 1; min-height: 0; display: grid; grid-template-columns: 78px 378px 1fr; gap: 8px; padding: 2px 8px 8px; }
+  .panel { background: var(--surface); border: 1px solid var(--sep); border-radius: 13px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Rail */
+  .rail { padding: 7px; gap: 4px; }
+  .rail-btn {
+    border: none; background: transparent; cursor: pointer; border-radius: 10px; padding: 6px 2px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative;
+  }
+  .rail-btn.active { background: var(--control-active); }
+  .rail-ico { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 13px; font-weight: 700; }
+  .rail-btn.active .rail-ico { color: #fff; }
+  .rail-btn[data-step="calligraphy"].active .rail-ico { background: var(--brand); }
+  .rail-btn[data-step="photologo"].active .rail-ico { background: var(--cyan); }
+  .rail-btn[data-step="anim"].active .rail-ico { background: var(--violet); }
+  .rail-btn[data-step="addons"].active .rail-ico { background: var(--amber); }
+  .rail-lbl { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+  .rail-btn.active .rail-lbl { color: var(--text-strong); }
+  .rail-sep { height: 1px; background: var(--sep); margin: 4px 6px; }
+
+  /* Éditeur */
+  .ed-head { padding: 11px 14px; border-bottom: 1px solid var(--sep); flex-shrink: 0; }
+  .ed-title { font-size: 14px; font-weight: 700; color: var(--text-strong); }
+  .ed-sub { font-size: 11px; font-weight: 500; color: var(--accent-text); margin-top: 2px; }
+  .ed-body { flex: 1; overflow-y: auto; padding: 12px 13px; display: flex; flex-direction: column; gap: 10px; }
+  .ed-foot { padding: 8px 12px; border-top: 1px solid var(--sep); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+
+  .seg-pill { display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--control); }
+  .seg-pill button { flex: 1; height: 26px; border: none; border-radius: 999px; background: transparent; cursor: pointer; font-size: 11px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+  .seg-pill button.active { background: var(--floating); color: var(--text-strong); font-weight: 600; }
+
+  .field-lbl { font-size: 11px; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .field-lbl .val { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; color: var(--accent-text); }
+  .input { width: 100%; height: 31px; padding: 0 10px; border-radius: 8px; border: 1px solid transparent; background: var(--control); color: var(--text-strong); font-size: 12.5px; outline: none; }
+  .input:focus { border-color: var(--accent-border); }
+
+  .opt-grid { display: grid; gap: 5px; }
+  .opt-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+  .opt-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+  .opt-grid.c4 { grid-template-columns: repeat(4, 1fr); }
+  .opt-btn { height: 27px; border-radius: 8px; border: 1px solid transparent; background: var(--control); color: var(--text-muted); font-size: 11px; font-weight: 500; cursor: pointer; }
+  .opt-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); font-weight: 600; }
+
+  /* Grille des 6 moteurs vectoriels Artlogo / Photologo */
+  .sig-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .sig-card {
+    border-radius: 10px; padding: 7px 7px 6px; background: var(--content-bg); border: 1px solid var(--sep);
+    cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px;
+  }
+  .sig-card.active { background: var(--accent-soft); border-color: var(--accent-border); }
+  .sig-card-preview {
+    height: 56px; border-radius: 7px; background: var(--sunken);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 3px;
+  }
+  .sig-card-name { font-size: 10.5px; font-weight: 600; color: var(--text-strong); display: flex; justify-content: space-between; align-items: center; }
+  .sig-card-tag { font-size: 9px; color: var(--text-muted); font-weight: 500; }
+
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    height: 28px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--sep);
+    background: var(--control); color: var(--text); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+  .btn.brand { background: var(--brand); border-color: transparent; color: #fff; }
+  .btn.full { width: 100%; height: 31px; }
+
+  .swatch-row { display: flex; gap: 7px; align-items: center; }
+  .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .swatch.active { outline: 2px solid var(--text-strong); outline-offset: 2px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  .draw-box { border-radius: 11px; background: var(--content-bg); border: 1px solid var(--sep); padding: 9px; display: flex; flex-direction: column; gap: 8px; }
+  canvas#drawCanvas { width: 100%; height: 132px; border-radius: 8px; background: #ffffff; cursor: crosshair; display: block; border: 1px dashed rgba(0,0,0,0.18); }
+
+  .addon-card { border-radius: 10px; background: var(--content-bg); border: 1px solid var(--sep); padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; }
+  .addon-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .addon-left { display: flex; align-items: center; gap: 8px; }
+  .addon-ico { width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .addon-title { font-size: 12px; font-weight: 600; color: var(--text-strong); }
+  .addon-desc { font-size: 10.5px; color: var(--text-muted); }
+
+  .switch { width: 34px; height: 19px; border-radius: 999px; background: var(--control-active); border: none; position: relative; cursor: pointer; flex-shrink: 0; transition: background .15s; }
+  .switch.on { background: var(--ok); }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .switch.on::after { transform: translateX(15px); }
+
+  /* Grande scène droite */
+  .stage-panel { background: var(--content-bg); border: 1px solid var(--sep); border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .stage-head { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+  .stage-title { font-size: 13.5px; font-weight: 700; color: var(--text-strong); margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #stageModeSwitch button, #mailBgSwitch button { flex: none; padding: 0 9px; height: 24px; font-size: 11px; }
+
+  .stage-canvas {
+    flex: 1; min-height: 0; border-radius: 10px; background: var(--sunken); border: 1px solid var(--sep);
+    display: flex; align-items: center; justify-content: center; padding: 18px; overflow: auto; position: relative;
+  }
+
+  /* Lecteur d'animation live avant export GIF */
+  .anim-player-bar {
+    padding: 9px 12px; border-radius: 11px; background: var(--surface); border: 1px solid var(--sep);
+    display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  }
+  .play-btn {
+    height: 28px; padding: 0 11px; border-radius: 8px; border: none;
+    background: var(--violet); color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .timeline-wrap { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 120px; }
+  .timeline-pct { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; color: var(--accent-text); width: 34px; text-align: right; }
+  .gif-chip {
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; font-weight: 600;
+    padding: 4px 8px; border-radius: 999px; background: rgba(48,209,88,0.14); color: var(--ok); white-space: nowrap;
+  }
+
+  /* Carte client mail */
+  .mail-card { width: 100%; max-width: 630px; border-radius: 11px; overflow: hidden; background: #ffffff; color: #18181b; box-shadow: 0 12px 32px rgba(0,0,0,0.28); }
+  .mail-card.dark-mail { background: #191a1f; color: #f3f4f6; }
+  .mail-hdr { padding: 12px 20px; border-bottom: 1px solid rgba(128,128,128,0.18); font-size: 11.5px; line-height: 1.55; }
+  .mail-hdr .k { color: #8b8b94; display: inline-block; width: 42px; }
+  .mail-body { padding: 16px 22px 20px; }
+  .mail-msg { font-size: 12.5px; color: #71717a; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed rgba(128,128,128,0.22); }
+
+  /* Scène Photologo */
+  .photo-stage { width: 100%; max-width: 660px; aspect-ratio: 16/10; border-radius: 11px; position: relative; overflow: hidden; box-shadow: 0 14px 36px rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); }
+  .photo-stage.dark-photo { background: radial-gradient(circle at 26% 30%, rgba(255,140,80,0.22), transparent 45%), radial-gradient(circle at 75% 22%, rgba(80,140,255,0.18), transparent 48%), linear-gradient(155deg, #1b2230 0%, #0f131b 52%, #1d1815 100%); }
+  .photo-stage.light-photo { background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.9), transparent 55%), linear-gradient(145deg, #f1ece2 0%, #dcd4c6 55%, #cfc4b2 100%); }
+  .photo-stage.checker { background-color: #d8d8dc; background-image: linear-gradient(45deg, #c2c2c8 25%, transparent 25%), linear-gradient(-45deg, #c2c2c8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #c2c2c8 75%), linear-gradient(-45deg, transparent 75%, #c2c2c8 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0; }
+  .watermark-wrap { position: absolute; padding: 18px 24px; transition: all .2s ease; display: flex; flex-direction: column; align-items: center; }
+  .watermark-wrap.pos-br { right: 0; bottom: 0; }
+  .watermark-wrap.pos-bl { left: 0; bottom: 0; }
+  .watermark-wrap.pos-center { left: 50%; top: 50%; transform: translate(-50%,-50%); }
+
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--floating); color: var(--text-strong); border: 1px solid var(--sep); padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.35); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="traffic"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <div class="brand"><span class="m">m</span>SIGNS</div>
+    <div class="pill-id">
+      <span id="topModeTitle">Moteur Calligraphique de Luxe</span>
+      <span class="badge new" id="topModeBadge">Synthèse vectorielle</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="theme-switch">
+      <button class="theme-btn active" id="thDark" onclick="setTheme('dark')">Sombre</button>
+      <button class="theme-btn" id="thLight" onclick="setTheme('light')">Clair sable</button>
+    </div>
+    <button class="top-btn" onclick="toast('Pack PNG 2400 px + SVG + GIF animé prêt')">Exporter Pack</button>
+    <button class="top-btn primary" onclick="toast('Signature calligraphique copiée')">Copier la signature</button>
+  </header>
+
+  <main class="main">
+    <nav class="panel rail">
+      <button class="rail-btn active" data-step="calligraphy" onclick="setStep('calligraphy')">
+        <span class="rail-ico">✒</span><span class="rail-lbl">Plume</span>
+      </button>
+      <button class="rail-btn" data-step="photologo" onclick="setStep('photologo')">
+        <span class="rail-ico">◈</span><span class="rail-lbl">Photologo</span>
+      </button>
+      <button class="rail-btn" data-step="anim" onclick="setStep('anim')">
+        <span class="rail-ico">▶</span><span class="rail-lbl">Animé GIF</span>
+      </button>
+      <button class="rail-btn" data-step="addons" onclick="setStep('addons')">
+        <span class="rail-ico">＋</span><span class="rail-lbl">Modules</span>
+      </button>
+      <div class="spacer"></div>
+      <div class="rail-sep"></div>
+      <button class="rail-btn" onclick="setPreviewMode('mail');toast('Prêt à installer dans Apple Mail / Gmail')">
+        <span class="rail-ico">↓</span><span class="rail-lbl">Installer</span>
+      </button>
+    </nav>
+
+    <section class="panel">
+      <div class="ed-head">
+        <div class="ed-title" id="edTitle">Moteur de Signature Manuscrite de Luxe</div>
+        <div class="ed-sub" id="edSub">Zéro police tapée · Synthèse vectorielle à pression de plume</div>
+      </div>
+      <div class="ed-body" id="edBody"></div>
+      <div class="ed-foot">
+        <button class="btn" onclick="prevStep()">‹ Précédent</button>
+        <button class="btn" onclick="nextStep()" id="nextBtn">Suivant : Photologo ›</button>
+      </div>
+    </section>
+
+    <section class="stage-panel">
+      <div class="stage-head">
+        <div class="stage-title" id="stageTitle">Aperçu en direct — Tracé calligraphique animé</div>
+        <div class="seg-pill" style="width:auto;" id="stageModeSwitch">
+          <button class="active" id="pmMail" onclick="setPreviewMode('mail')">Mail</button>
+          <button id="pmAnimSolo" onclick="setPreviewMode('anim-solo')">Zoom Plume</button>
+          <button id="pmPhotoDark" onclick="setPreviewMode('photo-dark')">Photo sombre</button>
+          <button id="pmPhotoLight" onclick="setPreviewMode('photo-light')">Photo claire</button>
+          <button id="pmChecker" onclick="setPreviewMode('checker')">PNG</button>
+        </div>
+        <div class="seg-pill" style="width:auto;" id="mailBgSwitch">
+          <button class="active" id="mbLight" onclick="setMailDark(false)">Clair</button>
+          <button id="mbDark" onclick="setMailDark(true)">Sombre</button>
+        </div>
+      </div>
+
+      <div class="stage-canvas" id="stageCanvas"></div>
+
+      <!-- Lecteur d'animation live avant export GIF -->
+      <div class="anim-player-bar">
+        <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶ Rejouer l'animation</button>
+        <div class="timeline-wrap">
+          <input type="range" id="animScrub" min="0" max="100" value="100" oninput="scrubAnim(+this.value)">
+          <span class="timeline-pct" id="animPct">100 %</span>
+        </div>
+        <button class="btn" id="outlookBtn" onclick="toggleOutlookF1()">Image 1 Outlook</button>
+        <span class="gif-chip" id="gifBudget">GIF ~19 Ko / 50 Ko</span>
+        <button class="btn primary" onclick="toast('GIF animé (19 Ko, Image 1 Outlook complète) exporté')">Exporter GIF…</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ============================================================================
+// MOTEUR DÉDIÉ DE SYNTHÈSE DE SIGNATURES MANUSCRITES DE LUXE (ZÉRO POLICE !)
+// Génère de vrais traits vectoriels (x, y, pression) inspirés Artlogo / Photologo :
+// - Majuscules architecturales monumentales (A-Z) dessinées en courbes de Bézier
+// - Enchaînement cursif lié avec vraies ascendantes (t,h,l,b,d,f,k) et descendantes (g,y,p,j,q)
+// - Rendu ruban à pression de plume variable (pleins/déliés + effilage en pointe d'aiguille)
+// - Lecture d'animation temps réel trait par trait avant export GIF < 50 Ko
+// ============================================================================
+
+const LUXURY_ENGINES = [
+  { id: 'couture',   name: 'Artlogo Couture',   tag: 'Plume fine',  slant: 0.42, nibAngle: 0.62, minW: 0.85, maxW: 3.9, capScale: 2.8, express: 0.58, flourish: 'comet',  monogram: false },
+  { id: 'photologo', name: 'Photologo Épure',   tag: 'Architecte',  slant: 0.34, nibAngle: 0.48, minW: 1.05, maxW: 2.5, capScale: 2.5, express: 0.48, flourish: 'razor',  monogram: false },
+  { id: 'monogram',  name: 'Monogramme Lié',    tag: 'Maison Luxe', slant: 0.28, nibAngle: 0.58, minW: 1.0,  maxW: 4.3, capScale: 3.2, express: 0.72, flourish: 'arc',    monogram: true  },
+  { id: 'gallery',   name: 'Pinceau Galerie',   tag: 'Encre Sumi',  slant: 0.38, nibAngle: 0.72, minW: 1.1,  maxW: 5.8, capScale: 2.9, express: 0.64, flourish: 'brush',  monogram: false },
+  { id: 'ceo',       name: 'Exécutif Nerveux',  tag: 'Dirigeant',   slant: 0.54, nibAngle: 0.55, minW: 0.9,  maxW: 3.5, capScale: 3.1, express: 0.82, flourish: 'double', monogram: false },
+  { id: 'royal',     name: 'Paraphe Royal',     tag: 'Boucles',     slant: 0.36, nibAngle: 0.68, minW: 0.8,  maxW: 4.1, capScale: 3.3, express: 0.52, flourish: 'royal',  monogram: false }
+];
+
+// PRNG déterministe par graine (seed) pour des variations organiques reproductibles
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Bibliothèque de majuscules monumentales calligraphiques (coordonnées normalisées x:[0..1], y:[-0.25..1.05], y=0 baseline, y=1 sommet)
+// Chaque majuscule est un tableau de segments de Bézier cubiques [[x0,y0, cx1,cy1, cx2,cy2, x1,y1], ...]
+const CAPITALS = {
+  S: [
+    [0.05,0.22, 0.24,0.68, 0.72,1.08, 0.92,0.92],
+    [0.92,0.92, 1.02,0.80, 0.60,0.62, 0.42,0.52],
+    [0.42,0.52, 0.22,0.40, 0.84,0.26, 0.68,0.02],
+    [0.68,0.02, 0.52,-0.16, -0.02,-0.12, 0.14,0.14],
+    [0.14,0.14, 0.26,0.28, 0.68,0.10, 1.06,0.04]
+  ],
+  L: [
+    [0.18,0.48, 0.42,0.92, 0.84,1.12, 0.76,0.88],
+    [0.76,0.88, 0.68,0.62, 0.24,0.22, 0.10,0.02],
+    [0.10,0.02, -0.02,-0.12, 0.24,-0.10, 0.40,0.00],
+    [0.40,0.00, 0.56,0.06, 0.78,-0.02, 1.08,0.05]
+  ],
+  G: [
+    [0.88,0.84, 0.76,1.12, 0.18,0.96, 0.12,0.46],
+    [0.12,0.46, 0.08,0.02, 0.48,-0.06, 0.72,0.22],
+    [0.72,0.22, 0.86,0.38, 0.78,0.46, 0.66,0.34],
+    [0.66,0.34, 0.54,0.20, 0.46,-0.28, 0.24,-0.32],
+    [0.24,-0.32, 0.08,-0.34, 0.44,-0.14, 1.06,0.06]
+  ],
+  A: [
+    [0.02,0.00, 0.22,0.42, 0.44,0.84, 0.56,1.02],
+    [0.56,1.02, 0.64,0.72, 0.76,0.28, 0.90,0.00],
+    [0.90,0.00, 0.72,0.16, 0.30,0.34, 0.16,0.36],
+    [0.16,0.36, 0.46,0.36, 0.80,0.26, 1.08,0.12]
+  ],
+  B: [
+    [0.24,0.98, 0.18,0.62, 0.14,0.26, 0.10,0.00],
+    [0.10,0.00, 0.22,0.56, 0.38,1.06, 0.74,0.94],
+    [0.74,0.94, 0.92,0.84, 0.72,0.56, 0.40,0.50],
+    [0.40,0.50, 0.86,0.46, 0.94,0.06, 0.52,-0.04],
+    [0.52,-0.04, 0.28,-0.08, 0.72,0.04, 1.06,0.06]
+  ],
+  C: [
+    [0.88,0.84, 0.78,1.10, 0.18,0.96, 0.12,0.46],
+    [0.12,0.46, 0.06,0.02, 0.56,-0.12, 1.06,0.12]
+  ],
+  D: [
+    [0.26,0.98, 0.20,0.60, 0.14,0.22, 0.08,0.00],
+    [0.08,0.00, 0.28,0.00, 0.92,0.16, 0.88,0.64],
+    [0.88,0.64, 0.84,1.02, 0.30,1.08, 0.06,0.82],
+    [0.06,0.82, 0.22,0.68, 0.68,0.14, 1.06,0.04]
+  ],
+  E: [
+    [0.86,0.92, 0.64,1.10, 0.20,0.90, 0.26,0.64],
+    [0.26,0.64, 0.32,0.48, 0.64,0.54, 0.44,0.48],
+    [0.44,0.48, 0.10,0.36, 0.08,-0.04, 0.52,-0.04],
+    [0.52,-0.04, 0.76,-0.04, 0.92,0.04, 1.06,0.08]
+  ],
+  F: [
+    [0.06,0.86, 0.38,1.06, 0.78,1.06, 0.98,0.94],
+    [0.52,0.96, 0.40,0.62, 0.26,0.22, 0.14,-0.06],
+    [0.16,0.46, 0.42,0.50, 0.72,0.48, 0.96,0.42]
+  ],
+  H: [
+    [0.22,1.00, 0.16,0.62, 0.10,0.26, 0.06,0.00],
+    [0.78,1.00, 0.70,0.62, 0.64,0.24, 0.60,0.00],
+    [0.10,0.48, 0.38,0.56, 0.72,0.46, 1.06,0.10]
+  ],
+  J: [
+    [0.26,0.92, 0.52,1.08, 0.80,1.04, 0.72,0.84],
+    [0.72,0.84, 0.58,0.44, 0.44,-0.24, 0.22,-0.32],
+    [0.22,-0.32, 0.04,-0.34, 0.42,-0.08, 1.04,0.06]
+  ],
+  M: [
+    [0.04,0.02, 0.14,0.52, 0.24,0.94, 0.30,1.02],
+    [0.30,1.02, 0.36,0.72, 0.44,0.34, 0.50,0.20],
+    [0.50,0.20, 0.60,0.56, 0.72,0.94, 0.80,1.00],
+    [0.80,1.00, 0.84,0.64, 0.90,0.20, 1.08,0.04]
+  ],
+  N: [
+    [0.06,0.00, 0.18,0.52, 0.26,0.92, 0.32,1.02],
+    [0.32,1.02, 0.46,0.62, 0.62,0.24, 0.74,0.02],
+    [0.74,0.02, 0.82,0.48, 0.92,0.88, 1.02,1.02]
+  ],
+  P: [
+    [0.24,0.98, 0.18,0.60, 0.12,0.24, 0.08,0.00],
+    [0.08,0.00, 0.20,0.56, 0.36,1.08, 0.78,0.94],
+    [0.78,0.94, 0.96,0.82, 0.80,0.44, 0.34,0.42]
+  ],
+  R: [
+    [0.22,0.98, 0.16,0.60, 0.10,0.24, 0.06,0.00],
+    [0.06,0.00, 0.18,0.56, 0.36,1.08, 0.76,0.92],
+    [0.76,0.92, 0.92,0.78, 0.70,0.46, 0.32,0.44],
+    [0.32,0.44, 0.52,0.34, 0.74,0.08, 1.08,0.04]
+  ],
+  T: [
+    [0.02,0.88, 0.34,1.08, 0.74,1.06, 1.06,0.94],
+    [0.56,0.96, 0.46,0.60, 0.34,0.18, 0.24,-0.04],
+    [0.24,-0.04, 0.44,-0.08, 0.76,0.02, 1.04,0.08]
+  ],
+  V: [
+    [0.08,0.98, 0.22,0.60, 0.34,0.18, 0.44,0.00],
+    [0.44,0.00, 0.58,0.34, 0.78,0.78, 1.00,1.04]
+  ]
+};
+
+function getCapitalStrokes(ch, rand) {
+  const c = ch.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (CAPITALS[c]) return CAPITALS[c];
+  // Générateur calligraphique géométrique dédié pour toute autre majuscule (I,K,O,Q,U,W,X,Y,Z)
+  const w = 0.85 + (rand() - 0.5) * 0.15;
+  return [
+    [0.10,0.88, 0.34,1.08, 0.72,1.04, w,0.78],
+    [w,0.78, 0.64,0.48, 0.28,0.24, 0.14,0.02],
+    [0.14,0.02, 0.36,-0.08, 0.76,0.02, 1.06,0.06]
+  ];
+}
+
+// Génère les segments de Bézier d'un mot en écriture calligraphique liée (majuscule sculptée + rythme cursif)
+function synthesizeWordStrokes(word, startX, baseY, scale, eng, rand, isFirstWord) {
+  const strokes = [];
+  let x = startX;
+  const clean = word.trim();
+  if (!clean) return { strokes, endX: x };
+
+  const jitter = (amp) => (rand() - 0.5) * amp;
+  const capH = scale * eng.capScale;
+  const capW = capH * (0.74 + jitter(0.08));
+  const lowH = scale * (0.86 + jitter(0.1));
+
+  // 1. Majuscule sculptée (Artlogo / Photologo signature DNA)
+  const capSegs = getCapitalStrokes(clean[0], rand);
+  const capStroke = [];
+  for (let i = 0; i < capSegs.length; i++) {
+    const s = capSegs[i];
+    capStroke.push([
+      x + s[0]*capW, baseY - s[1]*capH,
+      x + s[2]*capW + jitter(4), baseY - s[3]*capH + jitter(4),
+      x + s[4]*capW + jitter(4), baseY - s[5]*capH + jitter(4),
+      x + s[6]*capW, baseY - s[7]*capH
+    ]);
+  }
+  strokes.push({ segs: capStroke, kind: 'capital' });
+  x += capW * 0.86;
+
+  // 2. Corps cursif lié des minuscules (vraies ascendantes/descendantes + abstraction réglable)
+  const rest = clean.slice(1);
+  const ascenders = new Set(['t','h','l','b','d','f','k']);
+  const descenders = new Set(['g','y','p','j','q','f']);
+  const crossTs = [];
+  const accentMarks = [];
+
+  if (rest.length > 0) {
+    const bodySegs = [];
+    let cx = x, cy = baseY - lowH * 0.08;
+    const stepW = lowH * (0.72 - eng.express * 0.24);
+
+    for (let i = 0; i < rest.length; i++) {
+      const origCh = rest[i];
+      const ch = origCh.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const hasAcute = origCh !== origCh.normalize('NFD');
+      const progress = i / Math.max(1, rest.length - 1);
+      // Effet geste rapide : légèrement plus fluide et allongé vers la fin du mot
+      const w = stepW * (0.86 + rand() * 0.28) * (1 - eng.express * 0.16 * progress);
+      const waveY = baseY + Math.sin(i * 0.7) * 1.4;
+
+      if (ascenders.has(ch)) {
+        const peak = lowH * (2.15 + rand() * 0.45);
+        const nx = cx + w * 1.1;
+        bodySegs.push([cx, cy, cx + w*0.25, waveY - peak*0.7, cx + w*0.82, waveY - peak*1.12, cx + w*0.58, waveY - peak]);
+        bodySegs.push([cx + w*0.58, waveY - peak, cx + w*0.32, waveY - peak*0.86, cx + w*0.54, waveY - lowH*0.1, nx, waveY]);
+        if (ch === 't') crossTs.push({ x: cx + w*0.56, y: waveY - peak*0.66, w: lowH * 1.45 });
+        cx = nx; cy = waveY;
+      } else if (descenders.has(ch)) {
+        const drop = lowH * (1.75 + rand() * 0.45);
+        const nx = cx + w * 1.15;
+        bodySegs.push([cx, cy, cx + w*0.2, waveY - lowH*0.9, cx + w*0.65, waveY - lowH*0.9, cx + w*0.55, waveY - lowH*0.15]);
+        bodySegs.push([cx + w*0.55, waveY - lowH*0.15, cx + w*0.42, waveY + drop*1.05, cx - w*0.1, waveY + drop*0.98, cx + w*0.18, waveY + drop*0.42]);
+        bodySegs.push([cx + w*0.18, waveY + drop*0.42, cx + w*0.44, waveY + drop*0.02, cx + w*0.86, waveY - lowH*0.1, nx, waveY]);
+        cx = nx; cy = waveY;
+      } else if (['a','o','e','c','s'].includes(ch)) {
+        const h = lowH * (0.78 + rand()*0.22);
+        const nx = cx + w * 1.02;
+        bodySegs.push([cx, cy, cx + w*0.18, waveY - h*1.05, cx + w*0.78, waveY - h*1.02, cx + w*0.52, waveY - h*0.38]);
+        bodySegs.push([cx + w*0.52, waveY - h*0.38, cx + w*0.28, waveY + h*0.12, cx + w*0.76, waveY + h*0.06, nx, waveY - h*0.12]);
+        if (hasAcute) accentMarks.push({ x: cx + w*0.45, y: waveY - h*1.45 });
+        cx = nx; cy = waveY - h*0.12;
+      } else if (['m','n','u','w','r','v'].includes(ch)) {
+        const arches = (ch === 'm' || ch === 'w') ? 2 : 1;
+        const h = lowH * (0.72 + rand()*0.24) * (1 - eng.express * 0.25);
+        for (let a = 0; a < arches; a++) {
+          const aw = w * (arches === 2 ? 0.66 : 0.96);
+          const nx = cx + aw;
+          bodySegs.push([cx, cy, cx + aw*0.22, waveY - h*1.05, cx + aw*0.62, waveY - h*0.95, nx, waveY]);
+          cx = nx; cy = waveY;
+        }
+      } else {
+        const h = lowH * (0.85 + rand()*0.22);
+        const nx = cx + w * 0.92;
+        bodySegs.push([cx, cy, cx + w*0.32, waveY - h*1.05, cx + w*0.56, waveY - h*0.2, nx, waveY]);
+        if (ch === 'i') accentMarks.push({ x: cx + w*0.42, y: waveY - h*1.55, dot: true });
+        cx = nx; cy = waveY;
+      }
+    }
+
+    // Queue d'envol élégante en sortie de mot
+    const tailLen = lowH * (isFirstWord ? 1.05 : 2.1 + eng.express * 1.4);
+    bodySegs.push([cx, cy, cx + tailLen*0.38, cy - lowH*0.18, cx + tailLen*0.76, cy - lowH*0.44, cx + tailLen, cy - lowH*0.26]);
+    strokes.push({ segs: bodySegs, kind: 'body' });
+    x = cx + tailLen * 0.65;
+  }
+
+  // 3. Barres de 't' et accents dessinés en fin de geste (comme un vrai calligraphe !)
+  for (const t of crossTs) {
+    strokes.push({
+      segs: [[t.x - t.w*0.35, t.y + 2, t.x + t.w*0.15, t.y - 3, t.x + t.w*0.62, t.y - 4, t.x + t.w, t.y - 2]],
+      kind: 'accent'
+    });
+  }
+  for (const a of accentMarks) {
+    if (a.dot) {
+      strokes.push({ segs: [[a.x, a.y, a.x + 2, a.y - 2, a.x + 4, a.y - 1, a.x + 5, a.y + 1]], kind: 'accent' });
+    } else {
+      strokes.push({ segs: [[a.x - 4, a.y + 4, a.x, a.y, a.x + 6, a.y - 4, a.x + 11, a.y - 6]], kind: 'accent' });
+    }
+  }
+
+  return { strokes, endX: x };
+}
+
+// Synthèse complète d'une signature de luxe (mots + monogramme éventuel + paraphe final)
+function synthesizeLuxurySignature(name, engineId, seed, slantOverride, expressOverride) {
+  const engBase = LUXURY_ENGINES.find(e => e.id === engineId) || LUXURY_ENGINES[0];
+  const eng = {
+    ...engBase,
+    slant: slantOverride !== null ? slantOverride : engBase.slant,
+    express: expressOverride !== null ? expressOverride : engBase.express
+  };
+  const rand = mulberry32(seed * 7919 + name.length * 131 + engineId.charCodeAt(0) * 17);
+  const words = (name.trim() || 'Stéphan Le Gac').split(/\s+/).filter(Boolean);
+  const scale = 18;
+  const baseY = 92;
+  let allStrokes = [];
+  let cursorX = 34;
+
+  if (eng.monogram && words.length >= 2) {
+    // Mode Monogramme Maison de Luxe : 2 grandes initiales entrelacées + nom cursif compact à droite
+    const c1 = getCapitalStrokes(words[0][0], rand);
+    const c2 = getCapitalStrokes(words[1][0], rand);
+    const H = scale * 3.3, W = H * 0.76;
+    allStrokes.push({
+      segs: c1.map(s => [cursorX + s[0]*W, baseY - s[1]*H, cursorX + s[2]*W, baseY - s[3]*H, cursorX + s[4]*W, baseY - s[5]*H, cursorX + s[6]*W, baseY - s[7]*H]),
+      kind: 'capital'
+    });
+    const x2 = cursorX + W * 0.56;
+    allStrokes.push({
+      segs: c2.map(s => [x2 + s[0]*W*0.92, baseY + 6 - s[1]*H*0.92, x2 + s[2]*W*0.92, baseY + 6 - s[3]*H*0.92, x2 + s[4]*W*0.92, baseY + 6 - s[5]*H*0.92, x2 + s[6]*W*0.92, baseY + 6 - s[7]*H*0.92]),
+      kind: 'capital'
+    });
+    cursorX = x2 + W * 0.96;
+    const sub = synthesizeWordStrokes(words.join(' '), cursorX, baseY - 2, scale * 0.72, { ...eng, capScale: 2.0 }, rand, false);
+    allStrokes.push(...sub.strokes);
+    cursorX = sub.endX;
+  } else {
+    for (let i = 0; i < words.length; i++) {
+      const res = synthesizeWordStrokes(words[i], cursorX, baseY + (rand()-0.5)*3, scale, eng, rand, i === 0);
+      allStrokes.push(...res.strokes);
+      cursorX = res.endX + scale * 0.55;
+    }
+  }
+
+  // Paraphe de maître sous la signature
+  const startF = 28, endF = Math.max(cursorX + 12, 220);
+  const fY = baseY + 18;
+  if (eng.flourish === 'comet') {
+    allStrokes.push({
+      segs: [
+        [startF + 8, fY + 3, startF + (endF-startF)*0.34, fY - 8, startF + (endF-startF)*0.72, fY - 9, endF, fY - 2],
+        [endF, fY - 2, startF + (endF-startF)*0.68, fY + 4, startF + (endF-startF)*0.32, fY + 7, startF + 38, fY + 10]
+      ],
+      kind: 'flourish'
+    });
+  } else if (eng.flourish === 'razor') {
+    allStrokes.push({
+      segs: [[startF + 16, fY + 2, startF + (endF-startF)*0.45, fY - 4, startF + (endF-startF)*0.82, fY - 4, endF + 8, fY - 1]],
+      kind: 'flourish'
+    });
+  } else if (eng.flourish === 'double') {
+    allStrokes.push({
+      segs: [[startF + 10, fY, startF + (endF-startF)*0.48, fY - 6, startF + (endF-startF)*0.84, fY - 5, endF + 4, fY - 1]],
+      kind: 'flourish'
+    });
+    allStrokes.push({
+      segs: [[startF + 46, fY + 7, startF + (endF-startF)*0.55, fY + 4, startF + (endF-startF)*0.78, fY + 4, endF - 24, fY + 6]],
+      kind: 'flourish'
+    });
+  } else if (eng.flourish === 'royal') {
+    allStrokes.push({
+      segs: [
+        [startF + 6, fY + 6, startF + (endF-startF)*0.3, fY - 10, startF + (endF-startF)*0.78, fY - 7, endF, fY + 1],
+        [endF, fY + 1, endF + 12, fY + 7, endF - 18, fY + 15, endF - 56, fY + 10],
+        [endF - 56, fY + 10, startF + (endF-startF)*0.52, fY + 6, startF + (endF-startF)*0.26, fY + 8, startF + 26, fY + 12]
+      ],
+      kind: 'flourish'
+    });
+  } else if (eng.flourish === 'brush') {
+    allStrokes.push({
+      segs: [[startF + 12, fY + 4, startF + (endF-startF)*0.36, fY - 7, startF + (endF-startF)*0.74, fY - 4, endF + 6, fY + 2]],
+      kind: 'flourish'
+    });
+  } else if (eng.flourish === 'arc') {
+    allStrokes.push({
+      segs: [[startF, fY + 5, startF + (endF-startF)*0.42, fY - 9, startF + (endF-startF)*0.78, fY - 6, endF, fY + 3]],
+      kind: 'flourish'
+    });
+  }
+
+  // Appliquer l'inclinaison calligraphique (shear X autour de baseY) et échantillonner en points (x, y, largeur)
+  const sampledStrokes = [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let totalPoints = 0;
+
+  for (const st of allStrokes) {
+    const pts = [];
+    const stepsPerSeg = 18;
+    for (let si = 0; si < st.segs.length; si++) {
+      const [x0,y0,cx1,cy1,cx2,cy2,x1,y1] = st.segs[si];
+      for (let k = (si === 0 ? 0 : 1); k <= stepsPerSeg; k++) {
+        const t = k / stepsPerSeg, mt = 1 - t;
+        const rx = mt*mt*mt*x0 + 3*mt*mt*t*cx1 + 3*mt*t*t*cx2 + t*t*t*x1;
+        const ry = mt*mt*mt*y0 + 3*mt*mt*t*cy1 + 3*mt*t*t*cy2 + t*t*t*y1;
+        const sx = rx + (baseY - ry) * eng.slant;
+        const sy = ry;
+        pts.push({ x: sx, y: sy });
+        if (sx < minX) minX = sx; if (sx > maxX) maxX = sx;
+        if (sy < minY) minY = sy; if (sy > maxY) maxY = sy;
+      }
+    }
+    // Calcul de pression de plume sur chaque point (pleins descendants / déliés montants + effilage pointe)
+    const kindBoost = st.kind === 'capital' ? 1.15 : (st.kind === 'flourish' ? 0.68 : (st.kind === 'accent' ? 0.72 : 0.92));
+    for (let i = 0; i < pts.length; i++) {
+      const pPrev = pts[Math.max(0, i - 1)];
+      const pNext = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = pNext.x - pPrev.x, dy = pNext.y - pPrev.y;
+      const angle = Math.atan2(dy, dx);
+      // Downstroke (dy > 0) = pression forte ; Upstroke (dy < 0) = délié fin
+      const nibFactor = Math.abs(Math.sin(angle - eng.nibAngle));
+      const downBias = dy > 0 ? 1.0 : 0.42;
+      const u = i / Math.max(1, pts.length - 1);
+      const taperIn = Math.min(1, u / 0.08);
+      const taperOut = Math.min(1, (1 - u) / 0.14);
+      const taper = Math.pow(taperIn * taperOut, 0.72);
+      const w = (eng.minW + (eng.maxW - eng.minW) * nibFactor * downBias) * kindBoost * taper;
+      pts[i].w = Math.max(0.35, w);
+    }
+    sampledStrokes.push(pts);
+    totalPoints += pts.length;
+  }
+
+  const pad = 16;
+  return {
+    strokes: sampledStrokes,
+    totalPoints,
+    vbX: minX - pad,
+    vbY: minY - pad,
+    vbW: Math.max(120, (maxX - minX) + pad * 2),
+    vbH: Math.max(60, (maxY - minY) + pad * 2)
+  };
+}
+
+// Convertit une liste de traits échantillonnés en un vrai ruban SVG vectoriel fermé (jusqu'à progress [0..1])
+function renderSignatureSVG(sig, color, progress = 1.0, displayHeight = 76, showTipGlow = false) {
+  const targetPts = Math.max(2, Math.floor(sig.totalPoints * progress));
+  let drawn = 0;
+  let paths = '';
+  let tipPt = null;
+
+  for (const pts of sig.strokes) {
+    if (drawn >= targetPts) break;
+    const take = Math.min(pts.length, targetPts - drawn);
+    drawn += take;
+    if (take < 2) continue;
+    const slice = pts.slice(0, take);
+    tipPt = slice[slice.length - 1];
+
+    const left = [], right = [];
+    for (let i = 0; i < slice.length; i++) {
+      const p0 = slice[Math.max(0, i - 1)];
+      const p1 = slice[Math.min(slice.length - 1, i + 1)];
+      const dx = p1.x - p0.x, dy = p1.y - p0.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      const hw = slice[i].w * 0.5;
+      left.push(`${(slice[i].x + nx * hw).toFixed(1)},${(slice[i].y + ny * hw).toFixed(1)}`);
+      right.push(`${(slice[i].x - nx * hw).toFixed(1)},${(slice[i].y - ny * hw).toFixed(1)}`);
+    }
+    const d = `M ${left[0]} L ${left.slice(1).join(' L ')} L ${right.reverse().join(' L ')} Z`;
+    paths += `<path d="${d}" fill="${color}"/>`;
+  }
+
+  const tip = (showTipGlow && progress > 0.01 && progress < 0.995 && tipPt)
+    ? `<circle cx="${tipPt.x.toFixed(1)}" cy="${tipPt.y.toFixed(1)}" r="4.2" fill="${color}" opacity="0.28"/><circle cx="${tipPt.x.toFixed(1)}" cy="${tipPt.y.toFixed(1)}" r="1.9" fill="${color}"/>`
+    : '';
+
+  const aspect = sig.vbW / sig.vbH;
+  const wPx = Math.round(displayHeight * aspect);
+  return `<svg width="${wPx}" height="${displayHeight}" viewBox="${sig.vbX.toFixed(1)} ${sig.vbY.toFixed(1)} ${sig.vbW.toFixed(1)} ${sig.vbH.toFixed(1)}" style="display:block;max-width:100%;height:${displayHeight}px;width:auto;" xmlns="http://www.w3.org/2000/svg">${paths}${tip}</svg>`;
+}
+
+// ============================================================================
+// ÉTAT DE LA MAQUETTE & LECTEUR D'ANIMATION TEMPS RÉEL
+// ============================================================================
+const state = {
+  theme: 'dark',
+  step: 'calligraphy', // calligraphy | photologo | anim | addons
+  previewMode: 'mail', // mail | anim-solo | photo-dark | photo-light | checker
+  mailDark: false,
+  calMode: 'generate',
+  name: 'Stéphan Le Gac',
+  engineId: 'couture',
+  seed: 1,
+  slant: 0.42,
+  express: 0.58,
+  heightPx: 74,
+  inkColor: '#c6362f',
+  drawnDataURL: null,
+  // Animation GIF live
+  animPlaying: true,
+  animProgress: 1.0,
+  animDuration: 2.4,
+  animLoop: true,
+  outlookF1: false,
+  // Photologo
+  plSubtitle: 'PHOTOGRAPHY & VIDEOGRAPHY',
+  plOrnament: 'aperture',
+  plOpacity: 86,
+  plPos: 'pos-br',
+  plInk: 'auto',
+  // Modules MySignature
+  addons: {
+    cta: true, ctaText: 'Réserver un créneau', ctaStyle: 'pill',
+    video: true, videoText: 'Rejoindre ma visio',
+    badges: true, badgeList: ['Vimeo', 'Flickr Pro', 'LinkedIn'],
+    banner: false,
+    green: true, greenText: "Pensez à l'environnement avant d'imprimer cet e-mail.",
+    legal: false
+  }
+};
+
+let cachedSig = null;
+let animRAF = null;
+let animStartTs = 0;
+
+function rebuildSigCache() {
+  cachedSig = synthesizeLuxurySignature(state.name, state.engineId, state.seed, state.slant, state.express);
+  const estKB = Math.round(14 + (state.animDuration * 2.1));
+  document.getElementById('gifBudget').textContent = `GIF ~${estKB} Ko / 50 Ko`;
+}
+
+function toast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function setTheme(t) {
+  state.theme = t;
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('thDark').classList.toggle('active', t === 'dark');
+  document.getElementById('thLight').classList.toggle('active', t === 'light');
+  renderStage(state.animProgress);
+}
+
+function setStep(s) {
+  state.step = s;
+  document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.step === s));
+  if (s === 'photologo') setPreviewMode('photo-dark', false);
+  else if (s === 'anim') { setPreviewMode('anim-solo', false); startAnimation(); }
+  else if (s === 'addons') setPreviewMode('mail', false);
+  syncHeader();
+  renderEditor();
+  renderStage(state.animProgress);
+}
+function prevStep() { const o=['calligraphy','photologo','anim','addons']; const i=o.indexOf(state.step); if(i>0) setStep(o[i-1]); }
+function nextStep() { const o=['calligraphy','photologo','anim','addons']; const i=o.indexOf(state.step); if(i<o.length-1) setStep(o[i+1]); }
+
+function setPreviewMode(m, doRender = true) {
+  state.previewMode = m;
+  const map = { 'mail':'pmMail', 'anim-solo':'pmAnimSolo', 'photo-dark':'pmPhotoDark', 'photo-light':'pmPhotoLight', 'checker':'pmChecker' };
+  Object.values(map).forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(map[m]).classList.add('active');
+  document.getElementById('mailBgSwitch').style.display = m === 'mail' ? 'flex' : 'none';
+  if (doRender) renderStage(state.animProgress);
+}
+
+function setMailDark(d) {
+  state.mailDark = d;
+  document.getElementById('mbLight').classList.toggle('active', !d);
+  document.getElementById('mbDark').classList.toggle('active', d);
+  renderStage(state.animProgress);
+}
+
+function syncHeader() {
+  const m = {
+    calligraphy: ['Moteur Calligraphique de Luxe', 'Synthèse vectorielle', 'Générateur de Signature Manuscrite', 'Zéro police tapée · Courbes Bézier à pression de plume', 'Suivant : Photologo ›'],
+    photologo: ['Studio Signature Logo (Photologo)', 'Pack HD + SVG', 'Générateur Photologo', 'Filigrane photo HD transparent (Blanc, Noir, Or, SVG)', 'Suivant : Animé GIF ›'],
+    anim: ['Prévisualisation Animation GIF', '< 50 Ko · Outlook F1', 'Studio Animation Calligraphique', 'Testez le tracé en direct avant d\'exporter le GIF', 'Suivant : Modules ›'],
+    addons: ['Modules & Add-ons (MySignature)', 'À la carte', 'Modules de signature', 'CTA, Visio/RDV, Badges, Bannière, Éco & RGPD', 'Prêt à copier ✓']
+  }[state.step];
+  document.getElementById('topModeTitle').textContent = m[0];
+  document.getElementById('topModeBadge').textContent = m[1];
+  document.getElementById('edTitle').textContent = m[2];
+  document.getElementById('edSub').textContent = m[3];
+  document.getElementById('nextBtn').textContent = m[4];
+}
+
+// ============================================================================
+// LECTURE ANIMÉE EN TEMPS RÉEL (requestAnimationFrame)
+// ============================================================================
+function startAnimation() {
+  cancelAnimationFrame(animRAF);
+  state.outlookF1 = false;
+  document.getElementById('outlookBtn').classList.remove('primary');
+  state.animPlaying = true;
+  animStartTs = performance.now();
+  updatePlayButton();
+  tickAnimation(animStartTs);
+}
+
+function togglePlay() {
+  if (state.animPlaying) {
+    state.animPlaying = false;
+    cancelAnimationFrame(animRAF);
+    updatePlayButton();
+  } else {
+    startAnimation();
+  }
+}
+
+function scrubAnim(val) {
+  state.animPlaying = false;
+  state.outlookF1 = false;
+  cancelAnimationFrame(animRAF);
+  state.animProgress = val / 100;
+  document.getElementById('animPct').textContent = `${Math.round(val)} %`;
+  updatePlayButton();
+  updateLiveSignatureOnly(state.animProgress);
+}
+
+function toggleOutlookF1() {
+  state.outlookF1 = !state.outlookF1;
+  document.getElementById('outlookBtn').classList.toggle('primary', state.outlookF1);
+  if (state.outlookF1) {
+    state.animPlaying = false;
+    cancelAnimationFrame(animRAF);
+    state.animProgress = 1.0;
+    document.getElementById('animScrub').value = 100;
+    document.getElementById('animPct').textContent = 'F1';
+    updatePlayButton();
+    renderStage(1.0);
+    toast('Vue Image 1 Outlook : signature complète visible dès l\'ouverture');
+  } else {
+    startAnimation();
+  }
+}
+
+function updatePlayButton() {
+  document.getElementById('playPauseBtn').textContent = state.animPlaying ? '⏸ Pause' : '▶ Rejouer';
+}
+
+function tickAnimation(now) {
+  if (!state.animPlaying) return;
+  const durMs = state.animDuration * 1000;
+  const holdMs = 850;
+  const elapsed = now - animStartTs;
+  if (elapsed <= durMs) {
+    // Courbe d'accélération calligraphique naturelle (ease-in-out subtil)
+    const u = elapsed / durMs;
+    state.animProgress = u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
+    const pct = Math.round(state.animProgress * 100);
+    document.getElementById('animScrub').value = pct;
+    document.getElementById('animPct').textContent = `${pct} %`;
+    updateLiveSignatureOnly(state.animProgress);
+    animRAF = requestAnimationFrame(tickAnimation);
+  } else if (elapsed <= durMs + holdMs) {
+    state.animProgress = 1.0;
+    document.getElementById('animScrub').value = 100;
+    document.getElementById('animPct').textContent = '100 %';
+    updateLiveSignatureOnly(1.0);
+    animRAF = requestAnimationFrame(tickAnimation);
+  } else if (state.animLoop) {
+    animStartTs = now;
+    animRAF = requestAnimationFrame(tickAnimation);
+  } else {
+    state.animPlaying = false;
+    updatePlayButton();
+  }
+}
+
+function updateLiveSignatureOnly(progress) {
+  const slot = document.getElementById('liveSigSlot');
+  if (!slot) { renderStage(progress); return; }
+  const ink = slot.dataset.ink;
+  const h = +slot.dataset.height;
+  if (state.calMode === 'draw' && state.drawnDataURL) {
+    slot.innerHTML = `<img src="${state.drawnDataURL}" style="height:${h}px;max-width:340px;object-fit:contain;clip-path:inset(0 ${Math.round((1-progress)*100)}% 0 0);">`;
+  } else {
+    slot.innerHTML = renderSignatureSVG(cachedSig, ink, progress, h, state.animPlaying && !state.outlookF1);
+  }
+}
+
+// ============================================================================
+// RENDU DU PANNEAU ÉDITEUR
+// ============================================================================
+function renderEditor() {
+  const body = document.getElementById('edBody');
+  if (state.step === 'calligraphy') {
+    body.innerHTML = `
+      <div class="seg-pill">
+        <button class="${state.calMode==='generate'?'active':''}" onclick="state.calMode='generate';renderEditor();startAnimation();">Générateur de Luxe</button>
+        <button class="${state.calMode==='draw'?'active':''}" onclick="state.calMode='draw';renderEditor();initCanvas();">Dessiner au trackpad</button>
+      </div>
+
+      ${state.calMode === 'generate' ? `
+        <div>
+          <div class="field-lbl"><span>Nom à signer</span><span class="val">Graine #${state.seed}</span></div>
+          <div style="display:flex;gap:6px;">
+            <input class="input" value="${state.name.replace(/"/g,'&quot;')}" oninput="state.name=this.value;rebuildSigCache();refreshMiniCards();renderStage(1.0);">
+            <button class="btn" title="Nouvelle interprétation calligraphique" onclick="state.seed++;rebuildSigCache();renderEditor();startAnimation();" style="flex-shrink:0;">↻ Varier</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-lbl"><span>6 moteurs calligraphiques (zéro police)</span><span class="val">100 % vectoriel</span></div>
+          <div class="sig-grid" id="sigGrid">
+            ${LUXURY_ENGINES.map(e => {
+              const mini = synthesizeLuxurySignature(state.name, e.id, state.seed, null, null);
+              return `
+                <button class="sig-card ${state.engineId===e.id?'active':''}" onclick="selectEngine('${e.id}')">
+                  <div class="sig-card-preview">${renderSignatureSVG(mini, state.inkColor, 1.0, 44, false)}</div>
+                  <div class="sig-card-name"><span>${e.name}</span><span class="sig-card-tag">${e.tag}</span></div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <div class="field-lbl"><span>Expressivité / Paraphe</span><span class="val">${Math.round(state.express*100)} %</span></div>
+            <input type="range" min="15" max="95" value="${Math.round(state.express*100)}" oninput="state.express=this.value/100;rebuildSigCache();renderStage(1.0);this.previousElementSibling.lastChild.textContent=this.value+' %'">
+          </div>
+          <div>
+            <div class="field-lbl"><span>Inclinaison</span><span class="val">${Math.round(state.slant*57)}°</span></div>
+            <input type="range" min="10" max="65" value="${Math.round(state.slant*100)}" oninput="state.slant=this.value/100;rebuildSigCache();renderStage(1.0);this.previousElementSibling.lastChild.textContent=Math.round(state.slant*57)+'°'">
+          </div>
+        </div>
+
+        <div>
+          <div class="field-lbl"><span>Hauteur dans le mail</span><span class="val">${state.heightPx} px</span></div>
+          <input type="range" min="48" max="104" value="${state.heightPx}" oninput="state.heightPx=+this.value;renderStage(1.0);this.previousElementSibling.lastChild.textContent=this.value+' px'">
+        </div>
+      ` : `
+        <div class="draw-box">
+          <div class="field-lbl" style="margin:0;"><span>Plume trackpad à pression dynamique</span><span class="val">Splines lissées</span></div>
+          <canvas id="drawCanvas" width="660" height="264"></canvas>
+          <div class="btn-row">
+            <button class="btn" onclick="clearCanvas()">Effacer</button>
+            <button class="btn primary" style="margin-left:auto;" onclick="applyDrawnToSig()">Appliquer & animer</button>
+          </div>
+        </div>
+      `}
+
+      <div>
+        <div class="field-lbl"><span>Encre calligraphique</span><span class="val">${state.inkColor.toUpperCase()}</span></div>
+        <div class="swatch-row">
+          ${['#18181b','#c6362f','#1e3a5f','#b08a4f','#0f766e','#6d28d9','#ffffff'].map(c => `
+            <button class="swatch ${state.inkColor.toLowerCase()===c?'active':''}" style="background:${c};${c==='#ffffff'?'border-color:rgba(128,128,128,.45);':''}" onclick="state.inkColor='${c}';renderEditor();renderStage(state.animProgress);"></button>
+          `).join('')}
+        </div>
+      </div>
+
+      <button class="btn brand full" onclick="setPreviewMode('mail');startAnimation();toast('Signature vectorielle appliquée et animée')">▶ Voir l'animation dans le mail</button>
+    `;
+    if (state.calMode === 'draw') setTimeout(initCanvas, 0);
+  }
+  else if (state.step === 'photologo') {
+    body.innerHTML = `
+      <div>
+        <div class="field-lbl"><span>Sous-titre studio / métier</span><span class="val">Petites capitales</span></div>
+        <input class="input" value="${state.plSubtitle.replace(/"/g,'&quot;')}" oninput="state.plSubtitle=this.value;renderStage(1.0);">
+      </div>
+      <div>
+        <div class="field-lbl"><span>Ornement</span></div>
+        <div class="opt-grid c4">
+          ${[['none','Épuré'],['line','Filet'],['aperture','Objectif'],['frame','Cadre']].map(([k,l])=>`<button class="opt-btn ${state.plOrnament===k?'active':''}" onclick="state.plOrnament='${k}';renderEditor();renderStage(1.0);">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="field-lbl"><span>Encre filigrane</span></div>
+        <div class="opt-grid c4">
+          ${[['auto','Auto'],['white','Blanc pur'],['black','Noir encre'],['gold','Or mat']].map(([k,l])=>`<button class="opt-btn ${state.plInk===k?'active':''}" onclick="state.plInk='${k}';renderEditor();renderStage(1.0);">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="field-lbl"><span>Placement sur photo</span></div>
+        <div class="opt-grid c3">
+          ${[['pos-bl','Bas gauche'],['pos-center','Centré'],['pos-br','Bas droite']].map(([k,l])=>`<button class="opt-btn ${state.plPos===k?'active':''}" onclick="state.plPos='${k}';renderEditor();renderStage(1.0);">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="field-lbl"><span>Opacité Lightroom / Flickr</span><span class="val">${state.plOpacity} %</span></div>
+        <input type="range" min="30" max="100" value="${state.plOpacity}" oninput="state.plOpacity=+this.value;renderStage(1.0);this.previousElementSibling.lastChild.textContent=this.value+' %'">
+      </div>
+      <div class="addon-card">
+        <div class="addon-title">Pack Photologo HD (4 fichiers prêts)</div>
+        <div class="addon-desc">PNG Blanc 2400 px · PNG Noir 2400 px · PNG Or mat · SVG vectoriel pur (zéro police).</div>
+        <button class="btn primary full" onclick="toast('Pack Photologo (4 fichiers PNG HD + SVG) exporté')">Exporter le Pack Photologo…</button>
+      </div>
+    `;
+  }
+  else if (state.step === 'anim') {
+    body.innerHTML = `
+      <div class="addon-card">
+        <div class="addon-title">Aperçu réel avant export GIF</div>
+        <div class="addon-desc">Chaque trait de votre signature générée (ou dessinée) est tracé point par point à l'écran. L'Image 1 reste complète pour Outlook Desktop.</div>
+      </div>
+      <div>
+        <div class="field-lbl"><span>Durée du tracé</span><span class="val">${state.animDuration.toFixed(1)} s</span></div>
+        <input type="range" min="12" max="40" value="${Math.round(state.animDuration*10)}" oninput="state.animDuration=this.value/10;rebuildSigCache();this.previousElementSibling.lastChild.textContent=state.animDuration.toFixed(1)+' s';startAnimation();">
+      </div>
+      <div>
+        <div class="field-lbl"><span>Mode de lecture du GIF</span></div>
+        <div class="opt-grid c2">
+          <button class="opt-btn ${state.animLoop?'active':''}" onclick="state.animLoop=true;renderEditor();startAnimation();">Boucle douce</button>
+          <button class="opt-btn ${!state.animLoop?'active':''}" onclick="state.animLoop=false;renderEditor();startAnimation();">1 fois puis fixe</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn full" onclick="startAnimation()">▶ Rejouer l'animation maintenant</button>
+        <button class="btn full" onclick="toggleOutlookF1()">Tester Image 1 Outlook (statique)</button>
+        <button class="btn primary full" onclick="toast('GIF animé optimisé (< 25 Ko) exporté')">Exporter le GIF animé…</button>
+      </div>
+    `;
+  }
+  else {
+    const a = state.addons;
+    body.innerHTML = `
+      <div class="addon-card">
+        <div class="addon-head">
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(10,132,255,.18);color:var(--accent);">↗</span><div><div class="addon-title">Bouton CTA personnalisé</div><div class="addon-desc">Pilule, arrondi ou contour</div></div></div>
+          <button class="switch ${a.cta?'on':''}" onclick="state.addons.cta=!state.addons.cta;renderEditor();renderStage(1.0);"></button>
+        </div>
+        ${a.cta ? `<input class="input" value="${a.ctaText}" oninput="state.addons.ctaText=this.value;renderStage(1.0);">` : ''}
+      </div>
+      <div class="addon-card">
+        <div class="addon-head">
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(48,176,199,.18);color:var(--cyan);">▶</span><div><div class="addon-title">Lien Visio / RDV</div><div class="addon-desc">Zoom, Meet, FaceTime, Calendly</div></div></div>
+          <button class="switch ${a.video?'on':''}" onclick="state.addons.video=!state.addons.video;renderEditor();renderStage(1.0);"></button>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-head">
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(255,159,10,.18);color:var(--amber);">★</span><div><div class="addon-title">Badges Plateformes</div><div class="addon-desc">Vimeo, Flickr Pro, LinkedIn</div></div></div>
+          <button class="switch ${a.badges?'on':''}" onclick="state.addons.badges=!state.addons.badges;renderEditor();renderStage(1.0);"></button>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-head">
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(191,90,242,.18);color:var(--violet);">▤</span><div><div class="addon-title">Bannière promo</div><div class="addon-desc">Bandeau visuel cliquable</div></div></div>
+          <button class="switch ${a.banner?'on':''}" onclick="state.addons.banner=!state.addons.banner;renderEditor();renderStage(1.0);"></button>
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-head">
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(48,209,88,.18);color:var(--ok);">♣</span><div><div class="addon-title">Pied de page écologique</div><div class="addon-desc">Message sobre éco-responsable</div></div></div>
+          <button class="switch ${a.green?'on':''}" onclick="state.addons.green=!state.addons.green;renderEditor();renderStage(1.0);"></button>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function selectEngine(id) {
+  const e = LUXURY_ENGINES.find(x => x.id === id);
+  state.engineId = id;
+  state.slant = e.slant;
+  state.express = e.express;
+  rebuildSigCache();
+  renderEditor();
+  startAnimation();
+}
+
+function refreshMiniCards() {
+  const grid = document.getElementById('sigGrid');
+  if (!grid) return;
+  const cards = grid.querySelectorAll('.sig-card-preview');
+  LUXURY_ENGINES.forEach((e, idx) => {
+    if (cards[idx]) {
+      const mini = synthesizeLuxurySignature(state.name, e.id, state.seed, null, null);
+      cards[idx].innerHTML = renderSignatureSVG(mini, state.inkColor, 1.0, 44, false);
+    }
+  });
+}
+
+function ornamentSVG(kind, color) {
+  if (kind === 'line') return `<div style="width:76px;height:1px;background:${color};opacity:.55;margin:4px auto 4px;"></div>`;
+  if (kind === 'aperture') return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.5" style="display:block;margin:0 auto 4px;opacity:.85;"><circle cx="12" cy="12" r="9"/><path d="M14.3 8l5.7 9.9M9.7 8h11.4M7.4 12l5.7-9.9M9.7 16L4 6.1M14.3 16H2.9M16.6 12l-5.7 9.9"/></svg>`;
+  return '';
+}
+
+function renderStage(progress = 1.0) {
+  const canvas = document.getElementById('stageCanvas');
+
+  if (state.previewMode === 'anim-solo') {
+    document.getElementById('stageTitle').textContent = state.outlookF1 ? 'Image 1 Outlook (statique complet)' : 'Prévisualisation de l\'animation calligraphique (Zoom 2×)';
+    const ink = state.theme === 'dark' ? (state.inkColor === '#18181b' ? '#f5f5f7' : state.inkColor) : (state.inkColor === '#ffffff' ? '#18181b' : state.inkColor);
+    canvas.innerHTML = `
+      <div style="width:100%;max-width:620px;padding:34px 28px;border-radius:12px;background:${state.theme==='dark'?'#151519':'#ffffff'};border:1px solid var(--sep);text-align:center;">
+        <div id="liveSigSlot" data-ink="${ink}" data-height="118" style="min-height:122px;display:flex;align-items:center;justify-content:center;">
+          ${renderSignatureSVG(cachedSig, ink, progress, 118, state.animPlaying && !state.outlookF1)}
+        </div>
+        <div style="margin-top:12px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-muted);">${state.plSubtitle.replace(/</g,'&lt;')}</div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.previewMode !== 'mail') {
+    document.getElementById('stageTitle').textContent = 'Aperçu Photologo en situation (Filigrane HD)';
+    const cls = state.previewMode === 'photo-dark' ? 'dark-photo' : (state.previewMode === 'photo-light' ? 'light-photo' : 'checker');
+    const ink = state.plInk === 'white' ? '#ffffff' : state.plInk === 'black' ? '#141418' : state.plInk === 'gold' ? '#d4af6a' : (state.previewMode === 'photo-dark' ? '#ffffff' : '#16161b');
+    const borderFrame = state.plOrnament === 'frame' ? `border:1px solid ${ink}66;padding:12px 22px;border-radius:4px;` : '';
+    canvas.innerHTML = `
+      <div class="photo-stage ${cls}">
+        ${state.previewMode !== 'checker' ? `<svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.55;" viewBox="0 0 800 500" preserveAspectRatio="none"><path d="M0 380 Q180 260 360 340 T800 300 L800 500 L0 500 Z" fill="${state.previewMode==='photo-dark'?'#090b10':'#b8ac98'}" opacity="0.65"/><path d="M0 430 Q260 350 510 410 T800 370 L800 500 L0 500 Z" fill="${state.previewMode==='photo-dark'?'#050608':'#9c8e78'}" opacity="0.7"/></svg>` : ''}
+        <div class="watermark-wrap ${state.plPos}" style="opacity:${state.plOpacity/100};">
+          <div style="${borderFrame}text-align:center;">
+            ${ornamentSVG(state.plOrnament, ink)}
+            <div id="liveSigSlot" data-ink="${ink}" data-height="72" style="display:flex;justify-content:center;">
+              ${renderSignatureSVG(cachedSig, ink, progress, 72, state.animPlaying && !state.outlookF1)}
+            </div>
+            ${state.plSubtitle.trim() ? `<div style="font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:${ink};opacity:0.86;margin-top:4px;font-weight:600;">${state.plSubtitle.replace(/</g,'&lt;')}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  document.getElementById('stageTitle').textContent = state.outlookF1 ? 'Aperçu client mail — Image 1 Outlook (statique)' : 'Aperçu client mail — Signature calligraphique animée';
+  const dm = state.mailDark;
+  const ink = dm ? '#f3f4f6' : '#18181b';
+  const muted = dm ? '#a1a1aa' : '#52525b';
+  const sigInk = (state.inkColor === '#18181b' && dm) ? '#f3f4f6' : (state.inkColor === '#ffffff' && !dm ? '#18181b' : state.inkColor);
+  const accent = (state.inkColor === '#18181b' || state.inkColor === '#ffffff') ? '#c6362f' : state.inkColor;
+  const a = state.addons;
+
+  canvas.innerHTML = `
+    <div class="mail-card ${dm?'dark-mail':''}">
+      <div class="mail-hdr">
+        <div><span class="k">De</span><strong>${state.name.replace(/</g,'&lt;')}</strong> &lt;stephan.legac@icloud.com&gt;</div>
+        <div><span class="k">Objet</span>Identité visuelle & signature calligraphique animée</div>
+      </div>
+      <div class="mail-body">
+        <div class="mail-msg">Bonjour, voici la proposition finale avec ma signature manuscrite vectorielle.</div>
+
+        <div id="liveSigSlot" data-ink="${sigInk}" data-height="${state.heightPx}" style="min-height:${state.heightPx+2}px;display:flex;align-items:center;">
+          ${renderSignatureSVG(cachedSig, sigInk, progress, state.heightPx, state.animPlaying && !state.outlookF1)}
+        </div>
+
+        <div style="margin-top:6px;padding-top:9px;border-top:1px solid ${dm?'#2e303a':'#e4e4e7'};display:flex;justify-content:space-between;align-items:flex-start;gap:14px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:700;color:${ink};">${state.name.replace(/</g,'&lt;')}</div>
+            <div style="font-size:11.5px;color:${muted};margin-top:2px;">Vidéographiste & Photographe</div>
+            <div style="font-size:11px;color:${muted};margin-top:4px;">101 Corniche Fleurie | Bat 113, 06200 Nice France</div>
+            <div style="font-size:11px;color:${muted};margin-top:3px;">stephan.legac@icloud.com · +33 (0)6 19 98 55 14 · <span style="color:${accent};">stephanlegac.com</span></div>
+          </div>
+          <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:${muted};text-align:right;">${state.plSubtitle.replace(/</g,'&lt;')}</div>
+        </div>
+
+        ${(a.cta || a.video) ? `<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          ${a.cta ? `<span style="display:inline-block;padding:6px 13px;border-radius:999px;background:${accent};color:#fff;font-size:11.5px;font-weight:600;">${a.ctaText} →</span>` : ''}
+          ${a.video ? `<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:${dm?'rgba(48,176,199,.18)':'rgba(14,122,140,.11)'};color:${dm?'#67e8f9':'#0e7a8c'};font-size:11px;font-weight:600;">▶ ${a.videoText}</span>` : ''}
+        </div>` : ''}
+
+        ${a.badges ? `<div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;">${a.badgeList.map(b=>`<span style="font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;border:1px solid ${dm?'#32343d':'#e4e4e7'};color:${muted};">◆ ${b}</span>`).join('')}</div>` : ''}
+        ${a.banner ? `<div style="margin-top:10px;padding:10px 13px;border-radius:8px;background:linear-gradient(135deg,#181920,#2b2f3d);color:#fff;border-left:3.5px solid ${accent};font-size:11.5px;font-weight:600;">Nouvelle série photo & vidéo disponible →</div>` : ''}
+        ${a.green ? `<div style="margin-top:9px;font-size:10.5px;color:${dm?'#4ade80':'#276038'};">🌿 ${a.greenText}</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// Canvas de dessin main levée
+let drawing = false, lastPt = null, lastTime = 0, lastW = 2.6;
+function initCanvas() {
+  const c = document.getElementById('drawCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const pt = e => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) }; };
+  c.onpointerdown = e => { drawing = true; lastPt = pt(e); lastTime = performance.now(); lastW = 3.4; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => {
+    if (!drawing || !lastPt) return;
+    const p = pt(e), now = performance.now();
+    const speed = Math.hypot(p.x - lastPt.x, p.y - lastPt.y) / Math.max(1, now - lastTime);
+    const w = lastW * 0.72 + Math.max(1.2, Math.min(6.4, 5.6 - speed * 2.2)) * 0.28;
+    ctx.strokeStyle = state.inkColor === '#ffffff' ? '#18181b' : state.inkColor;
+    ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(lastPt.x, lastPt.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    lastPt = p; lastTime = now; lastW = w;
+  };
+  c.onpointerup = () => { drawing = false; lastPt = null; };
+}
+function clearCanvas() { const c = document.getElementById('drawCanvas'); if (c) c.getContext('2d').clearRect(0,0,c.width,c.height); state.drawnDataURL = null; }
+function applyDrawnToSig() { const c = document.getElementById('drawCanvas'); if (!c) return; state.drawnDataURL = c.toDataURL('image/png'); startAnimation(); toast('Tracé main levée appliqué et animé'); }
+
+rebuildSigCache();
+syncHeader();
+renderEditor();
+renderStage(1.0);
+startAnimation();
+</script>
+</body>
+</html>

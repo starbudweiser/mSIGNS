@@ -333,7 +333,7 @@ final class AppStore: ObservableObject {
 
     func clearInfoFields() {
         isBootstrapping = true
-        info = SignatureInfo(name: "", role: "", company: "", email: "", phone: "", web: "", city: "", tagline: "", cta: "", ctaURL: "", banner: "", banner2: "", originLabel: "")
+        info = SignatureInfo(name: "", role: "", company: "", address: "", email: "", phone: "", web: "", city: "", tagline: "", cta: "", ctaURL: "", banner: "", banner2: "", originLabel: "")
         isBootstrapping = false
         rebuildPreview()
         scheduleSave()
@@ -489,18 +489,23 @@ final class AppStore: ObservableObject {
         guard let sel = detectedItems.first(where: { $0.id == selectedImportId }) else { return }
         isBootstrapping = true
         let ex = sel.extracted
-        if !ex.name.isEmpty { info.name = ex.name }
-        if !ex.role.isEmpty { info.role = ex.role }
-        if !ex.company.isEmpty { info.company = ex.company }
-        if !ex.email.isEmpty { info.email = ex.email }
-        if !ex.phone.isEmpty { info.phone = ex.phone }
-        if !ex.web.isEmpty { info.web = ex.web }
-        if !ex.city.isEmpty { info.city = ex.city }
+        // Remplace proprement les coordonnées de contact sans mélanger avec les données de démo précédentes
+        info.name = ex.name
+        info.role = ex.role
+        info.company = ex.company
+        info.address = ex.address
+        info.email = ex.email
+        info.phone = ex.phone
+        info.web = ex.web
+        info.city = ex.city
         if !ex.tagline.isEmpty { info.tagline = ex.tagline }
         info.originLabel = ex.originLabel
-        for (net, url) in sel.detectedSocials {
-            style.socialURLs[net.rawValue] = url
-            if style.activeSocials.count < 4 { style.activeSocials.insert(net) }
+        if !sel.detectedSocials.isEmpty {
+            style.activeSocials = []
+            for (net, url) in sel.detectedSocials {
+                style.socialURLs[net.rawValue] = url
+                if style.activeSocials.count < 4 { style.activeSocials.insert(net) }
+            }
         }
         isBootstrapping = false
         showImportSheet = false

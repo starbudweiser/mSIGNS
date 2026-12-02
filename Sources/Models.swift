@@ -141,6 +141,7 @@ struct SignatureInfo: Codable, Equatable {
     var name: String = "Stéphan Laurent"
     var role: String = "Directeur de création & Architecte logiciel"
     var company: String = "Atelier Nord"
+    var address: String = ""
     var email: String = "stephan@atelier-nord.fr"
     var phone: String = "+33 6 42 18 90 14"
     var web: String = "atelier-nord.fr"
@@ -151,6 +152,50 @@ struct SignatureInfo: Codable, Equatable {
     var banner: String = "Collection Desktop Mac Toolkit 2026 disponible"
     var banner2: String = "Nouveauté : mSIGNS pour Apple Mail & Gmail"
     var originLabel: String = ""
+
+    enum CodingKeys: String, CodingKey {
+        case name, role, company, address, email, phone, web, city, tagline, cta, ctaURL, banner, banner2, originLabel
+    }
+
+    init(
+        name: String = "Stéphan Laurent",
+        role: String = "Directeur de création & Architecte logiciel",
+        company: String = "Atelier Nord",
+        address: String = "",
+        email: String = "stephan@atelier-nord.fr",
+        phone: String = "+33 6 42 18 90 14",
+        web: String = "atelier-nord.fr",
+        city: String = "Lyon, France",
+        tagline: String = "Outils macOS natifs et design de précision.",
+        cta: String = "Réserver un créneau",
+        ctaURL: String = "https://atelier-nord.fr/contact",
+        banner: String = "Collection Desktop Mac Toolkit 2026 disponible",
+        banner2: String = "Nouveauté : mSIGNS pour Apple Mail & Gmail",
+        originLabel: String = ""
+    ) {
+        self.name = name; self.role = role; self.company = company; self.address = address
+        self.email = email; self.phone = phone; self.web = web; self.city = city
+        self.tagline = tagline; self.cta = cta; self.ctaURL = ctaURL
+        self.banner = banner; self.banner2 = banner2; self.originLabel = originLabel
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        role = try c.decodeIfPresent(String.self, forKey: .role) ?? ""
+        company = try c.decodeIfPresent(String.self, forKey: .company) ?? ""
+        address = try c.decodeIfPresent(String.self, forKey: .address) ?? ""
+        email = try c.decodeIfPresent(String.self, forKey: .email) ?? ""
+        phone = try c.decodeIfPresent(String.self, forKey: .phone) ?? ""
+        web = try c.decodeIfPresent(String.self, forKey: .web) ?? ""
+        city = try c.decodeIfPresent(String.self, forKey: .city) ?? ""
+        tagline = try c.decodeIfPresent(String.self, forKey: .tagline) ?? ""
+        cta = try c.decodeIfPresent(String.self, forKey: .cta) ?? ""
+        ctaURL = try c.decodeIfPresent(String.self, forKey: .ctaURL) ?? ""
+        banner = try c.decodeIfPresent(String.self, forKey: .banner) ?? ""
+        banner2 = try c.decodeIfPresent(String.self, forKey: .banner2) ?? ""
+        originLabel = try c.decodeIfPresent(String.self, forKey: .originLabel) ?? ""
+    }
 }
 
 struct VisualConfig: Codable, Equatable {

@@ -123,7 +123,11 @@ enum SignatureRenderer {
         let ePhone = escapeHTML(info.phone)
         let eWeb = escapeHTML(info.web)
         let eWebHref = sanitizeURL(info.web)
-        let eCity = escapeHTML(info.city)
+        let fullLocation = [info.address, info.city]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: ", ")
+        let eCity = escapeHTML(fullLocation)
         let eTagline = escapeHTML(info.tagline)
 
         switch templateId {

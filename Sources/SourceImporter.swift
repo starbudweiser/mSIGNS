@@ -386,7 +386,8 @@ enum SourceImporter {
                 if !u.isEmpty { _ = classifySocialURL(u, into: &socials) }
             }
             if let addr = contact.postalAddresses.first?.value {
-                info.city = [addr.city, addr.country].filter { !$0.isEmpty }.joined(separator: ", ")
+                info.address = addr.street.replacingOccurrences(of: "\n", with: ", ").trimmingCharacters(in: .whitespacesAndNewlines)
+                info.city = [addr.postalCode, addr.city, addr.country].filter { !$0.isEmpty }.joined(separator: " ")
             }
 
             let count = filledFieldCount(info)
@@ -459,9 +460,14 @@ enum SourceImporter {
                     info.web = val.replacingOccurrences(of: "https://", with: "").replacingOccurrences(of: "http://", with: "")
                 }
             }
-            else if key.hasPrefix("ADR"), info.city.isEmpty {
+            else if key.hasPrefix("ADR") {
                 let parts = val.components(separatedBy: ";")
-                if parts.count >= 4 { info.city = [parts[3], parts.count >= 7 ? parts[6] : ""].filter { !$0.isEmpty }.joined(separator: ", ") }
+                if parts.count >= 3, info.address.isEmpty, !parts[2].isEmpty { info.address = parts[2] }
+                if parts.count >= 4, info.city.isEmpty {
+                    let cp = parts.count >= 6 ? parts[5] : ""
+                    let country = parts.count >= 7 ? parts[6] : ""
+                    info.city = [cp, parts[3], country].filter { !$0.isEmpty }.joined(separator: " ")
+                }
             }
         }
         let count = filledFieldCount(info)
@@ -564,80 +570,171 @@ enum SourceImporter {
         ]
     }
 
-    // MARK: - Moteur d'extraction de coordonnées (HTML ou texte brut)
+    // MARK: - Moteur d'extraction sémantique de coordonnées (HTML ou texte brut)
 
     static func extractInfo(fromHTMLOrText raw: String, origin: String) -> (SignatureInfo, [SocialNetwork: String], Int) {
         let decoded = decodeQuotedPrintable(raw)
         var socials: [SocialNetwork: String] = [:]
 
-        // Détection des liens sociaux dans le HTML ou le texte brut (regex précompilées)
+        // 1. Détection des liens sociaux & site web propre (exclut les URL d'images/assets)
         let nsRaw = decoded as NSString
         var nonSocialWeb: String?
         if let matches = urlRegex?.matches(in: decoded, range: NSRange(location: 0, length: nsRaw.length)) {
             for m in matches {
                 let u = nsRaw.substring(with: m.range).trimmingCharacters(in: CharacterSet(charactersIn: ".,;"))
                 let lower = u.lowercased()
-                if !classifySocialURL(u, into: &socials) && nonSocialWeb == nil
-                    && !lower.contains("w3.org") && !lower.contains("schema.org") && !lower.contains("apple.com/dtds") {
-                    nonSocialWeb = u.replacingOccurrences(of: "https://", with: "").replacingOccurrences(of: "http://", with: "")
+                if classifySocialURL(u, into: &socials) { continue }
+                if isAssetOrSystemURL(lower) { continue }
+                if nonSocialWeb == nil {
+                    nonSocialWeb = cleanWebsiteDisplay(u)
                 }
             }
         }
 
         let plain = htmlToLines(decoded)
-        var info = SignatureInfo()
-        info.name = ""; info.role = ""; info.company = ""; info.email = ""; info.phone = ""; info.web = ""; info.city = ""; info.tagline = ""
-        info.originLabel = origin
+        var info = SignatureInfo(name: "", role: "", company: "", address: "", email: "", phone: "", web: "", city: "", tagline: "", cta: "", ctaURL: "", banner: "", banner2: "", originLabel: origin)
 
-        var textLines: [String] = []
+        var unclassifiedLines: [String] = []
         for line in plain {
             let clean = line.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !clean.isEmpty, clean.count <= 140 else { continue }
             let ns = clean as NSString
             let range = NSRange(location: 0, length: ns.length)
 
+            var hadEmail = false
+            var hadPhone = false
             if info.email.isEmpty, let m = emailRegex?.firstMatch(in: clean, range: range) {
                 info.email = ns.substring(with: m.range)
+                hadEmail = true
             }
             if info.phone.isEmpty, let m = phoneRegex?.firstMatch(in: clean, range: range) {
-                info.phone = ns.substring(with: m.range).trimmingCharacters(in: .whitespaces)
+                let cand = ns.substring(with: m.range).trimmingCharacters(in: .whitespaces)
+                // Évite de prendre un code postal seul (5 chiffres) pour un téléphone
+                let digits = cand.filter(\.isNumber)
+                if digits.count >= 9 {
+                    info.phone = cand
+                    hadPhone = true
+                }
             }
             if info.web.isEmpty, let m = domainRegex?.firstMatch(in: clean, range: range) {
                 let dom = ns.substring(with: m.range)
-                if !clean.contains("@\(dom)") && !dom.contains("linkedin.") && !dom.contains("github.") && !dom.contains("instagram.") && !dom.contains("flickr.") {
+                if !clean.contains("@\(dom)") && !isSocialDomain(dom) {
                     info.web = dom
                 }
             }
 
+            // Ignorer les lignes purement composées de coordonnées, d'URL ou de noms de réseaux sociaux
             let lowerClean = clean.lowercased()
-            let isContactOnly = clean.contains("@") || lowerClean.hasPrefix("http") || lowerClean.hasPrefix("www.") || lowerClean.hasPrefix("tel") || lowerClean.hasPrefix("tél")
-            if !isContactOnly {
-                textLines.append(clean)
+            if isSocialLabelsOnlyLine(lowerClean) { continue }
+            if hadEmail || hadPhone || clean.contains("@") || lowerClean.hasPrefix("http") || lowerClean.hasPrefix("www.") || lowerClean.hasPrefix("tel") || lowerClean.hasPrefix("tél") {
+                continue
             }
+
+            // Classification sémantique directe : Adresse postale vs Code postal / Ville
+            if info.address.isEmpty && looksLikeStreetAddress(lowerClean) {
+                info.address = clean
+                continue
+            }
+            if info.city.isEmpty && looksLikePostalOrCity(clean) {
+                info.city = clean
+                continue
+            }
+
+            unclassifiedLines.append(clean)
         }
 
         if info.web.isEmpty, let w = nonSocialWeb { info.web = w }
 
-        if let first = textLines.first { info.name = first }
-        if textLines.count >= 2 {
-            let second = textLines[1]
-            let separators = [" — ", " - ", " | ", " · ", " / "]
-            if let sep = separators.first(where: { second.contains($0) }) {
-                let parts = second.components(separatedBy: sep)
-                info.role = parts[0].trimmingCharacters(in: .whitespaces)
-                info.company = parts.dropFirst().joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        // 2. Attribution propre des lignes d'identité (Nom, Poste, Entreprise)
+        let separators = [" | ", " — ", " - ", " · ", " / "]
+        if let first = unclassifiedLines.first {
+            if let sep = separators.first(where: { first.contains($0) }) {
+                let parts = first.components(separatedBy: sep).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                info.name = parts.first ?? first
+                if parts.count >= 2 && info.role.isEmpty {
+                    info.role = parts.dropFirst().joined(separator: " · ")
+                }
             } else {
-                info.role = second
+                info.name = first
             }
         }
-        if info.company.isEmpty, textLines.count >= 3 {
-            info.company = textLines[2]
+        if unclassifiedLines.count >= 2 {
+            let second = unclassifiedLines[1]
+            if info.role.isEmpty {
+                if let sep = separators.first(where: { second.contains($0) }) {
+                    let parts = second.components(separatedBy: sep).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                    info.role = parts.first ?? second
+                    if parts.count >= 2 && info.company.isEmpty {
+                        info.company = parts.dropFirst().joined(separator: " ")
+                    }
+                } else {
+                    info.role = second
+                }
+            } else if info.company.isEmpty {
+                info.company = second
+            }
         }
-        if textLines.count >= 4 {
-            info.city = textLines[3]
+        if info.company.isEmpty, unclassifiedLines.count >= 3 {
+            info.company = unclassifiedLines[2]
         }
 
         return (info, socials, filledFieldCount(info))
+    }
+
+    private static func isAssetOrSystemURL(_ lower: String) -> Bool {
+        let badHosts = ["w3.org", "schema.org", "apple.com/dtds", "fonts.googleapis.com", "fonts.gstatic.com"]
+        if badHosts.contains(where: { lower.contains($0) }) { return true }
+        let assetExts = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".css", ".js"]
+        let pathOnly = lower.split(separator: "?").first.map(String.init) ?? lower
+        if assetExts.contains(where: { pathOnly.hasSuffix($0) }) { return true }
+        if pathOnly.contains("/signature/") || pathOnly.contains("/signatures/") || pathOnly.contains("/assets/") || pathOnly.contains("/img/") { return true }
+        return false
+    }
+
+    private static func cleanWebsiteDisplay(_ url: String) -> String {
+        var s = url.replacingOccurrences(of: "https://", with: "").replacingOccurrences(of: "http://", with: "")
+        while s.hasSuffix("/") { s.removeLast() }
+        return s
+    }
+
+    private static func isSocialDomain(_ dom: String) -> Bool {
+        let l = dom.lowercased()
+        return ["linkedin.", "github.", "instagram.", "flickr.", "youtube.", "youtu.be", "vimeo.", "twitter.", "x.com", "behance.", "dribbble.", "facebook."].contains(where: { l.contains($0) })
+    }
+
+    private static func isSocialLabelsOnlyLine(_ lower: String) -> Bool {
+        let tokens = lower
+            .replacingOccurrences(of: "|", with: " ")
+            .replacingOccurrences(of: "·", with: " ")
+            .replacingOccurrences(of: "•", with: " ")
+            .replacingOccurrences(of: "/", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
+            .split(whereSeparator: { $0.isWhitespace })
+            .map(String.init)
+        guard !tokens.isEmpty else { return false }
+        let known: Set<String> = ["linkedin", "github", "instagram", "flickr", "vimeo", "youtube", "twitter", "x", "behance", "dribbble", "facebook", "tiktok", "portfolio", "site", "web", "blog"]
+        return tokens.allSatisfy { known.contains($0) }
+    }
+
+    private static func looksLikeStreetAddress(_ lower: String) -> Bool {
+        let streetKeywords = ["rue ", "avenue ", "ave ", "av. ", "boulevard ", "bd ", "bld ", "corniche ", "allée ", "allee ", "impasse ", "chemin ", "place ", "cours ", "quai ", "route ", "voie ", "passage ", "résidence ", "residence ", "bât ", "bat ", "bâtiment ", "batiment ", "street", "road", "rd ", "suite ", "via ", "calle ", "piazza "]
+        let hasStreetWord = streetKeywords.contains(where: { lower.contains($0) })
+        let startsWithNumber = lower.first?.isNumber == true
+        return hasStreetWord || (startsWithNumber && (lower.contains("bat") || lower.contains("bât") || lower.contains("apt") || lower.contains("étage")))
+    }
+
+    private static func looksLikePostalOrCity(_ raw: String) -> Bool {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        // Code postal (4-5 chiffres) suivi d'un nom de ville : ex. "06200 Nice France", "75008 Paris"
+        if trimmed.range(of: "^\\d{4,5}\\s+[A-Za-zÀ-ÖØ-öø-ÿ]", options: .regularExpression) != nil {
+            return true
+        }
+        let lower = trimmed.lowercased()
+        let countries = ["france", "suisse", "switzerland", "belgique", "belgium", "canada", "italia", "italy", "españa", "spain", "uk", "usa", "monaco", "luxembourg"]
+        if countries.contains(where: { lower.hasSuffix($0) || lower.contains(", \($0)") }) && trimmed.count <= 48 {
+            return true
+        }
+        return false
     }
 
     static func isolateSignatureTail(from body: String) -> String {
@@ -665,7 +762,7 @@ enum SourceImporter {
         if lower.contains("flickr.com") { socials[.flickr] = u; return true }
         if lower.contains("youtube.com") || lower.contains("youtu.be") { socials[.youtube] = u; return true }
         if lower.contains("x.com/") || lower.contains("twitter.com") { socials[.x] = u; return true }
-        if lower.contains("behance.net") || lower.contains("dribbble.com") { socials[.portfolio] = u; return true }
+        if lower.contains("behance.net") || lower.contains("dribbble.com") || lower.contains("vimeo.com") { socials[.portfolio] = u; return true }
         return false
     }
 
@@ -840,7 +937,7 @@ enum SourceImporter {
     }
 
     private static func filledFieldCount(_ info: SignatureInfo) -> Int {
-        [info.name, info.role, info.company, info.email, info.phone, info.web, info.city, info.tagline]
+        [info.name, info.role, info.company, info.address, info.email, info.phone, info.web, info.city, info.tagline]
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             .count
     }

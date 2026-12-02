@@ -296,6 +296,27 @@ struct MSignsTests {
         check(pasted?.extracted.email == "lucas@atelier-sud.fr", "Pasted email extracted")
         check(pasted?.detectedSocials[.flickr] != nil, "Pasted Flickr extracted")
 
+        // Test classification sémantique complète (Nom|Poste, Adresse, CP+Ville, URL image ignorée, libellés sociaux ignorés)
+        let richAppleSig = """
+        <table><tr><td>
+        <img src="https://example-studio.com/signature/banner.png">
+        <div>Jean Dupont | Vidéographiste &amp; Photographe</div>
+        <div>101 Corniche Fleurie | Bat 113</div>
+        <div>06200 Nice France</div>
+        <div><a href="mailto:jean@example-studio.com">jean@example-studio.com</a></div>
+        <div>+33 (0)6 11 22 33 44</div>
+        <div><a href="https://example-studio.com">example-studio.com</a></div>
+        <div><a href="https://vimeo.com/jeandupont">Vimeo</a> | <a href="https://flickr.com/photos/jeandupont">Flickr</a> | <a href="https://linkedin.com/in/jeandupont">LinkedIn</a></div>
+        </td></tr></table>
+        """
+        let (semInfo, semSoc, _) = SourceImporter.extractInfo(fromHTMLOrText: richAppleSig, origin: "Apple Mail")
+        check(semInfo.name == "Jean Dupont", "Semantic split name (got '\(semInfo.name)')")
+        check(semInfo.role == "Vidéographiste & Photographe", "Semantic split role (got '\(semInfo.role)')")
+        check(semInfo.address == "101 Corniche Fleurie | Bat 113", "Semantic street address (got '\(semInfo.address)')")
+        check(semInfo.city == "06200 Nice France", "Semantic postal+city (got '\(semInfo.city)')")
+        check(semInfo.web == "example-studio.com", "Semantic web ignores image asset URL (got '\(semInfo.web)')")
+        check(semSoc[.flickr] != nil && semSoc[.linkedin] != nil && semSoc[.portfolio] != nil, "Semantic socials detected (Flickr+LinkedIn+Vimeo)")
+
         // Test dossier Signatures via parseAnyURL
         let folderItems = SourceImporter.parseAnyURL(url: tmpDir)
         check(folderItems.count == 1, "Directory scan parsed valid .mailsignature and ignored symlink")

@@ -537,6 +537,7 @@ private struct InfoStepView: View {
         LabeledField(label: L.t("info.name"), text: $store.info.name)
         LabeledField(label: L.t("info.role"), text: $store.info.role)
         LabeledField(label: L.t("info.company"), text: $store.info.company)
+        LabeledField(label: L.t("info.address"), text: $store.info.address)
         LabeledField(label: L.t("info.email"), text: $store.info.email)
         LabeledField(label: L.t("info.phone"), text: $store.info.phone)
         HStack(spacing: 8) {
