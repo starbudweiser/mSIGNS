@@ -77,6 +77,13 @@ final class AppStore: ObservableObject {
     // Import multi-sources
     @Published var importSource: ImportSourceKind = .appleMail
     @Published var isScanningImport: Bool = false
+    @Published var importPermissionIssue: ImportPermissionIssue? = nil
+    @Published var pastedImportText: String = "" {
+        didSet {
+            guard importSource == .clipboardHTML else { return }
+            updateFromPastedImportText()
+        }
+    }
     @Published var detectedItems: [DetectedImportItem] = []
     @Published var selectedImportId: UUID? = nil
 
@@ -408,27 +415,74 @@ final class AppStore: ObservableObject {
 
     func rescanImportSource() {
         let src = importSource
+        importPermissionIssue = nil
+        if src == .clipboardHTML {
+            let clip = SourceImporter.readClipboardText()
+            if !clip.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                pastedImportText = clip
+            } else {
+                updateFromPastedImportText()
+            }
+            return
+        }
         isScanningImport = true
         DispatchQueue.global(qos: .userInitiated).async {
-            let found = SourceImporter.scan(source: src)
+            let result = SourceImporter.scan(source: src)
             Task { @MainActor in
                 guard self.importSource == src else { return }
                 self.isScanningImport = false
-                self.detectedItems = found
-                self.selectedImportId = found.first?.id
+                self.importPermissionIssue = result.permissionIssue
+                self.detectedItems = result.items
+                self.selectedImportId = result.items.first?.id
             }
+        }
+    }
+
+    func pasteFromClipboardIntoImporter() {
+        let clip = SourceImporter.readClipboardText()
+        pastedImportText = clip
+        updateFromPastedImportText()
+    }
+
+    private func updateFromPastedImportText() {
+        if let item = SourceImporter.parsePastedText(pastedImportText) {
+            detectedItems = [item]
+            selectedImportId = item.id
+        } else {
+            detectedItems = []
+            selectedImportId = nil
+        }
+    }
+
+    func openImportPermissionSettings() {
+        if let url = importPermissionIssue?.systemSettingsURL {
+            NSWorkspace.shared.open(url)
         }
     }
 
     func browseImportFile() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        if let item = SourceImporter.parseAnyFile(url: url) {
-            detectedItems.insert(item, at: 0)
-            selectedImportId = item.id
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        if importSource == .appleMail || importSource == .sentEmails {
+            let mailURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Mail")
+            if FileManager.default.fileExists(atPath: mailURL.path) {
+                panel.directoryURL = mailURL
+            }
         }
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        var added: [DetectedImportItem] = []
+        for url in panel.urls {
+            added.append(contentsOf: SourceImporter.parseAnyURL(url: url))
+        }
+        if added.isEmpty {
+            showToast(L.t("imp.browse.none"))
+            return
+        }
+        importPermissionIssue = nil
+        detectedItems.insert(contentsOf: added, at: 0)
+        selectedImportId = added.first?.id
     }
 
     func applySelectedImport() {

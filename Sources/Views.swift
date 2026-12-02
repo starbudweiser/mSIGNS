@@ -1039,7 +1039,24 @@ private struct ImportSheetView: View {
                 sourceTile(.clipboardHTML, icon: "chevron.left.forwardslash.chevron.right", tint: Theme.amber)
             }
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
+                if store.importSource == .clipboardHTML {
+                    HStack {
+                        Text(L.t("imp.paste.placeholder"))
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Theme.textMuted)
+                        Spacer()
+                        Button(L.t("imp.paste.btn")) { store.pasteFromClipboardIntoImporter() }
+                            .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                    }
+                    TextEditor(text: $store.pastedImportText)
+                        .font(.system(size: 11.5, design: .monospaced))
+                        .scrollContentBackground(.hidden)
+                        .padding(6)
+                        .frame(height: 92)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
+                }
+
                 if store.isScanningImport {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
@@ -1047,12 +1064,30 @@ private struct ImportSheetView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.textMuted)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 90, alignment: .center)
+                    .frame(maxWidth: .infinity, minHeight: 110, alignment: .center)
+                } else if let issue = store.importPermissionIssue, store.detectedItems.isEmpty {
+                    VStack(spacing: 9) {
+                        Image(systemName: issue == .contacts ? "person.crop.circle.badge.exclamationmark" : "lock.shield")
+                            .font(.system(size: 22))
+                            .foregroundStyle(Theme.warn)
+                        Text(L.t(issue == .contacts ? "imp.perm.contacts.title" : "imp.perm.fda.title"))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.textStrong)
+                        Text(L.t(issue == .contacts ? "imp.perm.contacts.body" : "imp.perm.fda.body"))
+                            .font(.system(size: 11.5))
+                            .foregroundStyle(Theme.textMuted)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 16)
+                        Button(L.t("imp.perm.open")) { store.openImportPermissionSettings() }
+                            .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 135, alignment: .center)
+                    .padding(.vertical, 6)
                 } else if store.detectedItems.isEmpty {
                     Text(L.t("imp.empty"))
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textMuted)
-                        .frame(maxWidth: .infinity, minHeight: 90, alignment: .center)
+                        .frame(maxWidth: .infinity, minHeight: store.importSource == .clipboardHTML ? 44 : 110, alignment: .center)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 20)
                 } else {
@@ -1085,7 +1120,7 @@ private struct ImportSheetView: View {
                             }
                         }
                     }
-                    .frame(height: 165)
+                    .frame(height: store.importSource == .clipboardHTML ? 68 : 175)
                 }
             }
             .padding(10)

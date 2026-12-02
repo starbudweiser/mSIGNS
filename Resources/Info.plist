@@ -31,6 +31,8 @@
 	<string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>mSIGNS lit en lecture seule les signatures et comptes configurés dans Apple Mail pour pré-remplir votre signature localement.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>mSIGNS lit votre fiche Contacts sur demande pour pré-remplir votre signature mail localement.</string>
 	<key>NSDocumentsFolderUsageDescription</key>

@@ -270,6 +270,35 @@ struct MSignsTests {
         let symFile = tmpDir.appendingPathComponent("link.mailsignature")
         try? FileManager.default.createSymbolicLink(at: symFile, withDestinationURL: sigFile)
         check(SourceImporter.parseMailSignatureFile(url: symFile) == nil, "Symlink rejected by safeReadText")
+
+        // Test .emlx avec en-tête From: + taille numérique en première ligne
+        let emlxSample = """
+        420
+        From: "Camille Bernard" <camille@studio-nord.fr>
+        Subject: =?UTF-8?Q?Projet_identit=C3=A9?=
+        Content-Type: text/plain; charset=utf-8
+
+        Bonjour,
+
+        Cordialement,
+        Camille Bernard
+        Directrice artistique — Studio Nord
+        +33 6 99 88 77 66
+        """
+        let emlxParsed = SourceImporter.parseEmailMessageString(emlxSample, fallbackTitle: "1234.emlx")
+        check(emlxParsed != nil, ".emlx parsed")
+        check(emlxParsed?.extracted.email == "camille@studio-nord.fr", ".emlx email extracted from From header")
+        check(emlxParsed?.extracted.phone == "+33 6 99 88 77 66", ".emlx phone extracted")
+
+        // Test collage direct texte brut
+        let pasted = SourceImporter.parsePastedText("Lucas Moreau\nArchitecte — Atelier Sud\nlucas@atelier-sud.fr\nhttps://flickr.com/photos/lucas")
+        check(pasted != nil, "Pasted plain signature parsed")
+        check(pasted?.extracted.email == "lucas@atelier-sud.fr", "Pasted email extracted")
+        check(pasted?.detectedSocials[.flickr] != nil, "Pasted Flickr extracted")
+
+        // Test dossier Signatures via parseAnyURL
+        let folderItems = SourceImporter.parseAnyURL(url: tmpDir)
+        check(folderItems.count == 1, "Directory scan parsed valid .mailsignature and ignored symlink")
     }
 
     // 7. Contrôles qualité Exclaimer

@@ -1,2 +1,3 @@
-"NSContactsUsageDescription" = "mSIGNS lee tu ficha de Contactos bajo demanda para rellenar tu firma de correo en local.";
-"NSDocumentsFolderUsageDescription" = "mSIGNS accede a los archivos que elijas para importar una firma o exportar HTML.";
+"NSAppleEventsUsageDescription" = "mSIGNS lee en modo solo lectura las firmas y cuentas de Apple Mail para rellenar tu firma localmente.";
+"NSContactsUsageDescription" = "mSIGNS lee tu ficha de Contactos bajo demanda para rellenar tu firma de correo localmente.";
+"NSDocumentsFolderUsageDescription" = "mSIGNS accede a los archivos que selecciones para importar una firma o exportar tu código HTML.";

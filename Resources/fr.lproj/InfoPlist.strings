@@ -1,2 +1,3 @@
+"NSAppleEventsUsageDescription" = "mSIGNS lit en lecture seule les signatures et comptes configurés dans Apple Mail pour pré-remplir votre signature localement.";
 "NSContactsUsageDescription" = "mSIGNS lit votre fiche Contacts sur demande pour pré-remplir votre signature mail localement.";
 "NSDocumentsFolderUsageDescription" = "mSIGNS accède aux fichiers que vous sélectionnez pour importer une signature ou exporter votre code HTML.";

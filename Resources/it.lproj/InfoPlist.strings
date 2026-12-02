@@ -1,2 +1,3 @@
-"NSContactsUsageDescription" = "mSIGNS legge la tua scheda Contatti su richiesta per precompilare la firma email in locale.";
-"NSDocumentsFolderUsageDescription" = "mSIGNS accede ai file che scegli per importare una firma o esportare l'HTML.";
+"NSAppleEventsUsageDescription" = "mSIGNS legge in sola lettura firme e account di Apple Mail per precompilare la tua firma localmente.";
+"NSContactsUsageDescription" = "mSIGNS legge la tua scheda Contatti su richiesta per precompilare la firma email localmente.";
+"NSDocumentsFolderUsageDescription" = "mSIGNS accede ai file che selezioni per importare una firma o esportare il codice HTML.";
