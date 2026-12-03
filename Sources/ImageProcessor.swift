@@ -10,6 +10,154 @@ import Vision
 enum ImageProcessor {
     private static let ciContext = CIContext(options: [.useSoftwareRenderer: false, .cacheIntermediates: false])
 
+    private static let socialIconLock = NSLock()
+    private static var socialIconCache: [String: String] = [:]
+
+    /// Génère une icône sociale PNG Retina 2× (44×44 px affichée en 22×22 px) mise en cache.
+    /// Contrairement aux <svg> / CSS background:#ffffff, un PNG n'est JAMAIS inversé en noir par Apple Mail Mode Sombre et s'affiche dans 100 % des clients mail (Apple Mail, Gmail, Outlook).
+    static func socialIconPNGDataURI(network: SocialNetwork, bgHex: String, fgHex: String, shape: SocialIconShape, tintAlpha: CGFloat = 1.0) -> String {
+        let key = "\(network.rawValue)|\(bgHex)|\(fgHex)|\(shape.rawValue)|\(Int((tintAlpha * 100).rounded()))"
+        socialIconLock.lock()
+        if let hit = socialIconCache[key] {
+            socialIconLock.unlock()
+            return hit
+        }
+        socialIconLock.unlock()
+
+        let uri: String = autoreleasepool {
+            let s = 44
+            let rect = CGRect(x: 0, y: 0, width: s, height: s)
+            let cs = CGColorSpaceCreateDeviceRGB()
+            guard let ctx = CGContext(data: nil, width: s, height: s, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return "" }
+            ctx.setAllowsAntialiasing(true)
+            ctx.setShouldAntialias(true)
+            ctx.clear(rect)
+
+            let radius: CGFloat = {
+                switch shape {
+                case .circle: return CGFloat(s) * 0.5
+                case .square: return 4
+                case .rounded, .outline: return 11
+                }
+            }()
+            let bgColor = cgColor(hex: bgHex)
+            let fgColor = cgColor(hex: fgHex)
+
+            if shape == .outline {
+                let insetRect = rect.insetBy(dx: 1.5, dy: 1.5)
+                ctx.addPath(CGPath(roundedRect: insetRect, cornerWidth: max(2, radius - 1), cornerHeight: max(2, radius - 1), transform: nil))
+                ctx.setStrokeColor(bgColor)
+                ctx.setLineWidth(2.6)
+                ctx.strokePath()
+            } else {
+                ctx.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
+                ctx.setFillColor(bgColor.copy(alpha: tintAlpha) ?? bgColor)
+                ctx.fillPath()
+            }
+
+            let iconColor = (shape == .outline) ? bgColor : fgColor
+            drawSocialGlyph(network, in: ctx, size: CGFloat(s), color: iconColor)
+
+            guard let cg = ctx.makeImage(), let png = encodePNG(cg) else { return "" }
+            return "data:image/png;base64," + png.base64EncodedString()
+        }
+
+        socialIconLock.lock()
+        socialIconCache[key] = uri
+        socialIconLock.unlock()
+        return uri
+    }
+
+    private static func drawSocialGlyph(_ net: SocialNetwork, in ctx: CGContext, size s: CGFloat, color: CGColor) {
+        ctx.saveGState()
+        ctx.setStrokeColor(color)
+        ctx.setFillColor(color)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        ctx.setLineWidth(2.6)
+
+        let drawCenteredText: (String, CGFloat, NSFont.Weight, Bool) -> Void = { txt, pt, weight, italic in
+            var font = NSFont.systemFont(ofSize: pt, weight: weight)
+            if italic {
+                let desc = font.fontDescriptor.withSymbolicTraits(.italic)
+                font = NSFont(descriptor: desc, size: pt) ?? font
+            }
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: font,
+                .foregroundColor: NSColor(cgColor: color) ?? NSColor.white
+            ]
+            let attr = NSAttributedString(string: txt, attributes: attrs)
+            let sz = attr.size()
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+            attr.draw(at: NSPoint(x: (s - sz.width) * 0.5, y: (s - sz.height) * 0.5 - 0.5))
+            NSGraphicsContext.restoreGraphicsState()
+        }
+
+        switch net {
+        case .linkedin:
+            drawCenteredText("in", 22, .bold, false)
+        case .vimeo:
+            drawCenteredText("v", 25, .heavy, true)
+        case .x:
+            ctx.setLineWidth(3.2)
+            ctx.move(to: CGPoint(x: 13, y: 13))
+            ctx.addLine(to: CGPoint(x: 31, y: 31))
+            ctx.move(to: CGPoint(x: 31, y: 13))
+            ctx.addLine(to: CGPoint(x: 13, y: 31))
+            ctx.strokePath()
+        case .flickr:
+            ctx.fillEllipse(in: CGRect(x: 10.5, y: 16.5, width: 10.5, height: 10.5))
+            ctx.setFillColor(color.copy(alpha: 0.58) ?? color)
+            ctx.fillEllipse(in: CGRect(x: 23.0, y: 16.5, width: 10.5, height: 10.5))
+        case .instagram:
+            let box = CGRect(x: 11.5, y: 11.5, width: 21, height: 21)
+            ctx.addPath(CGPath(roundedRect: box, cornerWidth: 6, cornerHeight: 6, transform: nil))
+            ctx.strokePath()
+            ctx.strokeEllipse(in: CGRect(x: 17, y: 17, width: 10, height: 10))
+            ctx.fillEllipse(in: CGRect(x: 26.8, y: 26.8, width: 2.6, height: 2.6))
+        case .youtube:
+            let box = CGRect(x: 9.5, y: 13.5, width: 25, height: 17)
+            ctx.addPath(CGPath(roundedRect: box, cornerWidth: 5, cornerHeight: 5, transform: nil))
+            ctx.strokePath()
+            ctx.beginPath()
+            ctx.move(to: CGPoint(x: 19.5, y: 18))
+            ctx.addLine(to: CGPoint(x: 27, y: 22))
+            ctx.addLine(to: CGPoint(x: 19.5, y: 26))
+            ctx.closePath()
+            ctx.fillPath()
+        case .github:
+            // Symbole code </> propre et universellement lisible en 22 px
+            ctx.setLineWidth(2.6)
+            ctx.move(to: CGPoint(x: 17, y: 15))
+            ctx.addLine(to: CGPoint(x: 11, y: 22))
+            ctx.addLine(to: CGPoint(x: 17, y: 29))
+            ctx.move(to: CGPoint(x: 27, y: 15))
+            ctx.addLine(to: CGPoint(x: 33, y: 22))
+            ctx.addLine(to: CGPoint(x: 27, y: 29))
+            ctx.move(to: CGPoint(x: 23.5, y: 14))
+            ctx.addLine(to: CGPoint(x: 20.5, y: 30))
+            ctx.strokePath()
+        case .whatsapp:
+            ctx.setLineWidth(2.5)
+            ctx.strokeEllipse(in: CGRect(x: 11.5, y: 12, width: 21, height: 21))
+            ctx.beginPath()
+            ctx.move(to: CGPoint(x: 14, y: 15))
+            ctx.addLine(to: CGPoint(x: 11, y: 10.5))
+            ctx.addLine(to: CGPoint(x: 17.5, y: 12.5))
+            ctx.strokePath()
+            ctx.fillEllipse(in: CGRect(x: 19.5, y: 20, width: 5, height: 5))
+        case .portfolio:
+            ctx.setLineWidth(2.3)
+            ctx.strokeEllipse(in: CGRect(x: 11, y: 11, width: 22, height: 22))
+            ctx.strokeEllipse(in: CGRect(x: 16.5, y: 11, width: 11, height: 22))
+            ctx.move(to: CGPoint(x: 11, y: 22))
+            ctx.addLine(to: CGPoint(x: 33, y: 22))
+            ctx.strokePath()
+        }
+        ctx.restoreGState()
+    }
+
     /// PNG natif 540×16 px des rayures diagonales du Clap cinéma (hauteur verrouillée 16 px, jamais inversé ni bloqué par Apple Mail).
     static let clapStripesPNGDataURI: String = {
         let w = 540, h = 16

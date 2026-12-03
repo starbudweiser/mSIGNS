@@ -1336,7 +1336,8 @@ enum SignatureRenderer {
             let label = escapeHTML(net.displayName)
             switch style.socStyle {
             case .icons:
-                return "<a href=\"\(href)\" title=\"\(label)\" style=\"display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:\(radius);background:\(iconBg);\(iconBorder)color:\(c);text-decoration:none;margin:0 5px 3px 0;vertical-align:middle;\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\(socialSVGPath(net))</svg></a>"
+                let pngURI = ImageProcessor.socialIconPNGDataURI(network: net, bgHex: c, fgHex: c, shape: shape, tintAlpha: 0.14)
+                return "<a href=\"\(href)\" title=\"\(label)\" style=\"display:inline-block;margin:0 5px 3px 0;text-decoration:none;vertical-align:middle;\"><img src=\"\(pngURI)\" alt=\"\(label)\" width=\"24\" height=\"24\" style=\"display:block;width:24px;height:24px;border:0;\"></a>"
             case .pills:
                 return "<a href=\"\(href)\" style=\"display:inline-block;padding:3px 9px;margin:0 5px 4px 0;border-radius:\(radius);background:\(iconBg);\(iconBorder)color:\(c);text-decoration:none;font-size:11px;font-weight:600;\">\(label)</a>"
             case .links:
@@ -1458,8 +1459,9 @@ enum SignatureRenderer {
             let label = escapeHTML(net.displayName)
             switch style.socStyle {
             case .icons:
-                let margin = vertical ? "margin:0 0 5px 0;display:flex;" : "margin:0 4px 3px 0;display:inline-flex;"
-                return "<a href=\"\(href)\" title=\"\(label)\" style=\"\(margin)align-items:center;justify-content:center;width:22px;height:22px;border-radius:\(radius);background:\(effBg);\(effBorder)color:\(effFg);text-decoration:none;vertical-align:middle;\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\(socialSVGPath(net))</svg></a>"
+                let pngURI = ImageProcessor.socialIconPNGDataURI(network: net, bgHex: bgHex, fgHex: fgHex, shape: shape, tintAlpha: 1.0)
+                let margin = vertical ? "margin:0 0 5px 0;display:block;" : "margin:0 4px 4px 0;display:inline-block;"
+                return "<a href=\"\(href)\" title=\"\(label)\" style=\"\(margin)text-decoration:none;vertical-align:middle;\"><img src=\"\(pngURI)\" alt=\"\(label)\" width=\"22\" height=\"22\" style=\"display:block;width:22px;height:22px;border:0;\"></a>"
             case .pills:
                 return "<a href=\"\(href)\" style=\"display:inline-block;padding:2px 7px;margin:0 4px 3px 0;border-radius:\(radius);background:\(effBg);\(effBorder)color:\(effFg);text-decoration:none;font-size:10px;font-weight:600;\">\(label)</a>"
             case .links:

@@ -563,6 +563,10 @@ struct MSignsTests {
         check(ImageProcessor.clapStripesPNGDataURI.hasPrefix("data:image/png;base64,"), "Clap stripes rendered as native 16px PNG")
         check(ImageProcessor.filmSprocketsPNGDataURI.hasPrefix("data:image/png;base64,"), "Film sprockets rendered as native 14px PNG")
         check(ImageProcessor.ticketBarcodePNGDataURI.hasPrefix("data:image/png;base64,"), "Ticket barcode rendered as native PNG")
+        for net in SocialNetwork.allCases {
+            let ico = ImageProcessor.socialIconPNGDataURI(network: net, bgHex: "#ffffff", fgHex: "#c2410c", shape: .rounded)
+            check(ico.hasPrefix("data:image/png;base64,") && ico.count < 3_000, "Social icon \(net.rawValue) rendered as compact Retina PNG (\(ico.count) chars)")
+        }
 
         let tmpMailDir = FileManager.default.temporaryDirectory.appendingPathComponent("msigns_mailplist_\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: tmpMailDir, withIntermediateDirectories: true)
