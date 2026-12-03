@@ -6,13 +6,13 @@
 
 ## Fonctionnalités
 
-- **22 modèles de signatures** : 10 modèles *Corporate Classics* (minimalisme suisse, direction, finance, duo portrait + marque, commercial, juridique, tech, barre horizontale, conseil, réponse compacte) et 12 modèles *Artistiques & Animés* (calligraphie vivante, éclat logo, bannière dynamique, carte UI, Artlogo, Photologo, sceau, brutaliste sombre, Bauhaus, éditorial magazine, néo-brutaliste, tranche couleur).
-- **Designer Photo & Logo** : import PNG/JPG/HEIC/SVG/WebP, 6 formes (cercle, squircle, arrondi, carré, portrait 4:5, hexagone), rayon personnalisé, taille, zoom/cadrage, 4 contours, 4 traitements d'image et fond de logo transparent. Export PNG Retina 2×.
-- **Studio Signatures Animées** : tracé calligraphique à l'encre, éclat discret du visuel, bannière dynamique à 2 messages, pulsation CTA, prévisualisation **Image 1 Outlook** et export GIF animé natif `< 50 Ko` via `ImageIO`.
-- **Moteur aléatoire** : génère de nouvelles compositions depuis vos coordonnées avec 4 verrous (Modèle, Palette, Police, Visuel) et historique des tirages.
+- **30 modèles de signatures** : 10 Classiques (minimaliste suisse, direction, finance, duo portrait + marque, commercial, juridique, tech, barre horizontale, conseil, réponse compacte), 12 Design d'Auteur (Pellicule, Viseur, À la une, Billet, Clap, Planche contact, Instantané, Grille suisse, Formes, Monogramme, Paraphe, Console) et 8 Métiers (Clé & Plaque, Menu Étoilé, Cockpit GT, Herbier, Acte & Balance, Blueprint, Studio Son, Cabinet Soin).
+- **Designer Photo & Logo** : import PNG/JPG/HEIC/SVG/WebP, 6 formes (cercle, squircle, arrondi, carré, portrait 4:5, hexagone), rayon personnalisé, taille, zoom, recadrage X/Y manuel, auto-centrage sur le visage hors ligne via Apple Vision, 4 contours, 4 filtres et fond transparent.
+- **Studio Plume, Photologo & Animé** : 6 polices calligraphiques OFL, signature manuscrite vectorielle ou filigrane haute définition, génération IA optionnelle (clé Gemini stockée dans le Trousseau macOS), aperçu **Image 1 Outlook** et export GIF animé `< 50 Ko` via `ImageIO`.
+- **Moteur aléatoire** : recompose de nouvelles variantes à partir de vos coordonnées avec 4 verrous (Modèle, Palette, Police, Visuel) et historique des tirages.
 - **Import local multi-sources (lecture seule, hors ligne)** : signatures Apple Mail (`.mailsignature`), mails envoyés (`.emlx`, `.eml`, `.mbox`), Contacts macOS / vCard (`.vcf`), HTML et presse-papiers.
-- **Réseaux sociaux & qualité** : LinkedIn, GitHub, Instagram, Flickr, YouTube, X, Portfolio avec alertes de lisibilité Exclaimer en direct (largeur ≤ 600 px, ≤ 4 réseaux, poids < 50 Ko, texte HTML réel).
-- **Interface macOS native** : modes Sombre et Clair sable, 4 langues (FR, EN, ES, IT), installation directe dans Apple Mail, copie riche/HTML et export complet en dossier.
+- **Export multi-clients & conformité** : installation directe dans Apple Mail (iCloud et local) et bouton d'installation adapté au client mail par défaut, exports Gmail, Outlook (`.htm`, `.rtf`, `.txt`), Thunderbird, Spark, webmails, iOS Mail et lot CSV équipe. Icônes sociales rendues en PNG Retina 2× pour préserver les couleurs en mode sombre.
+- **Interface macOS native** : modes Sombre commun et Clair sable (Socle Flat Round Design), 4 langues (français, anglais, espagnol, italien), mise à jour automatique signée Developer ID.
 
 ## Compilation locale
 

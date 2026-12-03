@@ -14,6 +14,7 @@ rm -rf "$DIST"
 DIST="$DIST" /Volumes/SKYRIM/TOOLS/MAC/_tools/notarize_app.sh mSIGNS.app
 ZIP="$DIST/mSIGNS-$VERSION.zip"
 mv "$DIST/mSIGNS.zip" "$ZIP"
+(cd "$DIST" && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")
 
 git tag "$TAG" && git push -q origin "$TAG"
-gh release create "$TAG" "$ZIP" --title "mSIGNS $VERSION" --notes "$NOTES"
+gh release create "$TAG" "$ZIP" "$ZIP.sha256" --title "mSIGNS $VERSION" --notes "$NOTES"
