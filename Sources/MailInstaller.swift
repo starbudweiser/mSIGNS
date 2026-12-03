@@ -1,6 +1,7 @@
 // mSIGNS — Export presse-papiers riche, HTML inline, paquet Apple Mail (.mailsignature) et dossier HTML + GIF.
 import AppKit
 import Foundation
+import UniformTypeIdentifiers
 
 enum MailInstaller {
     /// Copie la signature dans le presse-papiers en format riche (HTML + RTF + texte brut) pour coller dans Mail/Gmail/Outlook.
@@ -25,6 +26,163 @@ enum MailInstaller {
         let pb = NSPasteboard.general
         pb.clearContents()
         pb.setString(htmlFragment, forType: .string)
+    }
+
+    static func copyPlainText(_ text: String) {
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(text, forType: .string)
+    }
+
+    /// Nettoie le fragment HTML pour Gmail (suppression des balises <style> filtrées par Gmail et minification légère sous 10 000 car.).
+    static func buildGmailOptimizedHTML(_ htmlFragment: String) -> String {
+        var cleaned = htmlFragment
+        if let styleRegex = try? NSRegularExpression(pattern: "<style[\\s\\S]*?</style>", options: [.caseInsensitive]) {
+            let range = NSRange(cleaned.startIndex..<cleaned.endIndex, in: cleaned)
+            cleaned = styleRegex.stringByReplacingMatches(in: cleaned, options: [], range: range, withTemplate: "")
+        }
+        if let wsRegex = try? NSRegularExpression(pattern: ">\\s+<", options: []) {
+            let range = NSRange(cleaned.startIndex..<cleaned.endIndex, in: cleaned)
+            cleaned = wsRegex.stringByReplacingMatches(in: cleaned, options: [], range: range, withTemplate: "><")
+        }
+        return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Construit un document HTML autonome compatible Microsoft Outlook (Word/MSO conditional comments + namespaces Office/VML).
+    static func buildOutlookMSOHTML(htmlFragment: String, maxWidth: Int, title: String) -> String {
+        let w = max(320, min(680, maxWidth))
+        let safeTitle = SignatureRenderer.escapeHTML(title.isEmpty ? "mSIGNS Signature" : title)
+        let cleaned = buildGmailOptimizedHTML(htmlFragment)
+        return """
+        <!doctype html>
+        <html xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:v="urn:schemas-microsoft-com:vml">
+        <head>
+        <meta charset="utf-8">
+        <meta name="ProgId" content="Word.Document">
+        <title>\(safeTitle)</title>
+        <!--[if gte mso 9]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+        <style type="text/css">table{border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;}img{-ms-interpolation-mode:bicubic;border:0;outline:none;text-decoration:none;}</style>
+        </head>
+        <body style="margin:0;padding:0;background:transparent;">
+        <!--[if mso]><table role="presentation" width="\(w)" cellpadding="0" cellspacing="0" border="0" style="width:\(w)px;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;"><tr><td style="padding:0;"><![endif]-->
+        \(cleaned)
+        <!--[if mso]></td></tr></table><![endif]-->
+        </body>
+        </html>
+        """
+    }
+
+    /// Génère une version texte brut propre et structurée (.txt) pour clients texte ou fallback Outlook/iOS.
+    static func buildPlainTextSignature(info: SignatureInfo, addons: AddonsConfig, style: StyleConfig) -> String {
+        var lines: [String] = []
+        if addons.signoffEnabled {
+            let so = addons.signoffText.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !so.isEmpty { lines.append(so) }
+        }
+        let name = info.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !name.isEmpty { lines.append(name) }
+
+        let roleCompany = [info.role, info.company]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " — ")
+        if !roleCompany.isEmpty { lines.append(roleCompany) }
+
+        let loc = [info.address, info.city]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+        if !loc.isEmpty { lines.append(loc) }
+
+        let contact = [info.email, info.phone, info.web]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+        if !contact.isEmpty { lines.append(contact) }
+
+        for field in addons.customFields {
+            let lbl = field.label.trimmingCharacters(in: .whitespacesAndNewlines)
+            let val = field.value.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !lbl.isEmpty && !val.isEmpty {
+                lines.append("\(lbl) : \(val)")
+            }
+        }
+
+        let orderedSocials = SocialNetwork.allCases.filter { style.activeSocials.contains($0) }
+        if !orderedSocials.isEmpty {
+            let socLines = orderedSocials.compactMap { net -> String? in
+                let raw = (style.socialURLs[net.rawValue] ?? net.defaultURL).trimmingCharacters(in: .whitespacesAndNewlines)
+                return raw.isEmpty ? nil : "\(net.displayName) : \(raw)"
+            }
+            if !socLines.isEmpty { lines.append(socLines.joined(separator: " | ")) }
+        }
+
+        if addons.greenEnabled {
+            let g = addons.greenText.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !g.isEmpty { lines.append(""); lines.append(g) }
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    /// Copie une signature nettoyée pour Gmail (format riche HTML+RTF+texte brut) et retourne le nombre de caractères HTML.
+    @discardableResult
+    static func copyForGmail(htmlFragment: String, plainFallback: String) -> Int {
+        let optimized = buildGmailOptimizedHTML(htmlFragment)
+        copyRichSignature(htmlFragment: optimized, plainFallback: plainFallback)
+        return optimized.count
+    }
+
+    /// Exporte un paquet complet Microsoft Outlook : .htm (Word/MSO), .rtf et .txt dans un dossier dédié.
+    @MainActor
+    static func exportOutlookPack(htmlFragment: String, plainFallback: String, info: SignatureInfo, maxWidth: Int) -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.prompt = L.t("top.save")
+        guard panel.runModal() == .OK, let parent = panel.url else { return nil }
+
+        let safeName = info.name.replacingOccurrences(of: "[^A-Za-z0-9_-]", with: "_", options: .regularExpression)
+        let base = safeName.isEmpty ? "Signature" : safeName
+        let folder = parent.appendingPathComponent("mSIGNS_Outlook_\(base)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        let msoHTML = buildOutlookMSOHTML(htmlFragment: htmlFragment, maxWidth: maxWidth, title: info.name)
+        try? Data(msoHTML.utf8).write(to: folder.appendingPathComponent("signature-outlook.htm"), options: .atomic)
+        try? Data(plainFallback.utf8).write(to: folder.appendingPathComponent("signature-outlook.txt"), options: .atomic)
+
+        if let htmlData = msoHTML.data(using: .utf8),
+           let attr = try? NSAttributedString(
+                data: htmlData,
+                options: [.documentType: NSAttributedString.DocumentType.html, .characterEncoding: String.Encoding.utf8.rawValue],
+                documentAttributes: nil
+           ),
+           let rtf = try? attr.data(from: NSRange(location: 0, length: attr.length), documentAttributes: [.documentType: NSAttributedString.DocumentType.rtf]) {
+            try? rtf.write(to: folder.appendingPathComponent("signature-outlook.rtf"), options: .atomic)
+        }
+
+        NSWorkspace.shared.activateFileViewerSelecting([folder])
+        return folder
+    }
+
+    /// Exporte un fichier .html UTF-8 autonome (Thunderbird, Spark Mail, Webmails, Gmail).
+    @MainActor
+    static func exportStandaloneHTML(clientTag: String, htmlFragment: String, info: SignatureInfo) -> URL? {
+        let safeTag = clientTag.replacingOccurrences(of: "[^A-Za-z0-9_-]", with: "", options: .regularExpression)
+        let safeName = info.name.replacingOccurrences(of: "[^A-Za-z0-9_-]", with: "_", options: .regularExpression)
+        let suffix = safeName.isEmpty ? "mSIGNS" : safeName
+
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "signature-\(safeTag.isEmpty ? "mail" : safeTag)-\(suffix).html"
+        panel.allowedContentTypes = [.html]
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let dest = panel.url else { return nil }
+
+        let cleaned = buildGmailOptimizedHTML(htmlFragment)
+        let fullDoc = "<!doctype html><html><head><meta charset=\"utf-8\"><title>\(SignatureRenderer.escapeHTML(info.name))</title></head><body style=\"margin:0;padding:0;\">\(cleaned)</body></html>"
+        try? Data(fullDoc.utf8).write(to: dest, options: .atomic)
+        NSWorkspace.shared.activateFileViewerSelecting([dest])
+        return dest
     }
 
     /// Construit le contenu MIME d'un fichier .mailsignature compatible Apple Mail macOS.

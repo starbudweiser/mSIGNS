@@ -147,7 +147,7 @@ enum PreviewStageMode: String, CaseIterable, Identifiable {
 }
 
 enum InstallClientGuide: String, CaseIterable, Identifiable {
-    case appleMail, gmail, outlook, teamCSV
+    case appleMail, gmail, outlook, thunderbird, spark, webmail, iosMail, teamCSV
     var id: String { rawValue }
 }
 

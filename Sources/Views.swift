@@ -823,35 +823,121 @@ private struct SocialStepView: View {
     }
 }
 
-// MARK: - Étape 7 : Installer & Exporter
+// MARK: - Étape 7 : Installer & Exporter (multi-clients mail)
 
 private struct InstallStepView: View {
     @ObservedObject var store: AppStore
 
+    private func badgeColor(for client: InstallClientGuide) -> Color {
+        switch client {
+        case .appleMail: return Theme.accent
+        case .gmail: return Theme.ok
+        case .outlook: return Theme.cyan
+        case .thunderbird: return Theme.amber
+        case .spark: return Theme.violet
+        case .webmail: return Theme.cyan
+        case .iosMail: return Theme.accent
+        case .teamCSV: return Theme.violet
+        }
+    }
+
     var body: some View {
-        // Guides d'installation pas-à-pas + Équipe CSV (Signature Hound)
+        // Sélecteur 8 clients mail + lot CSV
         OptionGridSection(title: L.t("step.install.title"), columns: 2, items: InstallClientGuide.allCases.map { ($0, L.t("inst.guide.\($0.rawValue)")) }, selection: $store.installClient)
 
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L.t("inst.guide.\(store.installClient.rawValue)"))
-                .font(.system(size: 12.5, weight: .semibold))
-                .foregroundStyle(Theme.textStrong)
+        // Carte dédiée au client mail sélectionné
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 8) {
+                Text(L.t("inst.guide.\(store.installClient.rawValue)"))
+                    .font(.system(size: 12.5, weight: .semibold))
+                    .foregroundStyle(Theme.textStrong)
+                Spacer(minLength: 4)
+                let bColor = badgeColor(for: store.installClient)
+                Text(L.t("inst.badge.\(store.installClient.rawValue)"))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(bColor)
+                    .lineLimit(1)
+                    .padding(.horizontal, 7).padding(.vertical, 2)
+                    .background(Capsule().fill(bColor.opacity(0.18)))
+            }
+
             Text(L.t("inst.guide.\(store.installClient.rawValue).steps"))
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.textMuted)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
 
+            // Jauge de taille HTML spécifique Gmail (limite 10 000 caractères)
+            if store.installClient == .gmail {
+                let chars = store.gmailOptimizedHTMLCharCount
+                let overLimit = chars > 10_000
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(overLimit ? Theme.warn : Theme.ok)
+                        .frame(width: 7, height: 7)
+                    Text(L.t("inst.gmail.chars", chars))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(overLimit ? Theme.warn : Theme.textMuted)
+                        .monospacedDigit()
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
+            }
+
+            // Bouton principal spécifique au client
             switch store.installClient {
             case .appleMail:
                 Button(L.t("inst.apple.btn")) { store.installToAppleMail() }
                     .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
-            case .gmail, .outlook:
-                Button(L.t("inst.rich.btn")) { store.copyRich() }
+                    .frame(maxWidth: .infinity)
+            case .gmail:
+                Button(L.t("inst.btn.gmail")) { store.copyForGmail() }
                     .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    .frame(maxWidth: .infinity)
+            case .outlook:
+                Button(L.t("inst.btn.outlook")) { store.exportOutlookPack() }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    .frame(maxWidth: .infinity)
+            case .thunderbird:
+                Button(L.t("inst.btn.thunderbird")) { store.exportStandaloneClientHTML(clientTag: "thunderbird") }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    .frame(maxWidth: .infinity)
+            case .spark:
+                Button(L.t("inst.btn.spark")) { store.copyForSpark() }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    .frame(maxWidth: .infinity)
+            case .webmail:
+                Button(L.t("inst.btn.webmail")) { store.copyForWebmail() }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    .frame(maxWidth: .infinity)
+            case .iosMail:
+                Button(L.t("inst.btn.iosMail")) { store.copyForIOSMail() }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    .frame(maxWidth: .infinity)
             case .teamCSV:
                 Button(L.t("inst.team.btn")) { store.exportTeamCSV() }
                     .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+                    .frame(maxWidth: .infinity)
+            }
+
+            // Actions secondaires universelles (.html autonome / copie riche / texte brut .txt)
+            if store.installClient != .teamCSV {
+                HStack(spacing: 6) {
+                    if store.installClient == .outlook {
+                        Button(L.t("inst.rich.btn")) { store.copyRich() }
+                            .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                            .frame(maxWidth: .infinity)
+                    } else if store.installClient != .thunderbird {
+                        Button(L.t("inst.btn.exportHTML")) { store.exportStandaloneClientHTML(clientTag: store.installClient.rawValue) }
+                            .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                            .frame(maxWidth: .infinity)
+                    }
+                    Button(L.t("inst.btn.plainText")) { store.copyPlainText() }
+                        .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                        .frame(maxWidth: .infinity)
+                }
             }
         }
         .padding(12)

@@ -768,11 +768,36 @@ final class AppStore: ObservableObject {
         showToast(L.t("toast.imported", ex.originLabel.isEmpty ? sel.title : ex.originLabel))
     }
 
-    // MARK: - Export & Copie
+    // MARK: - Export & Copie multi-clients
+
+    var gmailOptimizedHTMLCharCount: Int {
+        MailInstaller.buildGmailOptimizedHTML(cachedSignatureHTML).count
+    }
+
+    var plainTextSignature: String {
+        MailInstaller.buildPlainTextSignature(info: info, addons: addons, style: style)
+    }
+
+    /// Rendu statique Image 1 compatible Microsoft Outlook (Word/MSO).
+    private func renderOutlookFragment() -> String {
+        let calURIForMail = calligraphy.appliedToMail ? cachedCalligraphyDataURI : nil
+        return SignatureRenderer.renderSignatureFragment(
+            templateId: templateId,
+            info: info,
+            visual: visual,
+            motion: motion,
+            style: style,
+            customImageDataURI: cachedCustomImageDataURI,
+            isDarkMail: mailBg == .dark,
+            outlookFrame1: true,
+            calligraphyDataURI: calURIForMail,
+            calligraphyHeightPx: Int(calligraphy.sizePx),
+            addons: addons
+        )
+    }
 
     func copyRich() {
-        let plain = "\(info.name)\n\(info.role) — \(info.company)\n\(info.email) · \(info.phone) · \(info.web)"
-        MailInstaller.copyRichSignature(htmlFragment: cachedSignatureHTML, plainFallback: plain)
+        MailInstaller.copyRichSignature(htmlFragment: cachedSignatureHTML, plainFallback: plainTextSignature)
         justCopied = true
         copyFeedbackWorkItem?.cancel()
         let item = DispatchWorkItem { [weak self] in self?.justCopied = false }
@@ -786,9 +811,55 @@ final class AppStore: ObservableObject {
         showToast(L.t("toast.copied.html"))
     }
 
+    func copyPlainText() {
+        MailInstaller.copyPlainText(plainTextSignature)
+        showToast(L.t("toast.copied.plain"))
+    }
+
+    func copyForGmail() {
+        let count = MailInstaller.copyForGmail(htmlFragment: cachedSignatureHTML, plainFallback: plainTextSignature)
+        showToast(L.t("toast.copied.gmail", count))
+    }
+
+    func copyForSpark() {
+        let optimized = MailInstaller.buildGmailOptimizedHTML(cachedSignatureHTML)
+        MailInstaller.copyRawHTML(optimized)
+        showToast(L.t("toast.copied.spark"))
+    }
+
+    func copyForWebmail() {
+        let optimized = MailInstaller.buildGmailOptimizedHTML(cachedSignatureHTML)
+        MailInstaller.copyRichSignature(htmlFragment: optimized, plainFallback: plainTextSignature)
+        showToast(L.t("toast.copied.rich"))
+    }
+
+    func copyForIOSMail() {
+        let optimized = MailInstaller.buildGmailOptimizedHTML(cachedSignatureHTML)
+        MailInstaller.copyRichSignature(htmlFragment: optimized, plainFallback: plainTextSignature)
+        showToast(L.t("toast.copied.rich"))
+    }
+
+    func exportOutlookPack() {
+        let outlookHTML = renderOutlookFragment()
+        if let dir = MailInstaller.exportOutlookPack(
+            htmlFragment: outlookHTML,
+            plainFallback: plainTextSignature,
+            info: info,
+            maxWidth: style.maxWidth
+        ) {
+            showToast(L.t("toast.export.outlook", dir.lastPathComponent))
+        }
+    }
+
+    func exportStandaloneClientHTML(clientTag: String) {
+        let frag = (clientTag == "outlook") ? renderOutlookFragment() : cachedSignatureHTML
+        if let file = MailInstaller.exportStandaloneHTML(clientTag: clientTag, htmlFragment: frag, info: info) {
+            showToast(L.t("toast.export.htmlfile", file.lastPathComponent))
+        }
+    }
+
     func installToAppleMail() {
-        let plain = "\(info.name)\n\(info.role) — \(info.company)\n\(info.email) · \(info.phone)"
-        if MailInstaller.installToAppleMail(htmlFragment: cachedSignatureHTML, plainFallback: plain) != nil {
+        if MailInstaller.installToAppleMail(htmlFragment: cachedSignatureHTML, plainFallback: plainTextSignature) != nil {
             showToast(L.t("toast.applemail.ok"))
         }
     }

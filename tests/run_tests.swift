@@ -26,6 +26,7 @@ struct MSignsTests {
         testSourceImporter()
         testExclaimerHealthChecks()
         testCalligraphyPhotologoAndAddons()
+        testMultiClientExporters()
         testRenderPerformance()
 
         print("mSIGNS tests: \(passed) passed, \(failed) failed")
@@ -431,6 +432,53 @@ struct MSignsTests {
         let rows = MailInstaller.parseCSVRows(csv)
         check(rows.count == 2, "Team CSV parsed 2 members")
         check(rows.first?["name"] == "Alice Martin", "Team CSV first member name")
+    }
+
+    // 7c. Module d'export multi-clients (Gmail, Outlook MSO, Thunderbird, Spark, Webmails, iOS, texte brut)
+    static func testMultiClientExporters() {
+        check(InstallClientGuide.allCases.count == 8, "8 multi-client export targets")
+        for client in InstallClientGuide.allCases {
+            check(L.fr["inst.guide.\(client.rawValue)"] != nil, "Guide title exists for \(client.rawValue)")
+            check(L.fr["inst.badge.\(client.rawValue)"] != nil, "Guide badge exists for \(client.rawValue)")
+            check(L.fr["inst.guide.\(client.rawValue).steps"] != nil, "Guide steps exist for \(client.rawValue)")
+        }
+
+        let sampleFrag = "<style>.anim { opacity: 1; }</style>\n  <table role=\"presentation\">  <tr><td><strong>Stéphan</strong></td></tr>  </table>"
+        let gmailHTML = MailInstaller.buildGmailOptimizedHTML(sampleFrag)
+        check(!gmailHTML.lowercased().contains("<style"), "Gmail optimizer strips <style> blocks")
+        check(gmailHTML.contains("<table role=\"presentation\"><tr>"), "Gmail optimizer compacts inter-tag whitespace")
+        check(gmailHTML.count < 10_000, "Gmail HTML under 10,000 char budget")
+
+        let outlookMSO = MailInstaller.buildOutlookMSOHTML(htmlFragment: sampleFrag, maxWidth: 540, title: "Stéphan <Test>")
+        check(outlookMSO.contains("xmlns:o=\"urn:schemas-microsoft-com:office:office\""), "Outlook MSO Office namespace")
+        check(outlookMSO.contains("xmlns:v=\"urn:schemas-microsoft-com:vml\""), "Outlook MSO VML namespace")
+        check(outlookMSO.contains("<!--[if mso]><table role=\"presentation\" width=\"540\""), "Outlook MSO conditional wrapper with width")
+        check(outlookMSO.contains("mso-table-lspace:0pt"), "Outlook MSO table spacing reset")
+        check(!outlookMSO.contains("<Test>"), "Outlook MSO escapes title HTML")
+
+        var info = SignatureInfo()
+        info.name = "Stéphan Le Gac"
+        info.role = "Réalisateur"
+        info.company = "Studio Nova"
+        info.address = "101 Corniche Fleurie"
+        info.city = "06200 Nice"
+        info.email = "stephan@studionova.fr"
+        info.phone = "+33 6 11 22 33 44"
+        info.web = "studionova.fr"
+        var addons = AddonsConfig()
+        addons.signoffEnabled = true
+        addons.signoffText = "Bien cordialement,"
+        addons.customFields = [CustomFieldItem(label: "SIRET", value: "123 456 789")]
+        addons.greenEnabled = true
+        var style = StyleConfig()
+        style.activeSocials = [.linkedin, .flickr]
+        let plain = MailInstaller.buildPlainTextSignature(info: info, addons: addons, style: style)
+        check(plain.contains("Bien cordialement,"), "Plain text includes sign-off")
+        check(plain.contains("Stéphan Le Gac"), "Plain text includes name")
+        check(plain.contains("101 Corniche Fleurie · 06200 Nice"), "Plain text includes address + city")
+        check(plain.contains("SIRET : 123 456 789"), "Plain text includes custom field")
+        check(plain.contains("Flickr :"), "Plain text includes active socials")
+        check(!plain.contains("<table"), "Plain text contains zero HTML tags")
     }
 
     // 8. Performance du moteur de rendu (1100 rendus complets)
