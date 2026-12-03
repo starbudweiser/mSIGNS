@@ -371,10 +371,11 @@ final class AppStore: ObservableObject {
         aiGenerating = true
         let name = effectiveCalligraphyText
         let aiStyle = calligraphy.aiStyle
+        let aiProfession = calligraphy.aiProfession
         let inkHex = calligraphy.inkHex
         Task {
             do {
-                let png = try await CalligraphyEngine.generateAISignaturePNG(name: name, style: aiStyle, inkHex: inkHex, apiKey: apiKey)
+                let png = try await CalligraphyEngine.generateAISignaturePNG(name: name, style: aiStyle, profession: aiProfession, inkHex: inkHex, apiKey: apiKey)
                 let filename = "ai-sig-\(UUID().uuidString.prefix(8)).png"
                 let dest = AppPaths.mediaDirectory.appendingPathComponent(filename)
                 try png.write(to: dest, options: .atomic)

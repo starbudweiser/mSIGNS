@@ -7,7 +7,7 @@ enum EditorStep: String, CaseIterable, Identifiable {
 }
 
 enum TemplateCategory: String, CaseIterable, Identifiable, Codable {
-    case corporate, artistic, saved
+    case corporate, artistic, trades, saved
     var id: String { rawValue }
 }
 
@@ -220,6 +220,90 @@ enum AISignatureStyle: String, CaseIterable, Codable, Identifiable {
     var id: String { rawValue }
 }
 
+enum AIProfessionDomain: String, CaseIterable, Codable, Identifiable {
+    case creative, realEstateLaw, businessAuto, gastronomy, craftBeauty, health, techScience, artsEvents
+    var id: String { rawValue }
+
+    var professions: [AIProfessionChoice] {
+        AIProfessionChoice.allCases.filter { $0.domain == self }
+    }
+}
+
+enum AIProfessionChoice: String, CaseIterable, Codable, Identifiable {
+    case general
+    // Image, Cinéma & Création
+    case photographer, filmmaker, artDirector, architect
+    // Immobilier, Droit & Finance
+    case realEstate, lawyer, notary, financialAdvisor
+    // Commerce, Auto & Business
+    case salesExec, carDealer, ceoFounder, consultant
+    // Gastronomie & Hôtellerie
+    case chef, pastryChef, sommelier, hospitality
+    // Artisanat, Mode & Beauté
+    case florist, jeweler, fashionStylist, hairBeauty
+    // Santé & Bien-Être
+    case doctor, osteopath, therapist, fitnessCoach
+    // Tech, Ingénierie & Sciences
+    case developer, startupFounder, researcher, aiCyber
+    // Art, Musique & Événementiel
+    case musician, artistTattoo, eventPlanner, writerJournalist
+
+    var id: String { rawValue }
+
+    var domain: AIProfessionDomain? {
+        switch self {
+        case .general: return nil
+        case .photographer, .filmmaker, .artDirector, .architect: return .creative
+        case .realEstate, .lawyer, .notary, .financialAdvisor: return .realEstateLaw
+        case .salesExec, .carDealer, .ceoFounder, .consultant: return .businessAuto
+        case .chef, .pastryChef, .sommelier, .hospitality: return .gastronomy
+        case .florist, .jeweler, .fashionStylist, .hairBeauty: return .craftBeauty
+        case .doctor, .osteopath, .therapist, .fitnessCoach: return .health
+        case .developer, .startupFounder, .researcher, .aiCyber: return .techScience
+        case .musician, .artistTattoo, .eventPlanner, .writerJournalist: return .artsEvents
+        }
+    }
+
+    /// Directive calligraphique injectée dans le prompt IA Gemini pour adapter le geste au métier.
+    var aiPromptDirective: String {
+        switch self {
+        case .general: return ""
+        case .photographer: return "tailored for a fine-art photographer, airy gallery balance, delicate fine-nib stroke suited for photo watermarks"
+        case .filmmaker: return "tailored for a cinema director and videographer, bold dramatic sweeping flourish with theatrical elegance"
+        case .artDirector: return "tailored for a luxury creative and art director, high-fashion editorial rhythm and sculptural capitals"
+        case .architect: return "tailored for a contemporary architect, crisp disciplined slanted penmanship with razor-clean proportions"
+        case .realEstate: return "tailored for a luxury real estate advisor, prestigious confident estate-agency signature with polished underline"
+        case .lawyer: return "tailored for an attorney at law, authoritative classical fountain-pen calligraphy, dignified and timeless"
+        case .notary: return "tailored for a notary public, refined heritage script with stately measured flourish"
+        case .financialAdvisor: return "tailored for a private wealth and finance advisor, understated executive precision and restraint"
+        case .salesExec: return "tailored for a dynamic sales executive, energetic forward-leaning motion and decisive underline"
+        case .carDealer: return "tailored for a luxury automotive specialist, aerodynamic speed slant and sleek sporty sweep"
+        case .ceoFounder: return "tailored for a CEO and company founder, charismatic commanding stroke, minimal yet unmistakable"
+        case .consultant: return "tailored for a strategy consultant, smart modern cursive, sharp clarity and balanced cadence"
+        case .chef: return "tailored for a Michelin-level culinary chef, expressive artisanal hand with warm French bistro-gastronomy flair"
+        case .pastryChef: return "tailored for a master pastry chef and chocolatier, silky ribbon-like loops and refined Parisian grace"
+        case .sommelier: return "tailored for a sommelier and winemaker, classic vineyard-label calligraphy with aristocratic flourishes"
+        case .hospitality: return "tailored for a boutique hotelier and concierge, welcoming grand-palace stationery refinement"
+        case .florist: return "tailored for a botanical florist and floral designer, organic graceful curves with delicate petal-light hairlines"
+        case .jeweler: return "tailored for a haute joaillerie jeweler and watchmaker, ultra-fine diamond-engraved precision and poise"
+        case .fashionStylist: return "tailored for a couture fashion stylist, elongated runway silhouette strokes and Parisian chic"
+        case .hairBeauty: return "tailored for a beauty and hair salon studio, glamorous smooth sweeping signature with soft flow"
+        case .doctor: return "tailored for a medical specialist, clean reassuring legible script with calm professional restraint"
+        case .osteopath: return "tailored for a wellness practitioner and osteopath, fluid harmonious continuous line with gentle balance"
+        case .therapist: return "tailored for a therapist and coach, warm approachable organic handwriting, serene and open"
+        case .fitnessCoach: return "tailored for a performance and sports coach, bold kinetic forward slant with energetic brush finish"
+        case .developer: return "tailored for a software engineer and technologist, sleek minimalist mono-weight modern pen stroke"
+        case .startupFounder: return "tailored for a tech startup founder, contemporary crisp signature, fast confident rhythm without excess ornament"
+        case .researcher: return "tailored for an academic researcher and author, intellectual fountain-pen hand with classic legibility"
+        case .aiCyber: return "tailored for an AI and cybersecurity expert, razor-sharp futuristic minimalism with subtle geometric tension"
+        case .musician: return "tailored for a musician, composer or DJ, lyrical rhythmic flow with expressive musical sweep"
+        case .artistTattoo: return "tailored for a fine-art painter or tattoo artist, expressive ink-nib character and bold artistic signature flair"
+        case .eventPlanner: return "tailored for a luxury wedding and event planner, romantic sweeping stationery calligraphy"
+        case .writerJournalist: return "tailored for an author and journalist, literary classic fountain-pen book-signing signature"
+        }
+    }
+}
+
 struct CalligraphyStudioConfig: Codable, Equatable {
     var mode: CalligraphyStudioMode = .fonts
     var font: CalligraphyFontChoice = .herr
@@ -232,6 +316,25 @@ struct CalligraphyStudioConfig: Codable, Equatable {
     var drawnFilename: String? = nil
     var aiFilename: String? = nil
     var aiStyle: AISignatureStyle = .artlogo
+    var aiProfession: AIProfessionChoice = .general
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        mode = try c.decodeIfPresent(CalligraphyStudioMode.self, forKey: .mode) ?? .fonts
+        font = try c.decodeIfPresent(CalligraphyFontChoice.self, forKey: .font) ?? .herr
+        customText = try c.decodeIfPresent(String.self, forKey: .customText) ?? ""
+        flourish = try c.decodeIfPresent(CalligraphyFlourish.self, forKey: .flourish) ?? .sweep
+        sizePx = try c.decodeIfPresent(Double.self, forKey: .sizePx) ?? 46
+        angleDeg = try c.decodeIfPresent(Double.self, forKey: .angleDeg) ?? -1.5
+        inkHex = try c.decodeIfPresent(String.self, forKey: .inkHex) ?? "#c6362f"
+        appliedToMail = try c.decodeIfPresent(Bool.self, forKey: .appliedToMail) ?? false
+        drawnFilename = try c.decodeIfPresent(String.self, forKey: .drawnFilename)
+        aiFilename = try c.decodeIfPresent(String.self, forKey: .aiFilename)
+        aiStyle = try c.decodeIfPresent(AISignatureStyle.self, forKey: .aiStyle) ?? .artlogo
+        aiProfession = try c.decodeIfPresent(AIProfessionChoice.self, forKey: .aiProfession) ?? .general
+    }
 }
 
 enum PhotologoOrnament: String, CaseIterable, Codable, Identifiable {
@@ -495,22 +598,47 @@ enum TemplateCatalog {
         TemplateSpec(id: "horizontal-bar", category: .corporate, animated: false, defaultColor: "#0284c7", defaultFont: .sans),
         TemplateSpec(id: "advisory-card", category: .corporate, animated: false, defaultColor: "#b45309", defaultFont: .humanist),
         TemplateSpec(id: "executive-reply", category: .corporate, animated: false, defaultColor: "#334155", defaultFont: .sans),
-        // 12 Artistiques & Animés
-        TemplateSpec(id: "anim-calligraphy", category: .artistic, animated: true, defaultColor: "#c6362f", defaultFont: .sans),
-        TemplateSpec(id: "anim-logo-gleam", category: .artistic, animated: true, defaultColor: "#4f46e5", defaultFont: .sans),
-        TemplateSpec(id: "anim-banner-live", category: .artistic, animated: true, defaultColor: "#0f766e", defaultFont: .humanist),
-        TemplateSpec(id: "ui-card-figma", category: .artistic, animated: true, defaultColor: "#0369a1", defaultFont: .sans),
-        TemplateSpec(id: "artlogo-luxury", category: .artistic, animated: false, defaultColor: "#9a6b2f", defaultFont: .sans),
-        TemplateSpec(id: "photologo-centered", category: .artistic, animated: false, defaultColor: "#b45309", defaultFont: .editorial),
-        TemplateSpec(id: "seal-calligraphy", category: .artistic, animated: false, defaultColor: "#c6362f", defaultFont: .editorial),
-        TemplateSpec(id: "swiss-dark-brut", category: .artistic, animated: false, defaultColor: "#ea580c", defaultFont: .sans),
-        TemplateSpec(id: "bauhaus-grid", category: .artistic, animated: false, defaultColor: "#d97706", defaultFont: .sans),
-        TemplateSpec(id: "magazine-editorial", category: .artistic, animated: false, defaultColor: "#be185d", defaultFont: .editorial),
-        TemplateSpec(id: "neo-brutalist", category: .artistic, animated: false, defaultColor: "#7c3aed", defaultFont: .mono),
-        TemplateSpec(id: "color-spine-card", category: .artistic, animated: false, defaultColor: "#c6362f", defaultFont: .sans)
+        // 12 Design d'Auteur (concepts originaux : cinéma, photo, presse, billet, suisse, Bauhaus, terminal…)
+        TemplateSpec(id: "design-filmstrip", category: .artistic, animated: true, defaultColor: "#d97706", defaultFont: .mono),
+        TemplateSpec(id: "design-viewfinder", category: .artistic, animated: true, defaultColor: "#dc2626", defaultFont: .sans),
+        TemplateSpec(id: "design-magazine-cover", category: .artistic, animated: false, defaultColor: "#c6362f", defaultFont: .editorial),
+        TemplateSpec(id: "design-ticket", category: .artistic, animated: false, defaultColor: "#c2410c", defaultFont: .mono),
+        TemplateSpec(id: "design-clapperboard", category: .artistic, animated: true, defaultColor: "#eab308", defaultFont: .sans),
+        TemplateSpec(id: "design-contact-sheet", category: .artistic, animated: true, defaultColor: "#d97706", defaultFont: .sans),
+        TemplateSpec(id: "design-polaroid", category: .artistic, animated: false, defaultColor: "#2563eb", defaultFont: .sans),
+        TemplateSpec(id: "design-swiss-poster", category: .artistic, animated: false, defaultColor: "#dc2626", defaultFont: .sans),
+        TemplateSpec(id: "design-geometric", category: .artistic, animated: false, defaultColor: "#1d4ed8", defaultFont: .sans),
+        TemplateSpec(id: "design-monogram", category: .artistic, animated: false, defaultColor: "#a1824a", defaultFont: .editorial),
+        TemplateSpec(id: "design-paraphe", category: .artistic, animated: true, defaultColor: "#1e3a5f", defaultFont: .sans),
+        TemplateSpec(id: "design-terminal", category: .artistic, animated: false, defaultColor: "#22c55e", defaultFont: .mono),
+        // 8 Métiers d'Auteur (immobilier, gastronomie, automobile, fleuriste, avocat, architecte, audio, santé)
+        TemplateSpec(id: "pro-realestate", category: .trades, animated: false, defaultColor: "#b48a3e", defaultFont: .editorial),
+        TemplateSpec(id: "pro-chef", category: .trades, animated: false, defaultColor: "#9f2b2b", defaultFont: .editorial),
+        TemplateSpec(id: "pro-automotive", category: .trades, animated: false, defaultColor: "#e11d48", defaultFont: .sans),
+        TemplateSpec(id: "pro-florist", category: .trades, animated: false, defaultColor: "#2f6f4e", defaultFont: .editorial),
+        TemplateSpec(id: "pro-lawyer", category: .trades, animated: false, defaultColor: "#1e3a5f", defaultFont: .editorial),
+        TemplateSpec(id: "pro-architect", category: .trades, animated: false, defaultColor: "#2563eb", defaultFont: .mono),
+        TemplateSpec(id: "pro-audio", category: .trades, animated: true, defaultColor: "#7c3aed", defaultFont: .sans),
+        TemplateSpec(id: "pro-medical", category: .trades, animated: false, defaultColor: "#0d9488", defaultFont: .sans)
+    ]
+
+    private static let legacyAliases: [String: String] = [
+        "anim-calligraphy": "design-paraphe",
+        "anim-logo-gleam": "design-viewfinder",
+        "anim-banner-live": "design-filmstrip",
+        "ui-card-figma": "design-geometric",
+        "artlogo-luxury": "design-monogram",
+        "photologo-centered": "design-polaroid",
+        "seal-calligraphy": "design-paraphe",
+        "swiss-dark-brut": "design-swiss-poster",
+        "bauhaus-grid": "design-geometric",
+        "magazine-editorial": "design-magazine-cover",
+        "neo-brutalist": "design-terminal",
+        "color-spine-card": "design-ticket"
     ]
 
     static func byId(_ id: String) -> TemplateSpec {
-        all.first(where: { $0.id == id }) ?? all[0]
+        let resolved = legacyAliases[id] ?? id
+        return all.first(where: { $0.id == resolved }) ?? all[0]
     }
 }

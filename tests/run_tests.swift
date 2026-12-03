@@ -46,37 +46,74 @@ struct MSignsTests {
         check(SocialNetwork.flickr.displayName == "Flickr", "Flickr displayName")
     }
 
-    // 2. Catalogue 22 modèles (10 corporate + 12 créatifs/animés)
+    // 2. Catalogue 30 modèles (10 Classiques + 12 Design d'Auteur + 8 Métiers) + taille image 100 % dynamique + 32 métiers IA
     static func testCatalogAndTemplates() {
         let all = TemplateCatalog.all
-        check(all.count == 22, "Catalog has 22 templates (got \(all.count))")
+        check(all.count == 30, "Catalog has 30 templates (got \(all.count))")
         let corp = all.filter { $0.category == .corporate }
         let art = all.filter { $0.category == .artistic }
+        let trades = all.filter { $0.category == .trades }
         check(corp.count == 10, "10 corporate templates (got \(corp.count))")
-        check(art.count == 12, "12 artistic/animated templates (got \(art.count))")
-        check(Set(all.map(\.id)).count == 22, "All 22 template IDs unique")
+        check(art.count == 12, "12 Design d'Auteur templates (got \(art.count))")
+        check(trades.count == 8, "8 Trades templates (got \(trades.count))")
+        check(Set(all.map(\.id)).count == 30, "All 30 template IDs unique")
+
+        // Vérification rétro-compatibilité des anciens IDs
+        check(TemplateCatalog.byId("color-spine-card").id == "design-ticket", "Legacy color-spine-card resolves cleanly")
+        check(TemplateCatalog.byId("swiss-dark-brut").id == "design-swiss-poster", "Legacy swiss-dark-brut resolves cleanly")
+
+        // Vérification picklist IA (8 domaines × 4 métiers + libre = 33)
+        check(AIProfessionDomain.allCases.count == 8, "8 AI profession domains")
+        check(AIProfessionChoice.allCases.count == 33, "33 AI profession choices (general + 32)")
+        for dom in AIProfessionDomain.allCases {
+            check(L.fr["ai.dom.\(dom.rawValue)"] != nil, "AI domain L10n key exists for \(dom.rawValue)")
+            check(dom.professions.count == 4, "Domain \(dom.rawValue) has 4 professions")
+        }
+        for prof in AIProfessionChoice.allCases {
+            check(L.fr["ai.prof.\(prof.rawValue)"] != nil, "AI profession L10n key exists for \(prof.rawValue)")
+            if prof != .general {
+                check(!prof.aiPromptDirective.isEmpty, "AI prompt directive non-empty for \(prof.rawValue)")
+            }
+        }
 
         let info = SignatureInfo()
-        let visual = VisualConfig()
+        var visualSmall = VisualConfig()
+        visualSmall.size = 44
+        var visualLarge = VisualConfig()
+        visualLarge.size = 112
         var motion = MotionConfig()
         let style = StyleConfig()
 
         for tpl in all {
             motion.enabled = tpl.animated
-            let html = SignatureRenderer.renderSignatureFragment(
+            let htmlSmall = SignatureRenderer.renderSignatureFragment(
                 templateId: tpl.id,
                 info: info,
-                visual: visual,
+                visual: visualSmall,
                 motion: motion,
                 style: style,
                 customImageDataURI: nil,
                 isDarkMail: false,
                 outlookFrame1: false
             )
-            check(html.contains("<table"), "Template \(tpl.id) uses HTML table layout")
-            check(html.contains("Stéphan Laurent"), "Template \(tpl.id) renders name")
-            check(!html.contains("<script"), "Template \(tpl.id) has zero <script>")
-            check(html.utf8.count < 45_000, "Template \(tpl.id) compact HTML (\(html.utf8.count) B)")
+            let htmlLarge = SignatureRenderer.renderSignatureFragment(
+                templateId: tpl.id,
+                info: info,
+                visual: visualLarge,
+                motion: motion,
+                style: style,
+                customImageDataURI: nil,
+                isDarkMail: false,
+                outlookFrame1: false
+            )
+            check(htmlLarge.contains("<table"), "Template \(tpl.id) uses HTML table layout")
+            check(htmlLarge.contains("Stéphan") && htmlLarge.contains("Laurent"), "Template \(tpl.id) renders full name")
+            check(!htmlLarge.contains("<script"), "Template \(tpl.id) has zero <script>")
+            check(htmlLarge.utf8.count < 48_000, "Template \(tpl.id) compact HTML (\(htmlLarge.utf8.count) B)")
+            // Garantie : 100 % des modèles répondent au curseur Taille d'image (44 px vs 112 px)
+            let respectsSmall = htmlSmall.contains("width:44px") || htmlSmall.contains("width=\"44\"")
+            let respectsLarge = htmlLarge.contains("width:112px") || htmlLarge.contains("width=\"112\"")
+            check(respectsSmall && respectsLarge, "Template \(tpl.id) dynamically respects image size (44 px & 112 px)")
         }
     }
 

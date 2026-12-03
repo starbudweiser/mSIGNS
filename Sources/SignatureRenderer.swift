@@ -93,6 +93,8 @@ enum SignatureRenderer {
             customImageDataURI: customImageDataURI,
             isDarkMail: isDarkMail,
             outlookFrame1: outlookFrame1,
+            calligraphyDataURI: calligraphyDataURI,
+            calligraphyHeightPx: calligraphyHeightPx,
             addons: addons
         )
         let mw = max(320, min(640, style.maxWidth))
@@ -105,7 +107,8 @@ enum SignatureRenderer {
         if addons.signoffEnabled, !addons.signoffText.trimmingCharacters(in: .whitespaces).isEmpty {
             topParts += "<div style=\"font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:\(muted);margin-bottom:4px;\">\(escapeHTML(addons.signoffText))</div>"
         }
-        if let calURI = calligraphyDataURI, !calURI.isEmpty {
+        // Le modèle Paraphe intègre déjà la calligraphie en point focal (évite le doublon au-dessus)
+        if templateId != "design-paraphe", let calURI = calligraphyDataURI, !calURI.isEmpty {
             let h = max(30, min(110, calligraphyHeightPx))
             let alt = escapeHTML(info.name.isEmpty ? "Signature" : info.name)
             topParts += "<div style=\"margin-bottom:8px;\"><img src=\"\(calURI)\" alt=\"\(alt)\" height=\"\(h)\" style=\"display:block;height:\(h)px;width:auto;max-width:100%;border:0;\"></div>"
@@ -167,8 +170,11 @@ enum SignatureRenderer {
         customImageDataURI: String?,
         isDarkMail: Bool,
         outlookFrame1: Bool,
+        calligraphyDataURI: String?,
+        calligraphyHeightPx: Int,
         addons: AddonsConfig
     ) -> String {
+        let resolvedId = TemplateCatalog.byId(templateId).id
         let c = sanitizeHex(style.colorHex)
         let mw = max(320, min(640, style.maxWidth))
         let ff = style.font.cssStack
@@ -207,10 +213,21 @@ enum SignatureRenderer {
             ? "<div style=\"margin-top:10px;padding-top:7px;border-top:1px solid \(border);font-size:10px;line-height:1.4;color:\(subtle);\">\(escapeHTML(legalText))</div>"
             : ""
         let socialHtml = buildSocialHTML(style: style, color: c, center: false, shape: addons.socialShape)
+        // Zéro overrideSize bloquant : tous les modèles respectent désormais le curseur Taille (visual.size) !
+        let visSize = max(40, min(124, Int(visual.size.rounded())))
         let visHtml = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: nil, forceDarkBg: isDarkMail, allowShimmer: animOn)
-        let liveDot = animOn
-            ? "<span class=\"sig-live-dot\" style=\"background:#30d158;\"></span>"
-            : "<span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#30d158;vertical-align:middle;margin-right:5px;\"></span>"
+        let visDarkHtml = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: nil, forceDarkBg: true, allowShimmer: animOn)
+        let visRawSrc = visualImageSource(info: info, visual: visual, style: style, customURI: customImageDataURI)
+        let visZoomStr = String(format: "%.2f", visual.zoomPercent / 100.0)
+        let visFit = visual.type == .logo ? "contain" : "cover"
+        let visFilter: String = {
+            switch visual.filter {
+            case .none: return ""
+            case .bw: return "filter:grayscale(100%) contrast(1.08);"
+            case .warm: return "filter:sepia(28%) saturate(1.12);"
+            case .crisp: return "filter:contrast(1.16) saturate(1.08);"
+            }
+        }()
 
         let eName = escapeHTML(info.name)
         let eRole = escapeHTML(info.role)
@@ -222,120 +239,76 @@ enum SignatureRenderer {
         let fullLocation = [info.address, info.city]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            .joined(separator: ", ")
+            .joined(separator: " | ")
         let eCity = escapeHTML(fullLocation)
         let eTagline = escapeHTML(info.tagline)
+        let eInitials = escapeHTML(initials(of: info.name))
+        let roleCompanyLine = [eRole, eCompany].filter { !$0.isEmpty }.joined(separator: " &middot; ")
+        let (firstNameRaw, lastNameRaw) = splitFirstAndLastName(info.name)
+        let eFirst = escapeHTML(firstNameRaw)
+        let eLast = escapeHTML(lastNameRaw)
 
-        switch templateId {
-        case "anim-calligraphy":
-            let vSmall = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: min(62, Int(visual.size)), forceDarkBg: isDarkMail, allowShimmer: animOn)
+        switch resolvedId {
+
+        // =========================================================================
+        // 10 MODÈLES CLASSIQUES (Corporate) — tous respectent désormais visual.size
+        // =========================================================================
+
+        case "exec-minimal":
+            let badge = "<img src=\"\(demoLogoDataURI(accent: c))\" alt=\"\(eCompany)\" width=\"34\" height=\"34\" style=\"display:block;width:34px;height:34px;\">"
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr>
-                \(vSmall.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:15px;\">\(vSmall)</td>")
+                \(visHtml.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:14px;\">\(visHtml)</td>")
                 <td valign="top">
-                  <div style="margin-bottom:3px;">\(buildCalligraphySVG(color: c, width: 188, style: style, motion: motion, animated: animOn))</div>
-                  <div style="font-size:15px;font-weight:700;letter-spacing:.02em;color:\(ink);">\(eName)</div>
-                  <div style="font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:\(c);margin-top:2px;">\(eRole) &middot; \(eCompany)</div>
-                  <div style="border-top:\(sepStyle);margin:\(pad - 2)px 0;"></div>
-                  <div style="font-size:12px;color:\(muted);line-height:1.6;">
-                    <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>
-                  </div>
+                  <div style="font-size:17px;font-weight:700;letter-spacing:-.01em;color:\(ink);">\(eName)</div>
+                  <div style="font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:\(c);margin-top:3px;">\(roleCompanyLine)</div>
+                  <div style="border-top:\(sepStyle);margin:\(pad)px 0;"></div>
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                    <td valign="middle" style="font-size:12px;color:\(muted);line-height:1.6;">
+                      <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
+                      <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                    </td>
+                    <td valign="middle" align="right" width="44">\(badge)</td>
+                  </tr></table>
                   \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
                 </td>
               </tr>
             </table>
             """
 
-        case "anim-logo-gleam":
-            let vGleam = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: 64, forceDarkBg: isDarkMail, allowShimmer: animOn)
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;background:\(cardBg);border:1px solid \(border);border-radius:12px;">
-              <tr><td style="padding:\(pad + 3)px \(pad + 5)px;">
-                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(vGleam.isEmpty ? "" : "<td valign=\"middle\" width=\"78\" style=\"padding-right:14px;\">\(vGleam)</td>")
-                  <td valign="middle">
-                    <div style="font-size:16.5px;font-weight:700;color:\(ink);">\(eName)</div>
-                    <div style="font-size:12px;color:\(c);font-weight:600;margin-top:2px;">\(eRole) &mdash; \(eCompany)</div>
-                    <div style="font-size:11.5px;color:\(muted);margin-top:5px;">\(eEmail) &nbsp;&middot;&nbsp; \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(ink);text-decoration:none;font-weight:600;">\(eWeb)</a></div>
-                    \(socialHtml)
-                  </td>
-                </tr></table>
-                \(ctaHtml)\(bannerHtml)\(legalHtml)
-              </td></tr>
-            </table>
-            """
-
-        case "anim-banner-live":
-            let vMid = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: 56, forceDarkBg: isDarkMail, allowShimmer: animOn)
-            let dynBanner = buildBannerHTML(info: info, color: c, isDarkMail: isDarkMail, style: style, motion: motion, forceDyn: true, outlookFrame1: outlookFrame1)
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
-              <tr><td>
-                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(vMid.isEmpty ? "" : "<td valign=\"middle\" style=\"padding-right:13px;\">\(vMid)</td>")
-                  <td valign="middle">
-                    <div style="font-size:16px;font-weight:700;color:\(ink);">\(eName)</div>
-                    <div style="font-size:12px;color:\(muted);margin-top:1px;">\(eRole) &mdash; <strong style="color:\(c);">\(eCompany)</strong></div>
-                    <div style="font-size:11.5px;color:\(muted);margin-top:4px;">\(eEmail) &nbsp;&middot;&nbsp; \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a></div>
-                  </td>
-                </tr></table>
-                \(dynBanner)\(socialHtml)\(ctaHtml)\(legalHtml)
-              </td></tr>
-            </table>
-            """
-
-        case "exec-minimal":
-            let badge = "<img src=\"\(demoLogoDataURI(accent: c))\" alt=\"\(eCompany)\" width=\"34\" height=\"34\" style=\"display:block;width:34px;height:34px;\">"
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
-              <tr><td>
-                <div style="font-size:17px;font-weight:700;letter-spacing:-.01em;color:\(ink);">\(eName)</div>
-                <div style="font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:\(c);margin-top:3px;">\(eRole) &middot; \(eCompany)</div>
-                <div style="border-top:\(sepStyle);margin:\(pad)px 0;"></div>
-                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  <td valign="middle" style="font-size:12px;color:\(muted);line-height:1.6;">
-                    <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
-                    <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a> &nbsp;&middot;&nbsp; \(eCity)
-                  </td>
-                  <td valign="middle" align="right" width="44">\(badge)</td>
-                </tr></table>
-                \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
-              </td></tr>
-            </table>
-            """
-
         case "finance-matrix":
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
-              <tr><td>
-                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  <td valign="bottom">
-                    <div style="font-size:17px;font-weight:700;color:\(ink);">\(eName)</div>
-                    <div style="font-size:12px;color:\(muted);margin-top:2px;">\(eRole)</div>
-                  </td>
-                  <td valign="bottom" align="right">
-                    <span style="display:inline-block;padding:4px 10px;border:1.5px solid \(c);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:\(c);">\(eCompany)</span>
-                  </td>
-                </tr></table>
-                <div style="border-top:3px double \(c);margin:\(pad)px 0;"></div>
-                <table cellpadding="0" cellspacing="0" border="0" style="font-size:11.5px;color:\(muted);line-height:1.65;">
-                  <tr><td style="padding-right:18px;"><strong style="color:\(c);">T</strong> &nbsp;\(ePhone)</td><td><strong style="color:\(c);">E</strong> &nbsp;<a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a></td></tr>
-                  <tr><td style="padding-right:18px;"><strong style="color:\(c);">W</strong> &nbsp;<a href="\(eWebHref)" style="color:\(ink);text-decoration:none;">\(eWeb)</a></td><td><strong style="color:\(c);">L</strong> &nbsp;\(eCity)</td></tr>
-                </table>
-                \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
-              </td></tr>
+              <tr>
+                \(visHtml.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:14px;\">\(visHtml)</td>")
+                <td valign="top">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                    <td valign="bottom">
+                      <div style="font-size:17px;font-weight:700;color:\(ink);">\(eName)</div>
+                      <div style="font-size:12px;color:\(muted);margin-top:2px;">\(eRole)</div>
+                    </td>
+                    \(eCompany.isEmpty ? "" : "<td valign=\"bottom\" align=\"right\"><span style=\"display:inline-block;padding:4px 10px;border:1.5px solid \(c);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:\(c);\">\(eCompany)</span></td>")
+                  </tr></table>
+                  <div style="border-top:3px double \(c);margin:\(pad)px 0;"></div>
+                  <table cellpadding="0" cellspacing="0" border="0" style="font-size:11.5px;color:\(muted);line-height:1.65;">
+                    <tr><td style="padding-right:18px;"><strong style="color:\(c);">T</strong> &nbsp;\(ePhone)</td><td><strong style="color:\(c);">E</strong> &nbsp;<a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a></td></tr>
+                    <tr><td style="padding-right:18px;"><strong style="color:\(c);">W</strong> &nbsp;<a href="\(eWebHref)" style="color:\(ink);text-decoration:none;">\(eWeb)</a></td><td><strong style="color:\(c);">L</strong> &nbsp;\(eCity)</td></tr>
+                  </table>
+                  \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
+                </td>
+              </tr>
             </table>
             """
 
         case "duo-photo-logo":
-            let colW = Int(visual.size) + 16
+            let colW = visSize + 18
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr>
                 <td valign="top" align="center" width="\(colW)" style="padding-right:14px;">
                   \(visHtml)
-                  <div style="margin-top:7px;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:\(c);">\(eCompany)</div>
+                  \(eCompany.isEmpty ? "" : "<div style=\"margin-top:7px;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:\(c);\">\(eCompany)</div>")
                 </td>
                 <td valign="top" style="border-left:\(sepStyle);padding-left:15px;">
                   <div style="font-size:16px;font-weight:700;color:\(ink);">\(eName)</div>
@@ -360,13 +333,13 @@ enum SignatureRenderer {
                 \(visHtml.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:14px;\">\(visHtml)</td>")
                 <td valign="top">
                   <div style="font-size:16px;font-weight:700;color:\(ink);">\(eName)</div>
-                  <div style="font-size:12px;color:\(muted);margin-top:1px;">\(eRole) &mdash; <strong style="color:\(c);">\(eCompany)</strong></div>
+                  <div style="font-size:12px;color:\(muted);margin-top:1px;">\(eRole)\(eCompany.isEmpty ? "" : " &mdash; <strong style=\"color:\(c);\">\(eCompany)</strong>")</div>
                   <div style="border-top:\(sepStyle);margin:\(pad - 2)px 0;"></div>
                   <div style="font-size:12px;color:\(muted);line-height:1.55;">
                     <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>
                   </div>
                   \(socialHtml)\(ctaHtml)
-                  <div style="margin-top:10px;padding:7px 11px;border-radius:6px;background:\(promoBg);border:1px solid \(c)44;font-size:11.5px;color:\(ink);font-weight:500;">\(promoTxt) &rarr;</div>
+                  \(promoTxt.isEmpty ? "" : "<div style=\"margin-top:10px;padding:7px 11px;border-radius:6px;background:\(promoBg);border:1px solid \(c)44;font-size:11.5px;color:\(ink);font-weight:500;\">\(promoTxt) &rarr;</div>")
                   \(legalHtml)
                 </td>
               </tr>
@@ -378,25 +351,29 @@ enum SignatureRenderer {
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr><td>
                 <div style="border-top:2px solid \(c);margin-bottom:\(pad - 2)px;"></div>
-                <div style="font-size:18px;font-weight:700;letter-spacing:.02em;color:\(ink);">\(eName)</div>
-                <div style="font-size:12px;font-style:italic;color:\(muted);margin-top:2px;">\(eRole) &mdash; <span style="font-style:normal;font-weight:700;color:\(c);">\(eCompany)</span></div>
-                <div style="margin-top:\(pad - 2)px;font-size:12px;color:\(muted);line-height:1.6;">
-                  \(eEmail) &nbsp;|&nbsp; \(ePhone) &nbsp;|&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a> &nbsp;|&nbsp; \(eCity)
-                </div>
-                \(socialHtml)\(ctaHtml)\(bannerHtml)
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(visHtml.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:14px;\">\(visHtml)</td>")
+                  <td valign="top">
+                    <div style="font-size:18px;font-weight:700;letter-spacing:.02em;color:\(ink);">\(eName)</div>
+                    <div style="font-size:12px;font-style:italic;color:\(muted);margin-top:2px;">\(eRole)\(eCompany.isEmpty ? "" : " &mdash; <span style=\"font-style:normal;font-weight:700;color:\(c);\">\(eCompany)</span>")</div>
+                    <div style="margin-top:\(pad - 2)px;font-size:12px;color:\(muted);line-height:1.6;">
+                      \(eEmail) &nbsp;|&nbsp; \(ePhone) &nbsp;|&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;|&nbsp; \(eCity)")
+                    </div>
+                    \(socialHtml)\(ctaHtml)\(bannerHtml)
+                  </td>
+                </tr></table>
                 <div style="margin-top:10px;padding-top:7px;border-top:1px solid \(border);font-size:10px;line-height:1.4;color:\(subtle);">\(escapeHTML(L.t("prev.legal.counsel")))</div>
               </td></tr>
             </table>
             """
 
         case "tech-split":
-            let vSplit = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: min(54, Int(visual.size)), forceDarkBg: isDarkMail, allowShimmer: animOn)
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr>
                 <td valign="top" width="52%" style="padding-right:16px;border-right:\(sepStyle);">
                   <table cellpadding="0" cellspacing="0" border="0"><tr>
-                    \(vSplit.isEmpty ? "" : "<td valign=\"middle\" style=\"padding-right:11px;\">\(vSplit)</td>")
+                    \(visHtml.isEmpty ? "" : "<td valign=\"middle\" style=\"padding-right:11px;\">\(visHtml)</td>")
                     <td valign="middle">
                       <div style="font-size:15.5px;font-weight:700;color:\(ink);">\(eName)</div>
                       <div style="font-size:11.5px;color:\(c);font-weight:600;margin-top:2px;">\(eCompany)</div>
@@ -417,12 +394,11 @@ enum SignatureRenderer {
             """
 
         case "horizontal-bar":
-            let vSmall = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: 44, forceDarkBg: isDarkMail, allowShimmer: animOn)
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr><td>
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(vSmall.isEmpty ? "" : "<td valign=\"middle\" width=\"54\" style=\"padding-right:10px;\">\(vSmall)</td>")
+                  \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 12)\" style=\"padding-right:10px;\">\(visHtml)</td>")
                   <td valign="middle">
                     <div style="font-size:15px;font-weight:700;color:\(ink);">\(eName)</div>
                     <div style="font-size:11.5px;color:\(muted);">\(eRole)</div>
@@ -439,16 +415,15 @@ enum SignatureRenderer {
             """
 
         case "advisory-card":
-            let vLarge = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: max(66, Int(visual.size)), forceDarkBg: isDarkMail, allowShimmer: animOn)
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;background:\(cardBg);border:1px solid \(border);border-radius:10px;">
               <tr><td style="padding:\(pad + 2)px \(pad + 4)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(vLarge.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:14px;\">\(vLarge)</td>")
+                  \(visHtml.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:14px;\">\(visHtml)</td>")
                   <td valign="top">
                     <div style="font-size:16.5px;font-weight:700;color:\(ink);">\(eName)</div>
                     <div style="font-size:12px;color:\(c);font-weight:600;margin-top:2px;">\(eRole)</div>
-                    <div style="font-size:11.5px;color:\(muted);margin-top:2px;">\(eCompany) &mdash; \(eCity)</div>
+                    <div style="font-size:11.5px;color:\(muted);margin-top:2px;">\([eCompany, eCity].filter { !$0.isEmpty }.joined(separator: " &mdash; "))</div>
                     <div style="border-top:\(sepStyle);margin:\(pad - 2)px 0;"></div>
                     <div style="font-size:12px;color:\(muted);line-height:1.6;">
                       <strong style="color:\(ink);">\(ePhone)</strong> &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a><br>
@@ -465,212 +440,710 @@ enum SignatureRenderer {
         case "executive-reply":
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
-              <tr><td>
-                <div style="font-size:14.5px;color:\(ink);"><strong>\(eName)</strong> <span style="color:\(muted);font-weight:400;">&mdash; \(eRole), <strong style="color:\(c);">\(eCompany)</strong></span></div>
-                <div style="width:36px;height:2px;background:\(c);margin:7px 0;"></div>
-                <div style="font-size:11.5px;color:\(muted);">
-                  <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>
-                </div>
-                \(legalHtml)
-              </td></tr>
-            </table>
-            """
-
-        case "artlogo-luxury":
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
-              <tr><td>
-                <div style="margin-bottom:4px;">\(buildCalligraphySVG(color: c, width: 195, style: style, motion: motion, animated: animOn))</div>
-                <div style="font-size:14px;font-weight:700;letter-spacing:.04em;color:\(ink);">\(eName)</div>
-                <div style="font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:\(muted);margin-top:3px;">\(eRole) &middot; \(eCompany)</div>
-                <div style="width:48px;border-top:\(sepStyle);margin:\(pad)px 0;"></div>
-                <div style="font-size:11.5px;color:\(muted);line-height:1.6;">
-                  <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a> &nbsp;&bull;&nbsp; \(ePhone) &nbsp;&bull;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>
-                </div>
-                \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
-              </td></tr>
-            </table>
-            """
-
-        case "photologo-centered":
-            let vCenter = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: min(54, Int(visual.size)), forceDarkBg: isDarkMail, allowShimmer: animOn)
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" align="center" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;text-align:center;">
-              <tr><td align="center" style="padding:4px 12px;">
-                \(vCenter.isEmpty ? "" : "<div style=\"margin-bottom:8px;\">\(vCenter)</div>")
-                <div>\(buildCalligraphySVG(color: c, width: 180, style: style, motion: motion, animated: animOn))</div>
-                <div style="font-size:15px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;color:\(ink);margin-top:4px;">\(eName)</div>
-                <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:\(muted);margin-top:3px;">\(eRole)</div>
-                <div style="width:42px;height:1.5px;background:\(c);margin:10px auto;"></div>
-                <div style="font-size:11.5px;color:\(muted);line-height:1.6;">\(eEmail) &nbsp;|&nbsp; \(ePhone) &nbsp;|&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a></div>
-                \(eTagline.isEmpty ? "" : "<div style=\"margin-top:5px;font-size:11px;font-style:italic;color:\(subtle);\">\(eTagline)</div>")
-                \(buildSocialHTML(style: style, color: c, center: true))\(ctaHtml)\(bannerHtml)\(legalHtml)
-              </td></tr>
-            </table>
-            """
-
-        case "seal-calligraphy":
-            let shim = (animOn && motion.logo == .shimmer) ? "sig-shimmer-wrap" : ""
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr>
-                <td valign="top" width="58" style="padding-right:14px;">
-                  <div class="\(shim)" style="width:44px;padding:10px 0;border-radius:5px;background:\(c);color:#ffffff;text-align:center;font-weight:800;font-size:14px;letter-spacing:.08em;">\(escapeHTML(initials(of: info.company.isEmpty ? info.name : info.company)))</div>
-                  <div style="margin-top:6px;font-size:8.5px;text-align:center;letter-spacing:.14em;text-transform:uppercase;color:\(muted);">SCEAU</div>
-                </td>
-                <td valign="top" style="border-left:\(sepStyle);padding-left:15px;">
-                  <div style="margin-bottom:4px;">\(buildCalligraphySVG(color: c, width: 146, style: style, motion: motion, animated: animOn))</div>
-                  <div style="font-size:16px;font-weight:700;color:\(ink);">\(eName)</div>
-                  <div style="font-size:12px;color:\(muted);margin-top:2px;">\(eRole) &middot; <strong style="color:\(c);">\(eCompany)</strong></div>
-                  <div style="margin-top:\(pad - 2)px;font-size:12px;color:\(muted);line-height:1.55;">
-                    \(eEmail) &nbsp;&bull;&nbsp; \(ePhone)<br>
-                    <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a> &nbsp;&bull;&nbsp; \(eCity)
+                \(visHtml.isEmpty ? "" : "<td valign=\"middle\" style=\"padding-right:12px;\">\(visHtml)</td>")
+                <td valign="middle">
+                  <div style="font-size:14.5px;color:\(ink);"><strong>\(eName)</strong> <span style="color:\(muted);font-weight:400;">&mdash; \(eRole)\(eCompany.isEmpty ? "" : ", <strong style=\"color:\(c);\">\(eCompany)</strong>")</span></div>
+                  <div style="width:36px;height:2px;background:\(c);margin:7px 0;"></div>
+                  <div style="font-size:11.5px;color:\(muted);">
+                    <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>
                   </div>
-                  \(eTagline.isEmpty ? "" : "<div style=\"margin-top:5px;font-size:11.5px;font-style:italic;color:\(subtle);\">« \(eTagline) »</div>")
-                  \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
+                  \(legalHtml)
                 </td>
               </tr>
             </table>
             """
 
-        case "swiss-dark-brut":
-            let vDark = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: min(64, Int(visual.size)), forceDarkBg: true, allowShimmer: animOn)
+        // =========================================================================
+        // 12 MODÈLES DESIGN D'AUTEUR (concepts originaux haute tenue)
+        // =========================================================================
+
+        case "design-filmstrip":
+            let sprocket = filmSprocketSVGURI()
+            let socAmber = buildCircleSocials(style: style, bgHex: c, fgHex: "#141416", vertical: false)
+            let tcCls = animOn ? " sig-rec-blink" : ""
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:#e5e7eb;background:#141418;max-width:\(mw)px;width:100%;border-top:3px solid \(c);border-collapse:collapse;">
-              <tr><td style="padding:\(pad + 5)px \(pad + 7)px;">
-                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(vDark.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:15px;\">\(vDark)</td>")
-                  <td valign="top">
-                    <div style="font-size:17px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;color:#ffffff;">\(eName)</div>
-                    <div style="font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9ca3af;margin-top:3px;">\(eRole) &bull; \(eCompany)</div>
-                    <div style="border-top:1px solid #2d2e36;margin:\(pad)px 0;"></div>
-                    <div style="font-size:12px;color:#d1d5db;line-height:1.6;">
-                      <span style="color:#9ca3af;">T:</span> \(ePhone) &nbsp;&nbsp; <span style="color:#9ca3af;">E:</span> <a href="mailto:\(eEmail)" style="color:#ffffff;text-decoration:none;">\(eEmail)</a><br>
-                      <span style="color:#9ca3af;">W:</span> <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a> &nbsp;&nbsp; <span style="color:#9ca3af;">L:</span> \(eCity)
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:#111113;color:#f4f4f5;border-collapse:collapse;border-radius:4px;overflow:hidden;">
+              <tr><td colspan="2" style="height:14px;line-height:0;background:#111113;"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;"></td></tr>
+              <tr>
+                \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 24)\" style=\"padding:12px 0 10px 14px;\">\(visDarkHtml)</td>")
+                <td valign="middle" style="padding:12px 16px 10px 14px;">
+                  <div style="font-size:17px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#ffffff;">\(eName)</div>
+                  <div style="font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:\(c);margin-top:3px;">\(eRole)</div>
+                  <div style="margin-top:8px;font-size:11px;color:#e4e4e7;line-height:1.65;">
+                    \(ePhone.isEmpty ? "" : "<div><strong style=\"color:\(c);font-family:Menlo,monospace;\">M</strong> &nbsp;\(ePhone)</div>")
+                    \(eEmail.isEmpty ? "" : "<div><strong style=\"color:\(c);font-family:Menlo,monospace;\">E</strong> &nbsp;<a href=\"mailto:\(eEmail)\" style=\"color:#ffffff;text-decoration:none;\">\(eEmail)</a></div>")
+                    \(eWeb.isEmpty ? "" : "<div><strong style=\"color:\(c);font-family:Menlo,monospace;\">W</strong> &nbsp;<a href=\"\(eWebHref)\" style=\"color:#ffffff;text-decoration:none;\">\(eWeb)</a></div>")
+                    \(eCity.isEmpty ? "" : "<div><strong style=\"color:\(c);font-family:Menlo,monospace;\">A</strong> &nbsp;\(eCity)</div>")
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding:4px 14px 8px;">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                    <td valign="middle" style="font-family:Menlo,Consolas,monospace;font-size:10px;letter-spacing:.08em;color:\(c);">
+                      <span class="\(tcCls)">&#9654;</span> 00:12:06:24 &nbsp;&nbsp; 24 fps &nbsp;&nbsp; REEL 01
+                    </td>
+                    <td valign="middle" align="right">\(socAmber)</td>
+                  </tr></table>
+                </td>
+              </tr>
+              <tr><td colspan="2" style="height:14px;line-height:0;background:#111113;"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;"></td></tr>
+            </table>\(ctaHtml)\(bannerHtml)\(legalHtml)
+            """
+
+        case "design-viewfinder":
+            let vfInk = isDarkMail ? "#f3f4f6" : "#18181b"
+            let vfCorner = isDarkMail ? "#d4d4d8" : "#18181b"
+            let vfMuted = isDarkMail ? "#a1a1aa" : "#52525b"
+            let socVert = buildCircleSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: true)
+            let recCls = animOn ? " sig-rec-blink" : ""
+            let vfBoxH = visual.shape == .portrait ? Int((Double(visSize) * 1.2).rounded()) : visSize
+            let vfFrame: String = visual.type == .none ? "" : """
+            <td valign="middle" width="\(visSize + 24)" style="padding-right:16px;">
+              <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                <tr>
+                  <td width="10" height="10" style="border-top:2px solid \(vfCorner);border-left:2px solid \(vfCorner);font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td style="font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td width="10" height="10" style="border-top:2px solid \(vfCorner);border-right:2px solid \(vfCorner);font-size:1px;line-height:1px;">&nbsp;</td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td style="padding:2px;position:relative;">
+                    <div style="position:relative;width:\(visSize)px;height:\(vfBoxH)px;overflow:hidden;">
+                      <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(vfBoxH)" style="display:block;width:\(visSize)px;height:\(vfBoxH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)border:1.5px solid \(c);box-sizing:border-box;">
+                      <div style="position:absolute;top:4px;left:4px;background:\(c);color:#ffffff;font-family:Menlo,monospace;font-size:8px;font-weight:700;padding:1px 4px;border-radius:2px;line-height:1.2;"><span class="\(recCls)">&#9679;</span> REC</div>
                     </div>
-                    \(buildSocialHTML(style: style, color: c, center: false))\(ctaHtml)
+                  </td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td width="10" height="10" style="border-bottom:2px solid \(vfCorner);border-left:2px solid \(vfCorner);font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td style="font-size:1px;line-height:1px;">&nbsp;</td>
+                  <td width="10" height="10" style="border-bottom:2px solid \(vfCorner);border-right:2px solid \(vfCorner);font-size:1px;line-height:1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(vfInk);max-width:\(mw)px;width:100%;border-collapse:collapse;">
+              <tr>
+                \(vfFrame)
+                <td valign="middle">
+                  <div style="font-size:17.5px;font-weight:700;letter-spacing:-.01em;color:\(vfInk);">\(eName)</div>
+                  <div style="font-size:11.5px;font-weight:600;color:\(c);margin-top:2px;">\(eRole)</div>
+                  <div style="margin-top:7px;font-size:11.5px;color:\(vfMuted);line-height:1.6;">
+                    \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
+                    \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(vfInk);text-decoration:none;\">\(eEmail)</a></div>")
+                    \(eWeb.isEmpty ? "" : "<div><a href=\"\(eWebHref)\" style=\"color:\(vfInk);text-decoration:none;\">\(eWeb)</a></div>")
+                    \(eCity.isEmpty ? "" : "<div>\(eCity)</div>")
+                  </div>
+                  <div style="margin-top:9px;font-family:Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.08em;color:#9ca3af;">f/2.8 &nbsp;&nbsp; 1/50 &nbsp;&nbsp; ISO 400 &nbsp;&nbsp; 35 mm</div>
+                  \(ctaHtml)\(bannerHtml)
+                </td>
+                \(socVert.isEmpty ? "" : "<td valign=\"middle\" align=\"right\" width=\"30\" style=\"padding-left:10px;\">\(socVert)</td>")
+              </tr>
+            </table>\(legalHtml)
+            """
+
+        case "design-magazine-cover":
+            let socDark = buildCircleSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: false)
+            let magPicH = Int((Double(visSize) * 1.18).rounded())
+            let magPic: String = visual.type == .none ? "" : """
+            <td valign="top" width="\(visSize + 18)" style="padding-right:15px;">
+              <div style="width:\(visSize)px;height:\(magPicH)px;border:2px solid \(c);border-radius:4px;overflow:hidden;background:#f4f4f5;">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(magPicH)" style="display:block;width:\(visSize)px;height:\(magPicH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+              </div>
+            </td>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
+              <tr><td style="padding-bottom:6px;">
+                <div style="font-size:32px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:\(ink);line-height:1.05;">\(eLast)</div>
+              </td></tr>
+              <tr><td style="border-top:1.5px solid \(ink);border-bottom:1px solid \(ink);padding:4px 0;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  <td style="font-family:-apple-system,sans-serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:\(ink);">\(eFirst)</td>
+                  <td align="right" style="font-family:Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;color:\(c);">N&deg; 01</td>
+                </tr></table>
+              </td></tr>
+              <tr><td style="padding-top:11px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(magPic)
+                  <td valign="top">
+                    <div style="font-size:15px;font-weight:400;color:\(c);margin-bottom:7px;">\(eRole)</div>
+                    <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(muted);line-height:1.68;">
+                      \(ePhone.isEmpty ? "" : "<div><strong style=\"color:\(ink);\">M</strong> &nbsp;\(ePhone)</div>")
+                      \(eEmail.isEmpty ? "" : "<div><strong style=\"color:\(ink);\">E</strong> &nbsp;<a href=\"mailto:\(eEmail)\" style=\"color:\(ink);text-decoration:none;\">\(eEmail)</a></div>")
+                      \(eWeb.isEmpty ? "" : "<div><strong style=\"color:\(ink);\">W</strong> &nbsp;<a href=\"\(eWebHref)\" style=\"color:\(ink);text-decoration:none;\">\(eWeb)</a></div>")
+                      \(eCity.isEmpty ? "" : "<div><strong style=\"color:\(ink);\">A</strong> &nbsp;\(eCity)</div>")
+                    </div>
+                    <div style="margin-top:8px;">\(socDark)</div>
+                    \(ctaHtml)\(bannerHtml)
                   </td>
                 </tr></table>
               </td></tr>
             </table>\(legalHtml)
             """
 
-        case "bauhaus-grid":
-            let vBau = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: min(56, Int(visual.size)), forceDarkBg: isDarkMail, allowShimmer: animOn)
+        case "design-ticket":
+            let paperBg = isDarkMail ? "#23211e" : "#f5ede0"
+            let paperInk = isDarkMail ? "#f5efe6" : "#2d241c"
+            let paperMut = isDarkMail ? "#c4b6a4" : "#5c4d3e"
+            let barcode = ticketBarcodeSVGURI()
+            let socWhite = buildCircleSocials(style: style, bgHex: "#ffffff", fgHex: c, vertical: false)
+            let ticketAvatar: String = visual.type == .none ? "" : """
+            <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
+              <div style="width:\(visSize)px;height:\(visSize)px;border-radius:999px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+              </div>
+            </td>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Menlo,Consolas,monospace;max-width:\(mw)px;width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;">
+              <tr>
+                <td valign="middle" style="background:\(paperBg);color:\(paperInk);padding:14px 16px;border-right:2px dashed \(isDarkMail ? "#131316" : "#ffffff");">
+                  <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                    \(ticketAvatar)
+                    <td valign="middle">
+                      <div style="font-family:Georgia,'Times New Roman',serif;font-size:16.5px;font-weight:700;color:\(paperInk);">\(eName)</div>
+                      <div style="font-family:-apple-system,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:\(c);margin-top:3px;">\(eRole)</div>
+                    </td>
+                  </tr></table>
+                  <div style="margin-top:10px;font-size:10.5px;color:\(paperMut);line-height:1.7;">
+                    \(ePhone.isEmpty ? "" : "<div><strong style=\"color:\(c);\">M</strong> &nbsp;\(ePhone)</div>")
+                    \(eEmail.isEmpty ? "" : "<div><strong style=\"color:\(c);\">E</strong> &nbsp;<a href=\"mailto:\(eEmail)\" style=\"color:\(paperInk);text-decoration:none;\">\(eEmail)</a></div>")
+                    \(eWeb.isEmpty ? "" : "<div><strong style=\"color:\(c);\">W</strong> &nbsp;<a href=\"\(eWebHref)\" style=\"color:\(paperInk);text-decoration:none;\">\(eWeb)</a></div>")
+                    \(eCity.isEmpty ? "" : "<div><strong style=\"color:\(c);\">A</strong> &nbsp;\(eCity)</div>")
+                  </div>
+                </td>
+                <td valign="middle" align="center" width="126" style="background:\(c);color:#ffffff;padding:14px 12px;">
+                  <div style="font-family:Georgia,serif;font-size:20px;font-weight:800;letter-spacing:.08em;color:#ffffff;">\(eInitials)</div>
+                  <div style="margin:10px 0;"><img src="\(barcode)" alt="" width="88" height="34" style="display:block;margin:0 auto;"></div>
+                  <div>\(socWhite)</div>
+                </td>
+              </tr>
+            </table>\(ctaHtml)\(bannerHtml)\(legalHtml)
+            """
+
+        case "design-clapperboard":
+            let stripes = clapStripesSVGURI()
+            let socGold = buildCircleSocials(style: style, bgHex: c, fgHex: "#15161a", vertical: false)
+            let clapPic: String = visual.type == .none ? "" : """
+            <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
+              <div style="width:\(visSize)px;height:\(visSize)px;border-radius:6px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+              </div>
+            </td>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:#18191d;color:#f4f4f5;border-radius:8px;overflow:hidden;border-collapse:collapse;">
+              <tr><td style="height:16px;line-height:0;background:#18191d;"><img src="\(stripes)" alt="" width="\(mw)" height="16" style="display:block;width:100%;height:16px;"></td></tr>
+              <tr><td style="padding:13px 15px 10px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(clapPic)
+                  <td valign="middle">
+                    <div style="font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffffff;">\(eName)</div>
+                    <div style="font-size:11.5px;font-weight:600;color:\(c);margin-top:3px;">\(eRole)</div>
+                  </td>
+                  <td valign="middle" align="right">\(socGold)</td>
+                </tr></table>
+              </td></tr>
+              <tr><td style="padding:0 15px 10px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #3f3f46;border-bottom:1px solid #3f3f46;border-collapse:collapse;font-family:Menlo,monospace;">
+                  <tr>
+                    <td width="34%" style="padding:5px 8px 6px 0;border-right:1px solid #3f3f46;">
+                      <div style="font-size:8px;letter-spacing:.12em;color:#71717a;">PROD.</div>
+                      <div style="font-size:11px;font-weight:700;color:#ffffff;margin-top:2px;">\(eCompany.isEmpty ? "STUDIO" : eCompany)</div>
+                    </td>
+                    <td width="33%" style="padding:5px 8px 6px;border-right:1px solid #3f3f46;">
+                      <div style="font-size:8px;letter-spacing:.12em;color:#71717a;">ROLL</div>
+                      <div style="font-size:11px;font-weight:700;color:#ffffff;margin-top:2px;">A 001</div>
+                    </td>
+                    <td width="33%" style="padding:5px 0 6px 8px;">
+                      <div style="font-size:8px;letter-spacing:.12em;color:#71717a;">TAKE</div>
+                      <div style="font-size:11px;font-weight:700;color:\(c);margin-top:2px;">01</div>
+                    </td>
+                  </tr>
+                </table>
+              </td></tr>
+              <tr><td style="padding:0 15px 12px;font-size:11px;color:#d4d4d8;line-height:1.55;">
+                \(ePhone) &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:#ffffff;text-decoration:none;">\(eEmail)</a><br>
+                <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+              </td></tr>
+            </table>\(ctaHtml)\(bannerHtml)\(legalHtml)
+            """
+
+        case "design-contact-sheet":
+            let frameSz = max(44, min(116, visSize))
+            let socDark = buildCircleSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: false)
+            let stripHtml: String = visual.type == .none ? "" : """
+            <div style="display:inline-block;background:#16171b;padding:5px 6px;border-radius:5px;margin-bottom:10px;">
+              <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:5px 0;"><tr>
+                <td>
+                  <div style="width:\(frameSz)px;height:\(frameSz)px;border:2px solid \(c);border-radius:4px;overflow:hidden;background:#ffffff;">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                  </div>
+                </td>
+                <td>
+                  <div style="width:\(frameSz)px;height:\(frameSz)px;border:1px solid #3f3f46;border-radius:4px;overflow:hidden;background:#ffffff;">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);transform:scale(\(String(format: "%.2f", (visual.zoomPercent / 100.0) * 1.18)));filter:grayscale(100%) contrast(1.1);">
+                  </div>
+                </td>
+                <td>
+                  <div style="width:\(frameSz)px;height:\(frameSz)px;border:1px solid #3f3f46;border-radius:4px;overflow:hidden;background:#ffffff;">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);transform:scale(\(String(format: "%.2f", (visual.zoomPercent / 100.0) * 1.44)));\(visFilter)">
+                  </div>
+                </td>
+              </tr></table>
+            </div>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
+              <tr><td>
+                \(stripHtml)
+                <div style="font-size:17.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:\(ink);">\(eName)</div>
+                <div style="font-size:12px;font-weight:600;color:\(c);margin-top:2px;">\(eRole)</div>
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:7px;"><tr>
+                  <td valign="bottom" style="font-size:11.5px;color:\(muted);line-height:1.55;">
+                    \(ePhone) &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a><br>
+                    <a href="\(eWebHref)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                  </td>
+                  <td valign="bottom" align="right" style="padding-left:10px;">\(socDark)</td>
+                </tr></table>
+                \(ctaHtml)\(bannerHtml)\(legalHtml)
+              </td></tr>
+            </table>
+            """
+
+        case "design-polaroid":
+            let socBlue = buildCircleSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false)
+            let polCard: String = visual.type == .none ? "" : """
+            <td valign="middle" width="\(visSize + 36)" style="padding:10px 20px 10px 6px;">
+              <div style="position:relative;display:inline-block;background:#ffffff;padding:6px 6px 20px 6px;box-shadow:0 6px 18px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.08);transform:rotate(-3deg);">
+                <div style="position:absolute;top:-7px;left:50%;margin-left:-18px;width:36px;height:13px;background:\(c)44;border-radius:2px;"></div>
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)border:1.5px solid \(c);">
+              </div>
+            </td>
+            """
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr>
-                <td width="10" style="background:\(c);"></td>
-                <td width="4" style="background:\(ink);"></td>
-                <td style="padding:\(pad)px 0 \(pad)px 15px;">
-                  <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                    <td valign="top">
-                      <span style="display:inline-block;padding:2px 8px;background:\(c);color:#ffffff;font-size:10px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;">\(eCompany)</span>
-                      <div style="font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:5px;color:\(ink);">\(eName)</div>
-                      <div style="font-size:12px;font-weight:600;color:\(muted);margin-top:1px;">\(eRole)</div>
-                    </td>
-                    \(vBau.isEmpty ? "" : "<td valign=\"top\" align=\"right\" style=\"padding-left:12px;\">\(vBau)</td>")
-                  </tr></table>
-                  <div style="border-top:\(sepStyle);margin:\(pad - 2)px 0;"></div>
-                  <div style="font-size:12px;color:\(muted);line-height:1.55;">
-                    <strong style="color:\(ink);">\(eEmail)</strong> &nbsp;/&nbsp; \(ePhone) &nbsp;/&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>
+                \(polCard)
+                <td valign="middle">
+                  <div style="font-family:'Bradley Hand','Snell Roundhand','Apple Chancery',Georgia,cursive;font-size:22px;font-weight:400;color:\(ink);line-height:1.15;">\(eName)</div>
+                  <div style="font-size:12px;font-weight:700;color:\(c);margin-top:3px;">\(eRole)</div>
+                  <div style="margin-top:8px;font-size:11.5px;color:\(muted);line-height:1.62;">
+                    \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
+                    \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(ink);text-decoration:none;\">\(eEmail)</a></div>")
+                    \(eWeb.isEmpty ? "" : "<div><a href=\"\(eWebHref)\" style=\"color:\(ink);text-decoration:none;\">\(eWeb)</a></div>")
+                    \(eCity.isEmpty ? "" : "<div>\(eCity)</div>")
                   </div>
-                  \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
+                  <div style="margin-top:9px;">\(socBlue)</div>
+                  \(ctaHtml)\(bannerHtml)
                 </td>
               </tr>
-            </table>
+            </table>\(legalHtml)
             """
 
-        case "magazine-editorial":
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-left:6px solid \(c);background:\(cardBg);">
-              <tr><td style="padding:\(pad + 3)px \(pad + 6)px;">
-                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  <td valign="top">
-                    <div style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:\(c);font-weight:700;">\(eCompany) &mdash; \(eCity)</div>
-                    <div style="font-size:20px;font-weight:700;color:\(ink);margin-top:3px;line-height:1.15;">\(eName)</div>
-                    <div style="font-size:12px;color:\(muted);font-style:italic;margin-top:3px;">\(eRole)</div>
-                    \(eTagline.isEmpty ? "" : "<div style=\"margin-top:9px;padding:6px 10px;background:\(c)14;border-radius:4px;font-size:11.5px;color:\(ink);\">\(eTagline)</div>")
-                  </td>
-                  \(visHtml.isEmpty ? "" : "<td valign=\"top\" align=\"right\" style=\"padding-left:14px;\">\(visHtml)</td>")
-                </tr></table>
-                <div style="margin-top:\(pad)px;padding-top:8px;border-top:\(sepStyle);font-size:12px;color:\(muted);line-height:1.55;">
-                  \(eEmail) &nbsp;&middot;&nbsp; \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>
-                </div>
-                \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
-              </td></tr>
-            </table>
+        case "design-swiss-poster":
+            let inChars = Array(initials(of: info.name))
+            let c1 = escapeHTML(inChars.first.map(String.init) ?? "M")
+            let c2 = escapeHTML((inChars.count > 1 ? inChars[1] : "S").description)
+            let swPicH = Int((Double(visSize) * 1.18).rounded())
+            let swPic: String = visual.type == .none ? "" : """
+            <td valign="top" width="\(visSize + 14)" style="padding:0 14px 0 0;">
+              <div style="width:\(visSize)px;height:\(swPicH)px;border:1.5px solid \(c);overflow:hidden;background:#f4f4f5;">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(swPicH)" style="display:block;width:\(visSize)px;height:\(swPicH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));filter:grayscale(100%) contrast(1.16);">
+              </div>
+            </td>
             """
-
-        case "ui-card-figma":
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;background:\(cardBg);border:1px solid \(border);border-radius:14px;">
-              <tr><td style="padding:\(pad + 3)px \(pad + 5)px;">
-                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(visHtml.isEmpty ? "" : "<td valign=\"middle\" style=\"padding-right:13px;\">\(visHtml)</td>")
-                  <td valign="middle">
-                    <div style="font-size:16px;font-weight:700;color:\(ink);">\(eName)</div>
-                    <div style="font-size:12px;color:\(muted);margin-top:2px;">\(eRole) &middot; <strong style="color:\(c);">\(eCompany)</strong></div>
-                  </td>
-                  <td valign="top" align="right">
-                    <span style="display:inline-block;padding:3px 9px;border-radius:999px;background:\(c)1c;color:\(c);font-size:10.5px;font-weight:600;white-space:nowrap;">\(liveDot)\(escapeHTML(L.t("prev.available")))</span>
-                  </td>
-                </tr></table>
-                <div style="border-top:\(sepStyle);margin:\(pad)px 0 \(pad - 2)px;"></div>
-                <div style="font-size:12px;color:\(muted);line-height:1.6;">
-                  <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>
-                </div>
-                \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
-              </td></tr>
-            </table>
-            """
-
-        case "neo-brutalist":
-            let vNeo = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: min(56, Int(visual.size)), forceDarkBg: isDarkMail, allowShimmer: animOn)
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border:2px solid \(ink);background:\(cardBg);box-shadow:4px 4px 0 \(c);">
-              <tr><td style="padding:\(pad + 3)px \(pad + 5)px;">
-                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(vNeo.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:12px;\">\(vNeo)</td>")
-                  <td valign="top">
-                    <div style="font-size:16.5px;font-weight:800;letter-spacing:-.01em;color:\(ink);text-transform:uppercase;">\(eName)</div>
-                    <div style="font-size:12px;color:\(muted);margin-top:2px;">\(eRole)</div>
-                  </td>
-                  <td align="right" valign="top">
-                    <span style="display:inline-block;padding:4px 9px;background:\(c);color:#ffffff;font-size:10.5px;font-weight:700;">\(eCompany)</span>
-                  </td>
-                </tr></table>
-                <div style="border-top:2px solid \(ink);margin:\(pad)px 0 \(pad - 2)px;"></div>
-                <div style="font-size:12px;color:\(ink);line-height:1.6;">\(eEmail) &nbsp;::&nbsp; \(ePhone) &nbsp;::&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a></div>
-                \(eTagline.isEmpty ? "" : "<div style=\"margin-top:5px;font-size:11.5px;color:\(muted);\">&gt; \(eTagline)</div>")
-                \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
-              </td></tr>
-            </table>
-            """
-
-        case "color-spine-card":
-            let vSpine = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: min(56, Int(visual.size)), forceDarkBg: true, allowShimmer: animOn)
-            let spineContent = vSpine.isEmpty
-                ? "<div style=\"font-size:20px;font-weight:800;letter-spacing:.06em;\">\(escapeHTML(initials(of: info.name)))</div>"
-                : vSpine
-            return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border:1px solid \(border);border-radius:10px;overflow:hidden;border-collapse:separate;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;color:\(ink);max-width:\(mw)px;width:100%;border-top:2.5px solid \(ink);border-collapse:collapse;">
               <tr>
-                <td valign="middle" align="center" width="104" style="background:\(c);padding:14px 10px;color:#ffffff;">
-                  \(spineContent)
-                  <div style="margin-top:8px;font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;opacity:.92;">\(eCompany)</div>
+                <td valign="middle" align="center" width="60" style="background:\(c);color:#ffffff;padding:10px 8px;">
+                  <div style="font-size:32px;font-weight:900;line-height:.96;letter-spacing:-.02em;">\(c1)<br>\(c2)</div>
                 </td>
-                <td valign="top" style="background:\(cardBg);padding:\(pad + 3)px \(pad + 5)px;">
-                  <div style="font-size:16.5px;font-weight:700;color:\(ink);">\(eName)</div>
-                  <div style="font-size:12px;color:\(c);font-weight:600;margin-top:2px;">\(eRole)</div>
-                  <div style="border-top:\(sepStyle);margin:\(pad - 2)px 0;"></div>
-                  <div style="font-size:12px;color:\(muted);line-height:1.6;">
-                    <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eEmail)</a><br>
-                    \(ePhone) &nbsp;&middot;&nbsp; <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>
+                \(swPic)
+                <td valign="middle" style="padding:8px 0 8px 6px;">
+                  <div style="font-size:18px;font-weight:800;letter-spacing:-.01em;color:\(ink);">\(eName)</div>
+                  <div style="font-size:12px;font-weight:700;color:\(c);margin-top:2px;">\(eRole)</div>
+                  <div style="border-top:1px solid \(ink);margin:8px 0;"></div>
+                  <div style="font-size:11.5px;color:\(muted);line-height:1.6;">
+                    \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
+                    \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(ink);text-decoration:none;\">\(eEmail)</a></div>")
+                    \(eWeb.isEmpty ? "" : "<div><a href=\"\(eWebHref)\" style=\"color:\(ink);text-decoration:none;\">\(eWeb)</a></div>")
+                    \(eCity.isEmpty ? "" : "<div>\(eCity)</div>")
                   </div>
-                  \(socialHtml)\(ctaHtml)\(legalHtml)
+                  \(socialHtml)\(ctaHtml)\(bannerHtml)
                 </td>
               </tr>
+            </table>\(legalHtml)
+            """
+
+        case "design-geometric":
+            let geoBg = isDarkMail ? "#1d1f26" : "#faf6ee"
+            let socVert = buildCircleSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: true)
+            let archH = Int((Double(visSize) * 1.18).rounded())
+            let geoArch: String = visual.type == .none ? "" : """
+            <td valign="middle" width="\(visSize + 36)" style="padding:12px 14px 12px 18px;">
+              <div style="position:relative;width:\(visSize + 14)px;height:\(archH + 10)px;">
+                <div style="position:absolute;top:0;left:0;width:\(max(30, Int(Double(visSize)*0.56)))px;height:\(max(30, Int(Double(visSize)*0.56)))px;border-radius:999px;background:#f5c518;"></div>
+                <div style="position:absolute;top:8px;left:10px;width:\(visSize)px;height:\(archH)px;border-radius:999px 999px 0 0;border:2px solid \(c);overflow:hidden;background:#ffffff;">
+                  <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(archH)" style="display:block;width:\(visSize)px;height:\(archH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                </div>
+                <div style="position:absolute;bottom:0;right:0;width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:34px solid #ef4444;"></div>
+              </div>
+            </td>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;background:\(geoBg);border-radius:10px;border-collapse:collapse;">
+              <tr>
+                \(geoArch)
+                <td valign="middle" style="padding:14px 10px;">
+                  <div style="font-size:17.5px;font-weight:700;color:\(ink);">\(eName)</div>
+                  <div style="font-size:12px;font-weight:700;color:\(c);margin-top:2px;">\(eRole)</div>
+                  <div style="margin-top:8px;font-size:11.5px;color:\(muted);line-height:1.62;">
+                    \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
+                    \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(ink);text-decoration:none;\">\(eEmail)</a></div>")
+                    \(eWeb.isEmpty ? "" : "<div><a href=\"\(eWebHref)\" style=\"color:\(ink);text-decoration:none;\">\(eWeb)</a></div>")
+                    \(eCity.isEmpty ? "" : "<div>\(eCity)</div>")
+                  </div>
+                  \(ctaHtml)\(bannerHtml)
+                </td>
+                \(socVert.isEmpty ? "" : "<td valign=\"middle\" align=\"right\" width=\"36\" style=\"padding:12px 14px 12px 4px;\">\(socVert)</td>")
+              </tr>
+            </table>\(legalHtml)
+            """
+
+        case "design-monogram":
+            let monoBg = isDarkMail ? "#1b1a17" : "#fdfbf6"
+            let monoInk = isDarkMail ? "#f3efe6" : "#27221b"
+            let monoMut = isDarkMail ? "#b5aa98" : "#5e5344"
+            let gold = c
+            let monoPicH = Int((Double(visSize) * 1.15).rounded())
+            let monoPic: String = visual.type == .none ? "" : """
+            <td valign="middle" width="\(visSize + 18)" style="padding-right:16px;border-right:1px solid \(gold)88;">
+              <div style="width:\(visSize)px;height:\(monoPicH)px;border-radius:999px 999px 4px 4px;border:1.5px solid \(gold);overflow:hidden;background:#ffffff;">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(monoPicH)" style="display:block;width:\(visSize)px;height:\(monoPicH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+              </div>
+            </td>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;color:\(monoInk);max-width:\(mw)px;width:100%;background:\(monoBg);border:1px solid \(gold);padding:3px;border-collapse:separate;">
+              <tr><td style="border:1px solid \(gold)99;padding:16px 20px;">
+                <div style="text-align:center;">
+                  <div style="font-size:26px;font-style:italic;letter-spacing:.08em;color:\(gold);line-height:1;">\(eInitials)</div>
+                  <div style="font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:\(monoInk);margin-top:8px;">\(eName)</div>
+                  <div style="font-size:12px;font-style:italic;color:\(gold);margin-top:4px;">\(eRole)</div>
+                </div>
+                <table cellpadding="0" cellspacing="0" border="0" align="center" style="margin:14px auto 0;border-collapse:collapse;"><tr>
+                  \(monoPic)
+                  <td valign="middle" style="padding-left:16px;font-size:11.5px;color:\(monoMut);line-height:1.7;">
+                    \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
+                    \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(monoInk);text-decoration:none;\">\(eEmail)</a></div>")
+                    \(eWeb.isEmpty ? "" : "<div><a href=\"\(eWebHref)\" style=\"color:\(gold);text-decoration:none;\">\(eWeb)</a></div>")
+                    \(eCity.isEmpty ? "" : "<div>\(eCity)</div>")
+                  </td>
+                </tr></table>
+                \(buildSocialHTML(style: style, color: gold, center: true, shape: addons.socialShape))\(ctaHtml)\(bannerHtml)
+              </td></tr>
+            </table>\(legalHtml)
+            """
+
+        case "design-paraphe":
+            let heroSignature: String = {
+                if let calURI = calligraphyDataURI, !calURI.isEmpty {
+                    let h = max(44, min(110, calligraphyHeightPx))
+                    return "<img src=\"\(calURI)\" alt=\"\(eName)\" height=\"\(h)\" style=\"display:block;height:\(h)px;width:auto;max-width:100%;border:0;\">"
+                }
+                return """
+                <div style="font-family:'Snell Roundhand','Apple Chancery','Brush Script MT',Georgia,cursive;font-size:34px;font-weight:400;color:\(c);line-height:1.12;letter-spacing:.01em;">\(eName)</div>
+                <div style="margin-top:2px;">\(buildParapheFlourishSVG(color: c, animated: animOn, duration: motion.duration, loop: motion.loopInfinite))</div>
+                """
+            }()
+            let roundPic: String = visual.type == .none ? "" : """
+            <td valign="middle" width="\(visSize + 14)" style="padding-right:13px;">
+              <div style="width:\(visSize)px;height:\(visSize)px;border-radius:999px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+              </div>
+            </td>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
+              <tr><td style="padding-bottom:10px;">\(heroSignature)</td></tr>
+              <tr><td>
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(roundPic)
+                  <td valign="middle">
+                    <div style="font-size:12.5px;font-weight:700;color:\(ink);">\(eRole)\(eCompany.isEmpty ? "" : " &middot; <span style=\"color:\(c);\">\(eCompany)</span>")</div>
+                    <div style="font-size:11.5px;color:\(muted);line-height:1.62;margin-top:3px;">
+                      \(ePhone) &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a><br>
+                      <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                    </div>
+                    \(socialHtml)\(ctaHtml)\(bannerHtml)
+                  </td>
+                </tr></table>
+              </td></tr>
+            </table>\(legalHtml)
+            """
+
+        case "design-terminal":
+            let termPic: String = visual.type == .none ? "" : """
+            <td valign="middle" width="\(visSize + 18)" style="padding-right:16px;">
+              <div style="width:\(visSize)px;height:\(visSize)px;border-radius:10px;border:2px solid \(c);overflow:hidden;background:#0f172a;">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+              </div>
+            </td>
+            """
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;max-width:\(mw)px;width:100%;background:#0f172a;color:#e2e8f0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;border-collapse:collapse;">
+              <tr><td style="background:#1e293b;padding:7px 12px;line-height:1;">
+                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5f56;margin-right:5px;"></span>
+                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffbd2e;margin-right:5px;"></span>
+                <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#27c93f;"></span>
+              </td></tr>
+              <tr><td style="padding:14px 16px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(termPic)
+                  <td valign="middle">
+                    <div style="font-size:10.5px;color:\(c);">$ whoami</div>
+                    <div style="font-size:17px;font-weight:700;color:#ffffff;margin-top:2px;">\(eName)</div>
+                    <div style="font-size:11.5px;color:\(c);margin-top:2px;">\(eRole)</div>
+                    <div style="margin-top:8px;font-size:11px;color:#cbd5e1;line-height:1.68;">
+                      \(ePhone.isEmpty ? "" : "<div><strong style=\"color:\(c);\">M</strong> &nbsp;\(ePhone)</div>")
+                      \(eEmail.isEmpty ? "" : "<div><strong style=\"color:\(c);\">E</strong> &nbsp;<a href=\"mailto:\(eEmail)\" style=\"color:#ffffff;text-decoration:none;\">\(eEmail)</a></div>")
+                      \(eWeb.isEmpty ? "" : "<div><strong style=\"color:\(c);\">W</strong> &nbsp;<a href=\"\(eWebHref)\" style=\"color:#ffffff;text-decoration:none;\">\(eWeb)</a></div>")
+                      \(eCity.isEmpty ? "" : "<div><strong style=\"color:\(c);\">A</strong> &nbsp;\(eCity)</div>")
+                    </div>
+                    \(buildCircleSocials(style: style, bgHex: c, fgHex: "#0f172a", vertical: false))
+                  </td>
+                </tr></table>
+              </td></tr>
+            </table>\(ctaHtml)\(bannerHtml)\(legalHtml)
+            """
+
+        // =========================================================================
+        // 8 MODÈLES MÉTIERS D'AUTEUR (.trades) — tous respectent visual.size
+        // =========================================================================
+
+        case "pro-realestate":
+            let bg = isDarkMail ? "#161920" : "#fdfbf7"
+            let rInk = isDarkMail ? "#f4f4f5" : "#182230"
+            let rMut = isDarkMail ? "#9ca3af" : "#566070"
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(rInk);border:1px solid \(c);border-radius:4px;border-collapse:collapse;">
+              <tr><td style="padding:14px 16px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding-right:15px;\">\(visHtml)</td>")
+                  <td valign="middle">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                      <td>
+                        \(eCompany.isEmpty ? "" : "<div style=\"font-family:-apple-system,sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);\">\(eCompany)</div>")
+                        <div style="font-size:18px;font-weight:700;color:\(rInk);margin-top:2px;">\(eName)</div>
+                        <div style="font-size:12px;font-style:italic;color:\(rMut);">\(eRole)</div>
+                      </td>
+                      <td align="right" valign="top" width="34"><img src="\(tradeIconSVGURI("key", color: c))" alt="" width="28" height="28" style="display:block;"></td>
+                    </tr></table>
+                    <div style="border-top:1px solid \(c)55;margin:8px 0;"></div>
+                    <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(rMut);line-height:1.6;">
+                      <strong style="color:\(rInk);">\(ePhone)</strong> &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(rInk);text-decoration:none;">\(eEmail)</a><br>
+                      <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                    </div>
+                    \(socialHtml)\(ctaHtml)
+                  </td>
+                </tr></table>
+                \(bannerHtml)\(legalHtml)
+              </td></tr>
+            </table>
+            """
+
+        case "pro-chef":
+            let bg = isDarkMail ? "#1a1715" : "#fbf7ef"
+            let cInk = isDarkMail ? "#f5efe6" : "#261e1a"
+            let cMut = isDarkMail ? "#b5a898" : "#6b5c52"
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(cInk);border:3px double \(c);border-collapse:collapse;">
+              <tr><td style="padding:14px 18px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding-right:16px;\">\(visHtml)</td>")
+                  <td valign="middle">
+                    <table cellpadding="0" cellspacing="0" border="0"><tr>
+                      <td valign="middle" style="padding-right:7px;"><img src="\(tradeIconSVGURI("toque", color: c))" alt="" width="22" height="22" style="display:block;"></td>
+                      <td valign="middle" style="font-family:-apple-system,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);">\(eCompany.isEmpty ? "TABLE D'AUTEUR" : eCompany)</td>
+                    </tr></table>
+                    <div style="font-size:19px;font-weight:700;color:\(cInk);margin-top:4px;">\(eName)</div>
+                    <div style="font-size:12px;font-style:italic;color:\(cMut);">\(eRole)</div>
+                    <div style="border-top:1px solid \(c)44;margin:8px 0;"></div>
+                    <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(cMut);line-height:1.6;">
+                      <a href="mailto:\(eEmail)" style="color:\(cInk);text-decoration:none;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
+                      <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                    </div>
+                    \(socialHtml)\(ctaHtml)
+                  </td>
+                </tr></table>
+                \(bannerHtml)\(legalHtml)
+              </td></tr>
+            </table>
+            """
+
+        case "pro-automotive":
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:#121318;color:#f4f4f5;border-radius:10px;overflow:hidden;border-left:5px solid \(c);border-collapse:collapse;">
+              <tr><td style="padding:14px 16px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visDarkHtml)</td>")
+                  <td valign="middle">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                      <td>
+                        <div style="font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:\(c);">\(eCompany.isEmpty ? "AUTOMOBILE · GT" : eCompany)</div>
+                        <div style="font-size:17.5px;font-weight:800;font-style:italic;color:#ffffff;margin-top:2px;">\(eName)</div>
+                        <div style="font-size:11.5px;color:#a1a1aa;">\(eRole)</div>
+                      </td>
+                      <td align="right" valign="top" width="46"><img src="\(tradeIconSVGURI("tach", color: c))" alt="" width="44" height="26" style="display:block;"></td>
+                    </tr></table>
+                    <div style="border-top:1px solid #27272a;margin:8px 0;"></div>
+                    <div style="font-size:11.5px;color:#d4d4d8;line-height:1.6;">
+                      <strong style="color:#ffffff;">\(ePhone)</strong> &nbsp;|&nbsp; <a href="mailto:\(eEmail)" style="color:#ffffff;text-decoration:none;">\(eEmail)</a><br>
+                      <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                    </div>
+                    \(buildCircleSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false))\(ctaHtml)
+                  </td>
+                </tr></table>
+                \(bannerHtml)\(legalHtml)
+              </td></tr>
+            </table>
+            """
+
+        case "pro-florist":
+            let bg = isDarkMail ? "#181d1a" : "#f7f5ee"
+            let fInk = isDarkMail ? "#edf2ee" : "#223127"
+            let fMut = isDarkMail ? "#9fb3a5" : "#586b5e"
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(fInk);border:1px solid \(c)55;border-radius:12px;border-collapse:collapse;">
+              <tr>
+                <td width="34" valign="middle" align="center" style="padding:10px 4px 10px 10px;border-right:1px dashed \(c)55;">
+                  <img src="\(tradeIconSVGURI("botanical", color: c))" alt="" width="26" height="70" style="display:block;">
+                </td>
+                \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding:14px 0 14px 14px;\">\(visHtml)</td>")
+                <td valign="middle" style="padding:14px 16px;">
+                  \(eCompany.isEmpty ? "" : "<div style=\"font-family:-apple-system,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);\">\(eCompany)</div>")
+                  <div style="font-size:18px;font-weight:700;color:\(fInk);margin-top:2px;">\(eName)</div>
+                  <div style="font-size:12px;font-style:italic;color:\(fMut);">\(eRole)</div>
+                  <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(fMut);margin-top:8px;line-height:1.6;">
+                    <a href="mailto:\(eEmail)" style="color:\(fInk);text-decoration:none;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
+                    <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                  </div>
+                  \(socialHtml)\(ctaHtml)
+                </td>
+              </tr>
+            </table>\(bannerHtml)\(legalHtml)
+            """
+
+        case "pro-lawyer":
+            let bg = isDarkMail ? "#171920" : "#ffffff"
+            let lInk = isDarkMail ? "#f3f4f6" : "#141c2b"
+            let lMut = isDarkMail ? "#9ca3af" : "#4b5563"
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(lInk);border-left:4px solid \(c);border-top:1px solid \(c)33;border-right:1px solid \(c)22;border-bottom:1px solid \(c)22;border-collapse:collapse;">
+              <tr><td style="padding:13px 16px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(visHtml.isEmpty ? "" : "<td valign=\"top\" width=\"\(visSize + 18)\" style=\"padding-right:14px;\">\(visHtml)</td>")
+                  <td valign="top">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                      <td>
+                        <div style="font-size:17px;font-weight:700;color:\(lInk);">\(eName)</div>
+                        <div style="font-family:-apple-system,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:\(c);margin-top:2px;">\(eRole)</div>
+                        \(eCompany.isEmpty ? "" : "<div style=\"font-size:11.5px;font-style:italic;color:\(lMut);\">\(eCompany)</div>")
+                      </td>
+                      <td align="right" valign="top" width="32"><img src="\(tradeIconSVGURI("scales", color: c))" alt="" width="28" height="28" style="display:block;"></td>
+                    </tr></table>
+                    <div style="border-top:2px double \(c)66;margin:8px 0;"></div>
+                    <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(lMut);line-height:1.6;">
+                      <a href="mailto:\(eEmail)" style="color:\(lInk);text-decoration:none;">\(eEmail)</a> &nbsp;|&nbsp; \(ePhone)<br>
+                      <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;|&nbsp; \(eCity)")
+                    </div>
+                    \(socialHtml)\(ctaHtml)
+                  </td>
+                </tr></table>
+                <div style="margin-top:9px;padding-top:6px;border-top:1px solid \(c)22;font-family:-apple-system,sans-serif;font-size:9.5px;color:\(subtle);">\(escapeHTML(L.t("prev.legal.counsel")))</div>
+              </td></tr>
+            </table>\(bannerHtml)
+            """
+
+        case "pro-architect":
+            let bg = isDarkMail ? "#0f1b2d" : "#f0f5fc"
+            let aInk = isDarkMail ? "#eaf2ff" : "#102442"
+            let line = "\(c)66"
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Menlo,Consolas,monospace;max-width:\(mw)px;width:100%;background:\(bg);color:\(aInk);border:1.5px solid \(c);border-collapse:collapse;">
+              <tr><td colspan="2" style="padding:5px 12px;border-bottom:1px solid \(line);font-size:9.5px;color:\(c);letter-spacing:.08em;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td>&larr; \(mw) mm &rarr;</td><td align="right">ECH. 1:100 &middot; PLAN A4</td></tr></table>
+              </td></tr>
+              <tr>
+                \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 24)\" style=\"padding:12px;border-right:1px solid \(line);\">\(visHtml)</td>")
+                <td valign="middle" style="padding:12px 14px;">
+                  <div style="font-family:-apple-system,sans-serif;font-size:16.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:\(aInk);">\(eName)</div>
+                  <div style="font-size:11px;color:\(c);margin-top:2px;">\(roleCompanyLine)</div>
+                  <div style="border-top:1px dashed \(line);margin:8px 0;"></div>
+                  <div style="font-size:11px;line-height:1.65;">
+                    <a href="mailto:\(eEmail)" style="color:\(aInk);text-decoration:none;">\(eEmail)</a> &middot; \(ePhone)<br>
+                    <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &middot; \(eCity)")
+                  </div>
+                  \(socialHtml)\(ctaHtml)
+                </td>
+              </tr>
+            </table>\(bannerHtml)\(legalHtml)
+            """
+
+        case "pro-audio":
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:#15131c;color:#f5f3ff;border-radius:12px;border:1px solid #2e2940;border-collapse:collapse;">
+              <tr><td style="padding:14px 16px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visDarkHtml)</td>")
+                  <td valign="middle">
+                    <div style="margin-bottom:6px;"><img src="\(tradeIconSVGURI("wave", color: c))" alt="" width="120" height="20" style="display:block;"></div>
+                    <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:.02em;">\(eName)</div>
+                    <div style="font-size:11.5px;color:\(c);font-weight:600;margin-top:1px;">\(roleCompanyLine)</div>
+                    <div style="font-size:11.5px;color:#a1a1aa;margin-top:7px;line-height:1.6;">
+                      <a href="mailto:\(eEmail)" style="color:#ffffff;text-decoration:none;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
+                      <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">&#9835; \(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                    </div>
+                    \(buildCircleSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false))\(ctaHtml)
+                  </td>
+                </tr></table>
+                \(bannerHtml)\(legalHtml)
+              </td></tr>
+            </table>
+            """
+
+        case "pro-medical":
+            let bg = isDarkMail ? "#161e1e" : "#f6fbfa"
+            let mInk = isDarkMail ? "#ecfdf5" : "#132a27"
+            let mMut = isDarkMail ? "#99b8b3" : "#4a6b66"
+            return """
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(mInk);border:1px solid \(c)44;border-radius:14px;border-collapse:collapse;">
+              <tr><td style="padding:14px 16px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                  \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visHtml)</td>")
+                  <td valign="middle">
+                    <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+                      <td>
+                        <div style="font-size:16.5px;font-weight:700;color:\(mInk);">\(eName)</div>
+                        <div style="font-size:12px;font-weight:600;color:\(c);margin-top:2px;">\(roleCompanyLine)</div>
+                      </td>
+                      <td align="right" valign="top" width="32"><img src="\(tradeIconSVGURI("medical", color: c))" alt="" width="28" height="28" style="display:block;"></td>
+                    </tr></table>
+                    <div style="font-size:11.5px;color:\(mMut);margin-top:7px;line-height:1.6;">
+                      <strong style="color:\(mInk);">\(ePhone)</strong> &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(mInk);text-decoration:none;">\(eEmail)</a><br>
+                      <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
+                    </div>
+                    \(socialHtml)\(ctaHtml)
+                  </td>
+                </tr></table>
+                \(bannerHtml)\(legalHtml)
+              </td></tr>
             </table>
             """
 
@@ -681,10 +1154,10 @@ enum SignatureRenderer {
                 \(visHtml.isEmpty ? "" : "<td valign=\"top\" style=\"padding-right:14px;\">\(visHtml)</td>")
                 <td valign="top" style="border-left:\(sepStyle);padding-left:14px;">
                   <div style="font-size:16px;font-weight:700;letter-spacing:-.01em;color:\(ink);">\(eName)</div>
-                  <div style="font-size:12px;color:\(muted);margin-top:2px;">\(eRole) &mdash; <strong style="color:\(c);">\(eCompany)</strong></div>
+                  <div style="font-size:12px;color:\(muted);margin-top:2px;">\(eRole)\(eCompany.isEmpty ? "" : " &mdash; <strong style=\"color:\(c);\">\(eCompany)</strong>")</div>
                   <div style="margin-top:\(pad - 2)px;font-size:12px;color:\(muted);line-height:1.55;">
                     <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
-                    <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a> &nbsp;&middot;&nbsp; \(eCity)
+                    <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
                   </div>
                   \(socialHtml)\(ctaHtml)\(bannerHtml)\(legalHtml)
                 </td>
@@ -731,6 +1204,8 @@ enum SignatureRenderer {
           .sig{padding-top:12px;border-top:1px dashed rgba(128,128,128,.22);overflow-x:auto}
           @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
           .sig-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:middle;margin-right:5px;animation:pulseDot 1.8s ease-in-out infinite}
+          @keyframes recBlink{0%,49%{opacity:1}50%,100%{opacity:.22}}
+          .sig-rec-blink{animation:recBlink 1.3s ease-in-out infinite}
           @keyframes drawInk{0%,12%{stroke-dashoffset:0}13%{stroke-dashoffset:420}76%,100%{stroke-dashoffset:0}}
           .sig-ink-anim{stroke-dasharray:420;stroke-dashoffset:0;animation:drawInk var(--anim-dur,2.6s) cubic-bezier(.35,.02,.22,1) var(--anim-iter,infinite)}
           @keyframes shimmerSweep{0%{transform:translateX(-140%) skewX(-20deg)}45%,100%{transform:translateX(220%) skewX(-20deg)}}
@@ -935,5 +1410,109 @@ enum SignatureRenderer {
             return "<div class=\"dyn-banner\" style=\"margin-top:10px;border-radius:6px;background:\(bg);border-left:3px solid \(c);font-size:11.5px;color:\(txt);font-weight:600;\"><div class=\"slide-a\">\(escapeHTML(info.banner)) &rarr;</div><div class=\"slide-b\">\(escapeHTML(m2)) &rarr;</div></div>"
         }
         return "<div style=\"margin-top:10px;padding:7px 11px;border-radius:6px;background:\(bg);border-left:3px solid \(c);font-size:11.5px;color:\(txt);font-weight:500;\">\(escapeHTML(info.banner)) &rarr;</div>"
+    }
+
+    // MARK: - Helpers graphiques Design d'Auteur & Métiers
+
+    private static func splitFirstAndLastName(_ full: String) -> (String, String) {
+        let parts = full.trimmingCharacters(in: .whitespacesAndNewlines).split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        guard parts.count >= 2 else {
+            let single = parts.first ?? "SIGNATURE"
+            return (single, single)
+        }
+        return (parts[0], parts.dropFirst().joined(separator: " "))
+    }
+
+    private static func visualImageSource(info: SignatureInfo, visual: VisualConfig, style: StyleConfig, customURI: String?) -> String {
+        if let customURI = customURI, !customURI.isEmpty { return customURI }
+        let c = sanitizeHex(style.colorHex)
+        switch visual.type {
+        case .logo:
+            return demoLogoDataURI(accent: visual.logoBg == .accent ? "#ffffff" : c)
+        case .mono:
+            let ini = escapeHTML(initials(of: info.name))
+            let svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><rect width='160' height='160' fill='\(c)'/><text x='80' y='98' text-anchor='middle' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='60' font-weight='800' fill='#ffffff'>\(ini)</text></svg>"
+            return "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()
+        case .photo, .none:
+            return demoPhotoDataURI
+        }
+    }
+
+    private static func buildCircleSocials(style: StyleConfig, bgHex: String, fgHex: String, vertical: Bool) -> String {
+        let ordered = SocialNetwork.allCases.filter { style.activeSocials.contains($0) }
+        guard !ordered.isEmpty else { return "" }
+        let items = ordered.map { net -> String in
+            let href = sanitizeURL(style.socialURLs[net.rawValue] ?? net.defaultURL)
+            let label = escapeHTML(net.displayName)
+            let margin = vertical ? "margin:0 0 5px 0;display:flex;" : "margin:0 0 0 5px;display:inline-flex;"
+            return "<a href=\"\(href)\" title=\"\(label)\" style=\"\(margin)align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:\(bgHex);color:\(fgHex);text-decoration:none;vertical-align:middle;\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\(socialSVGPath(net))</svg></a>"
+        }.joined()
+        return vertical ? "<div style=\"display:inline-block;\">\(items)</div>" : "<span style=\"white-space:nowrap;\">\(items)</span>"
+    }
+
+    private static func svgDataURI(_ svg: String) -> String {
+        "data:image/svg+xml;base64," + Data(svg.utf8).base64EncodedString()
+    }
+
+    private static func filmSprocketSVGURI() -> String {
+        var rects = ""
+        for i in 0..<26 {
+            rects += "<rect x='\(8 + i * 20)' y='3' width='10' height='8' rx='1.5' fill='#e4e4e7'/>"
+        }
+        return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 530 14' preserveAspectRatio='none'><rect width='530' height='14' fill='#111113'/>\(rects)</svg>")
+    }
+
+    private static func clapStripesSVGURI() -> String {
+        var polys = ""
+        for i in 0..<9 {
+            let x = i * 64
+            polys += "<polygon points='\(x),16 \(x + 16),0 \(x + 42),0 \(x + 26),16' fill='#f4f4f5'/>"
+        }
+        return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 16' preserveAspectRatio='none'><rect width='540' height='16' fill='#18191d'/>\(polys)</svg>")
+    }
+
+    private static func ticketBarcodeSVGURI() -> String {
+        let widths = [3, 1, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2, 1, 4, 1, 2, 3, 1, 2]
+        var x = 2
+        var bars = ""
+        for (idx, w) in widths.enumerated() {
+            if idx % 2 == 0 {
+                bars += "<rect x='\(x)' y='0' width='\(w * 2)' height='34' fill='#ffffff' opacity='.92'/>"
+            }
+            x += w * 2 + 2
+        }
+        return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \(x + 2) 34'>\(bars)</svg>")
+    }
+
+    private static func buildParapheFlourishSVG(color: String, animated: Bool, duration: Double, loop: Bool) -> String {
+        let cls = animated ? "sig-ink-anim" : ""
+        let iter = loop ? "infinite" : "1"
+        return "<svg width=\"290\" height=\"18\" viewBox=\"0 0 290 18\" xmlns=\"http://www.w3.org/2000/svg\"><path class=\"\(cls)\" style=\"--anim-dur:\(String(format: "%.1f", duration))s;--anim-iter:\(iter);\" d=\"M2 12 C72 3, 168 3, 286 9\" fill=\"none\" stroke=\"\(color)\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><path d=\"M64 15 C135 11, 212 10, 274 13\" fill=\"none\" stroke=\"\(color)\" stroke-width=\"1\" stroke-linecap=\"round\" opacity=\".55\"/></svg>"
+    }
+
+    private static func tradeIconSVGURI(_ kind: String, color c: String) -> String {
+        switch kind {
+        case "key":
+            return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 15 L16 5 L28 15' fill='none' stroke='\(c)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/><path d='M8 13 V26 H24 V13' fill='none' stroke='\(c)' stroke-width='1.8'/><circle cx='16' cy='18.5' r='2.4' fill='none' stroke='\(c)' stroke-width='1.6'/><line x1='16' y1='21' x2='16' y2='24.5' stroke='\(c)' stroke-width='1.6' stroke-linecap='round'/></svg>")
+        case "toque":
+            return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M9 17 C6 17 5 13 7.5 11 C7 7.5 11 5 14 7 C15.5 4.5 19.5 5 20.5 7.5 C24 6.5 27 9.5 25.5 12.5 C27.5 14.5 25.5 17.5 23 17.5 V25 H9 Z' fill='none' stroke='\(c)' stroke-width='1.8' stroke-linejoin='round'/><line x1='9' y1='21' x2='23' y2='21' stroke='\(c)' stroke-width='1.5'/></svg>")
+        case "tach":
+            return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 26'><path d='M5 23 A17 17 0 0 1 39 23' fill='none' stroke='#52525b' stroke-width='3' stroke-linecap='round'/><path d='M29 8.5 A17 17 0 0 1 39 23' fill='none' stroke='\(c)' stroke-width='3.2' stroke-linecap='round'/><line x1='22' y1='22' x2='33' y2='11' stroke='\(c)' stroke-width='2.2' stroke-linecap='round'/><circle cx='22' cy='22' r='2.6' fill='\(c)'/></svg>")
+        case "botanical":
+            return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 86'><path d='M18 82 C17 58 19 34 18 6' fill='none' stroke='\(c)' stroke-width='1.4' stroke-linecap='round'/><path d='M18 64 C9 60 5 52 7 45 C13 48 17 54 18 64 Z' fill='none' stroke='\(c)' stroke-width='1.3'/><path d='M18 50 C27 46 31 38 29 31 C23 34 19 40 18 50 Z' fill='none' stroke='\(c)' stroke-width='1.3'/><path d='M18 34 C10 30 7 22 9 16 C14 19 17 25 18 34 Z' fill='none' stroke='\(c)' stroke-width='1.3'/><path d='M18 20 C24 16 26 10 24 6 C20 9 18 14 18 20 Z' fill='none' stroke='\(c)' stroke-width='1.3'/></svg>")
+        case "scales":
+            return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><line x1='16' y1='5' x2='16' y2='26' stroke='\(c)' stroke-width='1.8' stroke-linecap='round'/><line x1='10' y1='26' x2='22' y2='26' stroke='\(c)' stroke-width='2' stroke-linecap='round'/><line x1='6' y1='10' x2='26' y2='10' stroke='\(c)' stroke-width='1.7' stroke-linecap='round'/><path d='M6 10 L3 18 H9 Z M26 10 L23 18 H29 Z' fill='none' stroke='\(c)' stroke-width='1.4' stroke-linejoin='round'/></svg>")
+        case "wave":
+            let heights = [4, 9, 16, 8, 20, 13, 6, 18, 11, 19, 7, 14, 20, 9, 12, 5, 17, 10, 6, 13]
+            var bars = ""
+            for (i, h) in heights.enumerated() {
+                let y = (22 - h) / 2
+                let fill = (i % 3 == 0) ? c : "#71717a"
+                bars += "<rect x='\(i * 6)' y='\(y)' width='3' height='\(h)' rx='1.5' fill='\(fill)'/>"
+            }
+            return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 22'>\(bars)</svg>")
+        default: // medical
+            return svgDataURI("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><rect x='2' y='2' width='26' height='26' rx='8' fill='\(c)' opacity='.16'/><path d='M15 8 V22 M8 15 H22' stroke='\(c)' stroke-width='3' stroke-linecap='round'/></svg>")
+        }
     }
 }

@@ -421,6 +421,7 @@ enum CalligraphyEngine {
     static func generateAISignaturePNG(
         name: String,
         style: AISignatureStyle,
+        profession: AIProfessionChoice = .general,
         inkHex: String,
         apiKey: String
     ) async throws -> Data {
@@ -442,8 +443,11 @@ enum CalligraphyEngine {
             }
         }()
 
+        let profDirective = profession.aiPromptDirective
+        let profSentence = profDirective.isEmpty ? "" : "\nArtistic direction: \(profDirective)."
+
         let prompt = """
-        Create a \(stylePrompt) spelling the exact name "\(cleanName)".
+        Create a \(stylePrompt) spelling the exact name "\(cleanName)".\(profSentence)
         Pure jet-black ink strokes ONLY on a 100% solid flat pure white #FFFFFF background.
         Centered horizontally with generous white margins. No paper texture, no shadows, no gradients, no extra words, no icons, no watermark, no frame, exact spelling "\(cleanName)".
         """

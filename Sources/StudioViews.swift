@@ -181,6 +181,57 @@ struct CalligraphyStepView: View {
 
             StudioOptionGrid(title: L.t("cal.ai.style"), columns: 2, items: AISignatureStyle.allCases.map { ($0, L.t("cal.ai.style.\($0.rawValue)")) }, selection: $store.calligraphy.aiStyle)
 
+            // Picklist hiérarchique de 32 métiers regroupés par 8 domaines d'activité
+            VStack(alignment: .leading, spacing: 5) {
+                Text(L.t("ai.prof.title"))
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Theme.textMuted)
+                Menu {
+                    Button {
+                        store.calligraphy.aiProfession = .general
+                    } label: {
+                        HStack {
+                            Text(L.t("ai.prof.general"))
+                            if store.calligraphy.aiProfession == .general { Image(systemName: "checkmark") }
+                        }
+                    }
+                    Divider()
+                    ForEach(AIProfessionDomain.allCases) { domain in
+                        Menu(L.t("ai.dom.\(domain.rawValue)")) {
+                            ForEach(domain.professions) { prof in
+                                Button {
+                                    store.calligraphy.aiProfession = prof
+                                } label: {
+                                    HStack {
+                                        Text(L.t("ai.prof.\(prof.rawValue)"))
+                                        if store.calligraphy.aiProfession == prof { Image(systemName: "checkmark") }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "briefcase")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Theme.accentText)
+                        Text(L.t("ai.prof.\(store.calligraphy.aiProfession.rawValue)"))
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(Theme.textStrong)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .foregroundStyle(Theme.textMuted)
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(height: 29)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
+                }
+                .menuStyle(.borderlessButton)
+                .frame(maxWidth: .infinity)
+            }
+
             Button {
                 store.generateAISignature()
             } label: {

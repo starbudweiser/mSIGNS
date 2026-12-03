@@ -74,12 +74,24 @@ private struct TopBarView: View {
                         .foregroundStyle(Theme.textStrong)
                         .lineLimit(1)
 
-                    let badgeColor: Color = store.currentTemplate.animated
-                        ? Theme.violet
-                        : (store.currentTemplate.category == .corporate ? Theme.indigo : Theme.amber)
-                    let badgeText = store.currentTemplate.animated
-                        ? L.t("cat.animated")
-                        : L.t(store.currentTemplate.category == .corporate ? "cat.corporate" : "cat.artistic")
+                    let badgeColor: Color = {
+                        if store.currentTemplate.animated { return Theme.violet }
+                        switch store.currentTemplate.category {
+                        case .corporate: return Theme.indigo
+                        case .artistic: return Theme.amber
+                        case .trades: return Theme.cyan
+                        case .saved: return Theme.ok
+                        }
+                    }()
+                    let badgeText: String = {
+                        if store.currentTemplate.animated { return L.t("cat.animated") }
+                        switch store.currentTemplate.category {
+                        case .corporate: return L.t("cat.corporate")
+                        case .artistic: return L.t("cat.artistic")
+                        case .trades: return L.t("cat.trades")
+                        case .saved: return L.t("cat.saved")
+                        }
+                    }()
 
                     Text(badgeText)
                         .font(.system(size: 10.5, weight: .semibold))
@@ -357,6 +369,7 @@ private struct TemplatesStepView: View {
         SegmentedPillBar(items: [
             (TemplateCategory.corporate, L.t("tpl.tab.corp")),
             (TemplateCategory.artistic, L.t("tpl.tab.art")),
+            (TemplateCategory.trades, L.t("tpl.tab.trades")),
             (TemplateCategory.saved, savedLabel)
         ], selection: $store.category)
 
@@ -419,8 +432,23 @@ private struct TemplatesStepView: View {
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Capsule().fill(Theme.violet.opacity(0.20)))
                             }
-                            let c: Color = tpl.category == .corporate ? Theme.indigo : Theme.amber
-                            Text(L.t(tpl.category == .corporate ? "cat.corporate" : "cat.artistic"))
+                            let c: Color = {
+                                switch tpl.category {
+                                case .corporate: return Theme.indigo
+                                case .artistic: return Theme.amber
+                                case .trades: return Theme.cyan
+                                case .saved: return Theme.ok
+                                }
+                            }()
+                            let catKey: String = {
+                                switch tpl.category {
+                                case .corporate: return "cat.corporate"
+                                case .artistic: return "cat.artistic"
+                                case .trades: return "cat.trades"
+                                case .saved: return "cat.saved"
+                                }
+                            }()
+                            Text(L.t(catKey))
                                 .font(.system(size: 9.5, weight: .semibold))
                                 .foregroundStyle(c)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
@@ -450,66 +478,253 @@ private struct TemplateMiniPreview: View {
 
     var body: some View {
         let accent = Color(hexString: accentHex)
-        HStack(spacing: 8) {
-            if tpl.id == "swiss-dark-brut" {
+        Group {
+            switch tpl.id {
+            case "design-filmstrip":
+                VStack(spacing: 3) {
+                    HStack(spacing: 4) { ForEach(0..<12, id: \.self) { _ in RoundedRectangle(cornerRadius: 0.5).fill(Color.white.opacity(0.8)).frame(width: 6, height: 3) } }
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 2).fill(accent).frame(width: 15, height: 15)
+                        VStack(alignment: .leading, spacing: 2.5) {
+                            RoundedRectangle(cornerRadius: 1).fill(Color.white).frame(width: 66, height: 3.5)
+                            RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 48, height: 2.5)
+                        }
+                        Spacer()
+                    }.padding(.horizontal, 6)
+                    HStack(spacing: 4) { ForEach(0..<12, id: \.self) { _ in RoundedRectangle(cornerRadius: 0.5).fill(Color.white.opacity(0.8)).frame(width: 6, height: 3) } }
+                }
+                .padding(.vertical, 3)
+                .background(Color(hexString: "#111113"))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+
+            case "design-viewfinder":
                 HStack(spacing: 7) {
-                    Rectangle().fill(accent).frame(width: 16, height: 16)
+                    ZStack(alignment: .topLeading) {
+                        RoundedRectangle(cornerRadius: 2).stroke(Theme.text.opacity(0.75), lineWidth: 1.2).frame(width: 24, height: 24)
+                        RoundedRectangle(cornerRadius: 1.5).fill(Theme.text.opacity(0.18)).frame(width: 18, height: 18).offset(x: 3, y: 3)
+                        Circle().fill(accent).frame(width: 4, height: 4).offset(x: 5, y: 5)
+                    }
                     VStack(alignment: .leading, spacing: 3) {
-                        RoundedRectangle(cornerRadius: 1).fill(Color.white).frame(width: 72, height: 4.5)
-                        RoundedRectangle(cornerRadius: 1).fill(Color.white.opacity(0.45)).frame(width: 54, height: 3)
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 72, height: 4)
+                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 52, height: 2.5)
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.28)).frame(width: 64, height: 2)
                     }
                     Spacer()
+                    VStack(spacing: 2.5) {
+                        ForEach(0..<3, id: \.self) { _ in Circle().fill(Theme.text.opacity(0.7)).frame(width: 4.5, height: 4.5) }
+                    }
+                }.padding(.horizontal, 8)
+
+            case "design-magazine-cover":
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack {
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 96, height: 5)
+                        Spacer()
+                        Text("N°01").font(.system(size: 7.5, weight: .bold, design: .monospaced)).foregroundStyle(accent)
+                    }
+                    Rectangle().fill(Theme.text.opacity(0.4)).frame(height: 0.8)
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 2).stroke(accent, lineWidth: 1.2).frame(width: 16, height: 18)
+                        VStack(alignment: .leading, spacing: 2.5) {
+                            RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 56, height: 3)
+                            RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.35)).frame(width: 74, height: 2.5)
+                        }
+                        Spacer()
+                    }
+                }.padding(.horizontal, 8)
+
+            case "design-ticket":
+                HStack(spacing: 0) {
+                    HStack(spacing: 6) {
+                        Circle().stroke(accent, lineWidth: 1.2).frame(width: 16, height: 16)
+                        VStack(alignment: .leading, spacing: 3) {
+                            RoundedRectangle(cornerRadius: 1).fill(Color(hexString: "#2d241c")).frame(width: 66, height: 3.5)
+                            RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 48, height: 2.5)
+                        }
+                        Spacer()
+                    }
+                    .padding(.horizontal, 7)
+                    .frame(maxHeight: .infinity)
+                    .background(Color(hexString: "#f5ede0"))
+                    VStack(spacing: 2) {
+                        RoundedRectangle(cornerRadius: 0.5).fill(Color.white).frame(width: 16, height: 3)
+                        HStack(spacing: 1) { ForEach(0..<6, id: \.self) { _ in Rectangle().fill(Color.white.opacity(0.85)).frame(width: 1.5, height: 10) } }
+                    }
+                    .frame(width: 34)
+                    .frame(maxHeight: .infinity)
+                    .background(accent)
                 }
-                .padding(.horizontal, 7).padding(.vertical, 5)
-                .background(Color(hexString: "#141418"))
-                .overlay(alignment: .top) { Rectangle().fill(accent).frame(height: 2.5) }
-                .clipShape(RoundedRectangle(cornerRadius: 4))
-            } else if tpl.id == "color-spine-card" {
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+
+            case "design-clapperboard":
+                VStack(spacing: 3) {
+                    HStack(spacing: 4) { ForEach(0..<8, id: \.self) { _ in Rectangle().fill(Color.white).frame(width: 12, height: 5).rotationEffect(.degrees(-25)) } }
+                        .frame(height: 6).clipped()
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 2).fill(accent).frame(width: 16, height: 16)
+                        VStack(alignment: .leading, spacing: 3) {
+                            RoundedRectangle(cornerRadius: 1).fill(Color.white).frame(width: 72, height: 3.5)
+                            HStack(spacing: 6) {
+                                RoundedRectangle(cornerRadius: 0.5).fill(Color.white.opacity(0.35)).frame(width: 24, height: 2.5)
+                                RoundedRectangle(cornerRadius: 0.5).fill(accent).frame(width: 20, height: 2.5)
+                            }
+                        }
+                        Spacer()
+                    }.padding(.horizontal, 7)
+                }
+                .padding(.bottom, 4)
+                .background(Color(hexString: "#18191d"))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+
+            case "design-contact-sheet":
+                VStack(alignment: .leading, spacing: 3.5) {
+                    HStack(spacing: 3) {
+                        RoundedRectangle(cornerRadius: 1.5).stroke(accent, lineWidth: 1.2).background(Color.white.opacity(0.85)).frame(width: 16, height: 14)
+                        RoundedRectangle(cornerRadius: 1.5).fill(Color.white.opacity(0.55)).frame(width: 16, height: 14)
+                        RoundedRectangle(cornerRadius: 1.5).fill(Color.white.opacity(0.75)).frame(width: 16, height: 14)
+                    }
+                    .padding(.horizontal, 4).padding(.vertical, 2)
+                    .background(Color(hexString: "#16171b"))
+                    .clipShape(RoundedRectangle(cornerRadius: 3))
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 74, height: 3.5)
+                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 34, height: 2.5)
+                        Spacer()
+                    }
+                }.padding(.horizontal, 8)
+
+            case "design-polaroid":
                 HStack(spacing: 8) {
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color.white)
+                        .frame(width: 22, height: 26)
+                        .overlay(Rectangle().fill(accent.opacity(0.45)).frame(width: 16, height: 15).offset(y: -3))
+                        .rotationEffect(.degrees(-5))
+                        .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+                    VStack(alignment: .leading, spacing: 3.5) {
+                        RoundedRectangle(cornerRadius: 1.5).fill(Theme.text.opacity(0.85)).frame(width: 78, height: 4)
+                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 54, height: 2.5)
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.3)).frame(width: 68, height: 2.5)
+                    }
+                    Spacer()
+                }.padding(.horizontal, 8)
+
+            case "design-swiss-poster":
+                HStack(spacing: 6) {
                     ZStack {
                         accent
-                        Circle().fill(Color.white).frame(width: 12, height: 12)
+                        Text("SL").font(.system(size: 11, weight: .black)).foregroundStyle(.white)
+                    }.frame(width: 22, height: 28)
+                    Rectangle().fill(Theme.text.opacity(0.25)).frame(width: 18, height: 24)
+                    VStack(alignment: .leading, spacing: 3) {
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.88)).frame(width: 68, height: 4)
+                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 48, height: 2.5)
+                        Rectangle().fill(Theme.text.opacity(0.6)).frame(width: 68, height: 0.8)
                     }
-                    .frame(width: 28, height: 28)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
-                    VStack(alignment: .leading, spacing: 4) {
-                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 82, height: 4.5)
-                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.32)).frame(width: 96, height: 3)
+                    Spacer()
+                }.padding(.horizontal, 8)
+
+            case "design-geometric":
+                HStack(spacing: 8) {
+                    ZStack {
+                        Circle().fill(Color(hexString: "#f5c518")).frame(width: 14, height: 14).offset(x: -7, y: -6)
+                        UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).fill(accent.opacity(0.28)).overlay(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).stroke(accent, lineWidth: 1.2)).frame(width: 18, height: 22)
+                        Circle().fill(Color(hexString: "#ef4444")).frame(width: 8, height: 8).offset(x: 9, y: 8)
+                    }.frame(width: 28, height: 28)
+                    VStack(alignment: .leading, spacing: 3) {
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 72, height: 4)
+                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 52, height: 2.5)
+                    }
+                    Spacer()
+                }.padding(.horizontal, 8)
+
+            case "design-monogram":
+                VStack(spacing: 3) {
+                    Text("SL").font(.system(size: 9, weight: .semibold, design: .serif)).italic().foregroundStyle(accent)
+                    RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 74, height: 3.5)
+                    RoundedRectangle(cornerRadius: 1).fill(accent.opacity(0.75)).frame(width: 48, height: 2)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(RoundedRectangle(cornerRadius: 4).stroke(accent.opacity(0.8), lineWidth: 1).padding(3))
+
+            case "design-paraphe":
+                VStack(alignment: .leading, spacing: 3.5) {
+                    Capsule().fill(accent).frame(width: 96, height: 3)
+                    HStack(spacing: 6) {
+                        Circle().stroke(accent, lineWidth: 1.2).frame(width: 14, height: 14)
+                        VStack(alignment: .leading, spacing: 2.5) {
+                            RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.8)).frame(width: 68, height: 3)
+                            RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.32)).frame(width: 82, height: 2.5)
+                        }
+                        Spacer()
+                    }
+                }.padding(.horizontal, 8)
+
+            case "design-terminal":
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 3) {
+                        Circle().fill(Color(hexString: "#ff5f56")).frame(width: 4.5, height: 4.5)
+                        Circle().fill(Color(hexString: "#ffbd2e")).frame(width: 4.5, height: 4.5)
+                        Circle().fill(Color(hexString: "#27c93f")).frame(width: 4.5, height: 4.5)
+                        Spacer()
+                    }
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 3).stroke(accent, lineWidth: 1.2).frame(width: 16, height: 16)
+                        VStack(alignment: .leading, spacing: 2.5) {
+                            RoundedRectangle(cornerRadius: 1).fill(Color.white).frame(width: 68, height: 3.5)
+                            RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 52, height: 2.5)
+                        }
+                        Spacer()
+                    }
+                }
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(Color(hexString: "#0f172a"))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+
+            case "pro-automotive", "pro-audio":
+                HStack(spacing: 7) {
+                    RoundedRectangle(cornerRadius: 3).fill(accent).frame(width: 3.5, height: 26)
+                    Circle().stroke(accent, lineWidth: 1.4).frame(width: 20, height: 20)
+                    VStack(alignment: .leading, spacing: 3) {
+                        RoundedRectangle(cornerRadius: 1).fill(Color.white).frame(width: 72, height: 4)
+                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 52, height: 2.5)
                     }
                     Spacer()
                 }
-            } else if tpl.id == "photologo-centered" {
-                VStack(spacing: 4) {
-                    Capsule().fill(accent).frame(width: 48, height: 2.5)
-                    RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 72, height: 4)
-                    RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.35)).frame(width: 96, height: 3)
-                }
-                .frame(maxWidth: .infinity)
-            } else if tpl.id == "bauhaus-grid" {
-                HStack(spacing: 4) {
-                    Rectangle().fill(accent).frame(width: 8, height: 26)
-                    Rectangle().fill(Theme.text.opacity(0.85)).frame(width: 3, height: 26)
-                    VStack(alignment: .leading, spacing: 4) {
-                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 34, height: 5)
-                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 84, height: 4)
-                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.35)).frame(width: 68, height: 3)
-                    }.padding(.leading, 4)
+                .padding(.horizontal, 8)
+                .frame(maxHeight: .infinity)
+                .background(Color(hexString: "#141418"))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+
+            case "pro-architect":
+                HStack(spacing: 7) {
+                    RoundedRectangle(cornerRadius: 2).stroke(accent, lineWidth: 1.2).frame(width: 20, height: 20)
+                    VStack(alignment: .leading, spacing: 3) {
+                        RoundedRectangle(cornerRadius: 1).fill(accent).frame(width: 42, height: 2.5)
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 74, height: 4)
+                        RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.35)).frame(width: 62, height: 2.5)
+                    }
                     Spacer()
                 }
-            } else {
-                if tpl.category == .corporate && tpl.id != "exec-minimal" && tpl.id != "legal-counsel" && tpl.id != "executive-reply" {
-                    Circle().fill(accent.opacity(0.85)).frame(width: 22, height: 22)
-                }
-                Rectangle().fill(accent).frame(width: 2.5, height: 24)
-                VStack(alignment: .leading, spacing: 4) {
-                    RoundedRectangle(cornerRadius: 1.5).fill(Theme.text.opacity(0.85)).frame(width: 88, height: 4.5)
-                    RoundedRectangle(cornerRadius: 1.5).fill(Theme.text.opacity(0.35)).frame(width: 64, height: 3)
-                    RoundedRectangle(cornerRadius: 1.5).fill(accent.opacity(0.65)).frame(width: 102, height: 3)
-                }
-                Spacer()
+                .padding(.horizontal, 8)
+                .frame(maxHeight: .infinity)
+                .overlay(RoundedRectangle(cornerRadius: 5).stroke(accent.opacity(0.7), lineWidth: 1))
+
+            default:
+                HStack(spacing: 8) {
+                    if tpl.id != "exec-minimal" && tpl.id != "legal-counsel" && tpl.id != "executive-reply" {
+                        Circle().fill(accent.opacity(0.85)).frame(width: 22, height: 22)
+                    }
+                    Rectangle().fill(accent).frame(width: 2.5, height: 24)
+                    VStack(alignment: .leading, spacing: 4) {
+                        RoundedRectangle(cornerRadius: 1.5).fill(Theme.text.opacity(0.85)).frame(width: 88, height: 4.5)
+                        RoundedRectangle(cornerRadius: 1.5).fill(Theme.text.opacity(0.35)).frame(width: 64, height: 3)
+                        RoundedRectangle(cornerRadius: 1.5).fill(accent.opacity(0.65)).frame(width: 102, height: 3)
+                    }
+                    Spacer()
+                }.padding(.horizontal, 8)
             }
         }
-        .padding(.horizontal, 8)
         .frame(height: 40)
         .matSurface(radius: 7, fill: Theme.contentBg)
     }
@@ -644,7 +859,7 @@ private struct VisualDesignerStepView: View {
             }
 
             HStack(spacing: 10) {
-                LabeledSlider(title: L.t("vis.size"), valueText: "\(Int(store.visual.size)) px", value: $store.visual.size, range: 44...88)
+                LabeledSlider(title: L.t("vis.size"), valueText: "\(Int(store.visual.size)) px", value: $store.visual.size, range: 40...120)
                 LabeledSlider(title: L.t("vis.zoom"), valueText: "\(Int(store.visual.zoomPercent)) %", value: $store.visual.zoomPercent, range: 100...155)
             }
 
