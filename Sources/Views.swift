@@ -149,10 +149,11 @@ private struct TopBarView: View {
     private func themeChip(icon: String, active: Bool, tip: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 11.5, weight: .semibold))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
-                .frame(width: 26, height: 24)
+                .frame(width: 30, height: 26)
                 .background(Capsule().fill(active ? Theme.controlActive : Color.clear))
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .help(tip)
@@ -176,6 +177,7 @@ private struct TopBarButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .strokeBorder(prominent ? Color.clear : Theme.sep, lineWidth: 0.5)
             )
+            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
     }
 }
@@ -198,22 +200,23 @@ private struct StepRailView: View {
     ]
 
     var body: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 4) {
             ForEach(mainSteps, id: \.0) { step, icon, tint in
                 railItem(step: step, icon: icon, tint: tint)
             }
-            Spacer(minLength: 3)
+            Spacer(minLength: 4)
             Divider().overlay(Theme.sep).padding(.horizontal, 6)
             railItem(step: .install, icon: "arrow.down.to.line", tint: Theme.ok)
             Button {
                 store.showSettingsSheet = true
             } label: {
                 Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 15.5, weight: .medium))
                     .foregroundStyle(Theme.textMuted)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 28)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
+                    .frame(height: 34)
+                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.control))
+                    .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
             .buttonStyle(.plain)
             .help(L.t("set.title"))
@@ -227,26 +230,27 @@ private struct StepRailView: View {
         return Button {
             withAnimation(M.anim) { store.step = step }
         } label: {
-            VStack(spacing: 2) {
+            VStack(spacing: 3) {
                 Image(systemName: icon)
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.system(size: 16.5, weight: .semibold))
                     .foregroundStyle(active ? Color.white : Theme.textMuted)
-                    .frame(width: 25, height: 25)
+                    .frame(width: 32, height: 30)
                     .background(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(active ? tint : Color.clear)
                     )
                 Text(L.t("step.\(step.rawValue)"))
-                    .font(.system(size: 9.5, weight: .semibold))
+                    .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
+            .padding(.vertical, 5)
             .background(
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(active ? Theme.controlActive : Color.clear)
             )
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -408,6 +412,7 @@ private struct TemplatesStepView: View {
                         .padding(9)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(isSel ? Theme.controlActive : Color.clear))
+                        .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
@@ -465,6 +470,7 @@ private struct TemplatesStepView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // Règle Socle 26/11/2026 : sélection par changement de fond uniquement (aucun contour bleu)
                     .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(isSel ? Theme.controlActive : Color.clear))
+                    .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
@@ -1306,14 +1312,17 @@ private struct PreviewWorkspaceView: View {
 
                     ForEach(Array(store.history.enumerated()), id: \.element.id) { idx, snap in
                         let active = idx == store.historyIndex
-                        Button("#\(snap.index) · \(snap.shortTitle)") {
+                        Button {
                             store.restoreHistory(at: idx)
+                        } label: {
+                            Text("#\(snap.index) · \(snap.shortTitle)")
+                                .font(.system(size: 10.5, weight: active ? .semibold : .medium, design: .monospaced))
+                                .foregroundStyle(active ? Color.white : Theme.textMuted)
+                                .padding(.horizontal, 8)
+                                .frame(height: 24)
+                                .background(Capsule().fill(active ? Theme.accent : Theme.control))
+                                .contentShape(Capsule())
                         }
-                        .font(.system(size: 10.5, weight: active ? .semibold : .medium, design: .monospaced))
-                        .foregroundStyle(active ? Color.white : Theme.textMuted)
-                        .padding(.horizontal, 8)
-                        .frame(height: 22)
-                        .background(Capsule().fill(active ? Theme.accent : Theme.control))
                         .buttonStyle(.plain)
                     }
                 }
@@ -1363,9 +1372,10 @@ private struct PreviewWorkspaceView: View {
                     .font(.system(size: 10.5, weight: locked.wrappedValue ? .semibold : .medium))
             }
             .foregroundStyle(locked.wrappedValue ? Theme.accentText : Theme.textMuted)
-            .padding(.horizontal, 8)
-            .frame(height: 23)
+            .padding(.horizontal, 9)
+            .frame(height: 25)
             .background(Capsule().fill(locked.wrappedValue ? Theme.controlActive : Theme.control))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -1722,20 +1732,24 @@ private struct OptionGridSection<T: Hashable>: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: columns), spacing: 5) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
                     let active = selection == pair.0
-                    Button(pair.1) { selection = pair.0 }
-                        .font(.system(size: 11.5, weight: active ? .semibold : .medium))
-                        .foregroundStyle(active ? Theme.accentText : Theme.textMuted)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 28)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(active ? Theme.accent.opacity(0.15) : Theme.control)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .strokeBorder(active ? Theme.accent.opacity(0.45) : Color.clear, lineWidth: 1)
-                        )
-                        .buttonStyle(.plain)
+                    Button { selection = pair.0 } label: {
+                        Text(pair.1)
+                            .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                            .foregroundStyle(active ? Theme.accentText : Theme.textMuted)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 30)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(active ? Theme.accent.opacity(0.15) : Theme.control)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .strokeBorder(active ? Theme.accent.opacity(0.45) : Color.clear, lineWidth: 1)
+                            )
+                            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -1750,13 +1764,17 @@ private struct SegmentedPillBar<T: Hashable>: View {
         HStack(spacing: 2) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
                 let active = selection == pair.0
-                Button(pair.1) { selection = pair.0 }
-                    .font(.system(size: 11.5, weight: active ? .semibold : .medium))
-                    .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 26)
-                    .background(Capsule().fill(active ? Theme.floating : Color.clear))
-                    .buttonStyle(.plain)
+                Button { selection = pair.0 } label: {
+                    Text(pair.1)
+                        .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                        .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 28)
+                        .background(Capsule().fill(active ? Theme.floating : Color.clear))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(2)
@@ -1772,13 +1790,17 @@ private struct InlineSegmented<T: Hashable>: View {
         HStack(spacing: 2) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
                 let active = selection == pair.0
-                Button(pair.1) { selection = pair.0 }
-                    .font(.system(size: 11, weight: active ? .semibold : .medium))
-                    .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
-                    .padding(.horizontal, 9)
-                    .frame(height: 24)
-                    .background(Capsule().fill(active ? Theme.floating : Color.clear))
-                    .buttonStyle(.plain)
+                Button { selection = pair.0 } label: {
+                    Text(pair.1)
+                        .font(.system(size: 11, weight: active ? .semibold : .medium))
+                        .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .frame(height: 26)
+                        .background(Capsule().fill(active ? Theme.floating : Color.clear))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(2)

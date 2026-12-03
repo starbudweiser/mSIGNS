@@ -128,6 +128,7 @@ struct CalligraphyStepView: View {
                         .padding(7)
                         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(active ? Theme.accent.opacity(0.15) : Theme.contentBg))
                         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(active ? Theme.accent.opacity(0.5) : Theme.sep, lineWidth: active ? 1.2 : 0.5))
+                        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
@@ -757,13 +758,17 @@ private struct StudioSegmentedPill<T: Hashable>: View {
         HStack(spacing: 2) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
                 let active = selection == pair.0
-                Button(pair.1) { selection = pair.0 }
-                    .font(.system(size: 11.5, weight: active ? .semibold : .medium))
-                    .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 26)
-                    .background(Capsule().fill(active ? Theme.floating : Color.clear))
-                    .buttonStyle(.plain)
+                Button { selection = pair.0 } label: {
+                    Text(pair.1)
+                        .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                        .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 28)
+                        .background(Capsule().fill(active ? Theme.floating : Color.clear))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
         }
         .padding(2)
@@ -785,14 +790,18 @@ private struct StudioOptionGrid<T: Hashable>: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: columns), spacing: 5) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
                     let active = selection == pair.0
-                    Button(pair.1) { selection = pair.0 }
-                        .font(.system(size: 11, weight: active ? .semibold : .medium))
-                        .foregroundStyle(active ? Theme.accentText : Theme.textMuted)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 27)
-                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(active ? Theme.accent.opacity(0.15) : Theme.control))
-                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(active ? Theme.accent.opacity(0.45) : Color.clear, lineWidth: 1))
-                        .buttonStyle(.plain)
+                    Button { selection = pair.0 } label: {
+                        Text(pair.1)
+                            .font(.system(size: 11, weight: active ? .semibold : .medium))
+                            .foregroundStyle(active ? Theme.accentText : Theme.textMuted)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 29)
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(active ? Theme.accent.opacity(0.15) : Theme.control))
+                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(active ? Theme.accent.opacity(0.45) : Color.clear, lineWidth: 1))
+                            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }

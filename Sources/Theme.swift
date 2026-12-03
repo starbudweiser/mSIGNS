@@ -20,7 +20,7 @@ enum AppThemeMode: String, CaseIterable, Codable, Identifiable {
 }
 
 enum M {
-    static let railWidth: CGFloat = 78
+    static let railWidth: CGFloat = 86
     static let editorWidth: CGFloat = 348
     static let gap: CGFloat = 8
     static let topBarHeight: CGFloat = 52
@@ -159,13 +159,14 @@ struct FlatButtonStyle: ButtonStyle {
             .font(.system(size: compact ? 11.5 : 12, weight: prominent ? .semibold : .medium))
             .foregroundStyle(prominent ? Color.white : Theme.text)
             .padding(.horizontal, compact ? 10 : 12)
-            .frame(height: compact ? 27 : 30)
+            .frame(height: compact ? 28 : 31)
             .background(
                 RoundedRectangle(cornerRadius: compact ? 8 : 9, style: .continuous)
                     .fill(prominent
                           ? Theme.accent.opacity(configuration.isPressed ? 0.84 : 1.0)
                           : (configuration.isPressed ? Theme.controlActive : Theme.control))
             )
+            .contentShape(RoundedRectangle(cornerRadius: compact ? 8 : 9, style: .continuous))
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
