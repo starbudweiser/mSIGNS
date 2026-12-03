@@ -524,14 +524,18 @@ struct MSignsTests {
         check(mimeStr.contains("Message-Id: <11111111-2222-3333-4444-555555555555>"), "Apple Mail Message-Id header")
         check(mimeStr.contains("Content-Type: text/html;\n\tcharset=utf-8"), "Apple Mail Content-Type header")
         check(mimeStr.contains("color-scheme\" content=\"light dark\""), "Apple Mail declares color-scheme meta to prevent dark-mode inversion")
+        check(mimeStr.contains("-apple-color-filter:none !important"), "Apple Mail injects body-level -apple-color-filter lock")
 
         for darkTpl in ["design-clapperboard", "design-filmstrip", "design-terminal", "pro-automotive", "pro-audio"] {
             let h = SignatureRenderer.renderSignatureFragment(
                 templateId: darkTpl, info: info, visual: VisualConfig(), motion: MotionConfig(),
                 style: style, customImageDataURI: nil, isDarkMail: false
             )
-            check(h.contains("bgcolor=\"#") && h.contains("background-image:linear-gradient(#"), "\(darkTpl) locks dark background against Apple Mail Dark Mode inversion")
+            check(h.contains("class=\"msigns-lock\"") && h.contains("-apple-color-filter:none"), "\(darkTpl) locks dark background against Apple Mail Dark Mode inversion")
         }
+        check(ImageProcessor.clapStripesPNGDataURI.hasPrefix("data:image/png;base64,"), "Clap stripes rendered as native 16px PNG")
+        check(ImageProcessor.filmSprocketsPNGDataURI.hasPrefix("data:image/png;base64,"), "Film sprockets rendered as native 14px PNG")
+        check(ImageProcessor.ticketBarcodePNGDataURI.hasPrefix("data:image/png;base64,"), "Ticket barcode rendered as native PNG")
 
         let tmpMailDir = FileManager.default.temporaryDirectory.appendingPathComponent("msigns_mailplist_\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: tmpMailDir, withIntermediateDirectories: true)

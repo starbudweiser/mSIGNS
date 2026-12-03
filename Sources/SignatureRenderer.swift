@@ -459,13 +459,13 @@ enum SignatureRenderer {
         // =========================================================================
 
         case "design-filmstrip":
-            let sprocket = filmSprocketSVGURI()
+            let sprocket = ImageProcessor.filmSprocketsPNGDataURI
             let socAmber = buildCircleSocials(style: style, bgHex: c, fgHex: "#141416", vertical: false)
             let tcCls = animOn ? " sig-rec-blink" : ""
-            let darkBgCss = "background-color:#111113;background-image:linear-gradient(#111113,#111113);"
+            let darkBgCss = "background-color:#111113;color-scheme:only light;-apple-color-filter:none;"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#111113" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(darkBgCss)color:#f4f4f5;border-collapse:collapse;border-radius:4px;overflow:hidden;">
-              <tr><td colspan="2" bgcolor="#111113" style="height:14px;line-height:0;\(darkBgCss)"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;"></td></tr>
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#111113" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(darkBgCss)color:#f4f4f5;border-collapse:collapse;border-radius:4px;overflow:hidden;">
+              <tr><td colspan="2" bgcolor="#111113" height="14" style="height:14px;max-height:14px;line-height:0;font-size:0;\(darkBgCss)"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;max-height:14px;border:0;"></td></tr>
               <tr>
                 \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" bgcolor=\"#111113\" width=\"\(visSize + 24)\" style=\"\(darkBgCss)padding:12px 0 10px 14px;\">\(visDarkHtml)</td>")
                 <td valign="middle" bgcolor="#111113" style="\(darkBgCss)padding:12px 16px 10px 14px;">
@@ -591,10 +591,10 @@ enum SignatureRenderer {
             let paperBg = isDarkMail ? "#23211e" : "#f5ede0"
             let paperInk = isDarkMail ? "#f5efe6" : "#2d241c"
             let paperMut = isDarkMail ? "#c4b6a4" : "#5c4d3e"
-            let barcode = ticketBarcodeSVGURI()
+            let barcode = ImageProcessor.ticketBarcodePNGDataURI
             let socWhite = buildCircleSocials(style: style, bgHex: "#ffffff", fgHex: c, vertical: false)
-            let paperCss = "background-color:\(paperBg);background-image:linear-gradient(\(paperBg),\(paperBg));"
-            let stubCss = "background-color:\(c);background-image:linear-gradient(\(c),\(c));"
+            let paperCss = "background-color:\(paperBg);color-scheme:only light;-apple-color-filter:none;"
+            let stubCss = "background-color:\(c);color-scheme:only light;-apple-color-filter:none;"
             let ticketAvatar: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:999px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
@@ -603,7 +603,7 @@ enum SignatureRenderer {
             </td>
             """
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Menlo,Consolas,monospace;max-width:\(mw)px;width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" style="font-family:Menlo,Consolas,monospace;max-width:\(mw)px;width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;color-scheme:only light;-apple-color-filter:none;">
               <tr>
                 <td valign="middle" bgcolor="\(paperBg)" style="\(paperCss)color:\(paperInk);padding:14px 16px;border-right:2px dashed \(isDarkMail ? "#131316" : "#ffffff");">
                   <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
@@ -622,7 +622,7 @@ enum SignatureRenderer {
                 </td>
                 <td valign="middle" align="center" width="126" bgcolor="\(c)" style="\(stubCss)color:#ffffff;padding:14px 12px;">
                   <div style="font-family:Georgia,serif;font-size:20px;font-weight:800;letter-spacing:.08em;color:#ffffff;">\(eInitials)</div>
-                  <div style="margin:10px 0;"><img src="\(barcode)" alt="" width="88" height="34" style="display:block;margin:0 auto;"></div>
+                  <div style="margin:10px 0;"><img src="\(barcode)" alt="" width="88" height="34" style="display:block;margin:0 auto;border:0;"></div>
                   <div>\(socWhite)</div>
                 </td>
               </tr>
@@ -630,9 +630,9 @@ enum SignatureRenderer {
             """
 
         case "design-clapperboard":
+            let stripesPNG = ImageProcessor.clapStripesPNGDataURI
             let socGold = buildCircleSocials(style: style, bgHex: c, fgHex: "#15161a", vertical: false)
-            let clapBg = "background-color:#18191d;background-image:linear-gradient(#18191d,#18191d);"
-            let clapStripeCss = "height:16px;line-height:16px;font-size:1px;background-color:#18191d;background-image:repeating-linear-gradient(-55deg,#f4f4f5 0px,#f4f4f5 16px,#18191d 16px,#18191d 32px);"
+            let clapBg = "background-color:#18191d;color-scheme:only light;-apple-color-filter:none;"
             let clapPic: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:6px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
@@ -641,8 +641,8 @@ enum SignatureRenderer {
             </td>
             """
             return """
-            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#18191d" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(clapBg)color:#f4f4f5;border-radius:8px;overflow:hidden;border-collapse:collapse;">
-              <tr><td bgcolor="#18191d" style="\(clapStripeCss)">&nbsp;</td></tr>
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#18191d" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(clapBg)color:#f4f4f5;border-radius:8px;overflow:hidden;border-collapse:collapse;">
+              <tr><td bgcolor="#18191d" height="16" style="height:16px;max-height:16px;line-height:0;font-size:0;\(clapBg)"><img src="\(stripesPNG)" alt="" width="\(mw)" height="16" style="display:block;width:100%;height:16px;max-height:16px;border:0;"></td></tr>
               <tr><td bgcolor="#18191d" style="\(clapBg)padding:13px 15px 10px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(clapPic)
@@ -893,8 +893,8 @@ enum SignatureRenderer {
             """
 
         case "design-terminal":
-            let termBg = "background-color:#0f172a;background-image:linear-gradient(#0f172a,#0f172a);"
-            let termBar = "background-color:#1e293b;background-image:linear-gradient(#1e293b,#1e293b);"
+            let termBg = "background-color:#0f172a;color-scheme:only light;-apple-color-filter:none;"
+            let termBar = "background-color:#1e293b;color-scheme:only light;-apple-color-filter:none;"
             let termPic: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 18)" style="padding-right:16px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:10px;border:2px solid \(c);overflow:hidden;background:#0f172a;">
@@ -903,7 +903,7 @@ enum SignatureRenderer {
             </td>
             """
             return """
-            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#0f172a" style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;max-width:\(mw)px;width:100%;\(termBg)color:#e2e8f0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;border-collapse:collapse;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#0f172a" style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;max-width:\(mw)px;width:100%;\(termBg)color:#e2e8f0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;border-collapse:collapse;">
               <tr><td bgcolor="#1e293b" style="\(termBar)padding:7px 12px;line-height:1;">
                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5f56;margin-right:5px;"></span>
                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffbd2e;margin-right:5px;"></span>
@@ -994,9 +994,9 @@ enum SignatureRenderer {
             """
 
         case "pro-automotive":
-            let autoBg = "background-color:#121318;background-image:linear-gradient(#121318,#121318);"
+            let autoBg = "background-color:#121318;color-scheme:only light;-apple-color-filter:none;"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#121318" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(autoBg)color:#f4f4f5;border-radius:10px;overflow:hidden;border-left:5px solid \(c);border-collapse:collapse;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#121318" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(autoBg)color:#f4f4f5;border-radius:10px;overflow:hidden;border-left:5px solid \(c);border-collapse:collapse;">
               <tr><td bgcolor="#121318" style="\(autoBg)padding:14px 16px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visDarkHtml)</td>")
@@ -1104,9 +1104,9 @@ enum SignatureRenderer {
             """
 
         case "pro-audio":
-            let audioBg = "background-color:#15131c;background-image:linear-gradient(#15131c,#15131c);"
+            let audioBg = "background-color:#15131c;color-scheme:only light;-apple-color-filter:none;"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#15131c" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(audioBg)color:#f5f3ff;border-radius:12px;border:1px solid #2e2940;border-collapse:collapse;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#15131c" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(audioBg)color:#f5f3ff;border-radius:12px;border:1px solid #2e2940;border-collapse:collapse;">
               <tr><td bgcolor="#15131c" style="\(audioBg)padding:14px 16px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visDarkHtml)</td>")

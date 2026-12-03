@@ -9,7 +9,67 @@ import UniformTypeIdentifiers
 enum ImageProcessor {
     private static let ciContext = CIContext(options: [.useSoftwareRenderer: false, .cacheIntermediates: false])
 
-    /// Charge une image locale en sécurité (limite de taille 16 Mo, redimensionnée à 512 px max en mémoire).
+    /// PNG natif 540×16 px des rayures diagonales du Clap cinéma (hauteur verrouillée 16 px, jamais inversé ni bloqué par Apple Mail).
+    static let clapStripesPNGDataURI: String = {
+        let w = 540, h = 16
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return "" }
+        ctx.setFillColor(CGColor(srgbRed: 0.094, green: 0.098, blue: 0.114, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setFillColor(CGColor(srgbRed: 0.957, green: 0.957, blue: 0.961, alpha: 1))
+        for i in 0..<11 {
+            let x = CGFloat(i * 56)
+            ctx.beginPath()
+            ctx.move(to: CGPoint(x: x, y: 0))
+            ctx.addLine(to: CGPoint(x: x + 22, y: 0))
+            ctx.addLine(to: CGPoint(x: x + 36, y: CGFloat(h)))
+            ctx.addLine(to: CGPoint(x: x + 14, y: CGFloat(h)))
+            ctx.closePath()
+            ctx.fillPath()
+        }
+        guard let img = ctx.makeImage(), let png = encodePNG(img) else { return "" }
+        return "data:image/png;base64," + png.base64EncodedString()
+    }()
+
+    /// PNG natif 540×14 px des perforations 35 mm de la Pellicule (hauteur verrouillée 14 px, 100 % compatible Apple Mail).
+    static let filmSprocketsPNGDataURI: String = {
+        let w = 540, h = 14
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return "" }
+        ctx.setFillColor(CGColor(srgbRed: 0.067, green: 0.067, blue: 0.075, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setFillColor(CGColor(srgbRed: 0.91, green: 0.91, blue: 0.92, alpha: 1))
+        for i in 0..<26 {
+            let rect = CGRect(x: 8 + i * 20, y: 3, width: 10, height: 8)
+            ctx.addPath(CGPath(roundedRect: rect, cornerWidth: 1.5, cornerHeight: 1.5, transform: nil))
+            ctx.fillPath()
+        }
+        guard let img = ctx.makeImage(), let png = encodePNG(img) else { return "" }
+        return "data:image/png;base64," + png.base64EncodedString()
+    }()
+
+    /// PNG natif 176×68 px du code-barres blanc transparent pour le modèle Billet.
+    static let ticketBarcodePNGDataURI: String = {
+        let widths = [3, 1, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2, 1, 4, 1, 2, 3, 1, 2]
+        let h = 68
+        let totalUnits = widths.reduce(0) { $0 + $1 * 2 + 2 } + 4
+        let w = max(120, totalUnits * 2)
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return "" }
+        ctx.clear(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setFillColor(CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.92))
+        var x = 4
+        for (idx, bw) in widths.enumerated() {
+            if idx % 2 == 0 {
+                ctx.fill(CGRect(x: x, y: 0, width: bw * 4, height: h))
+            }
+            x += (bw * 2 + 2) * 2
+        }
+        guard let img = ctx.makeImage(), let png = encodePNG(img) else { return "" }
+        return "data:image/png;base64," + png.base64EncodedString()
+    }()
+
+    /// Charge une image locale en sécurité (limite de taille 16 Mo, redimensionnée à 300 px max pour garder la signature légère).
     static func importAndNormalizeImage(from url: URL) throws -> Data {
         let attrs = try FileManager.default.attributesOfItem(atPath: url.path)
         let size = (attrs[.size] as? NSNumber)?.intValue ?? 0
@@ -20,7 +80,7 @@ enum ImageProcessor {
             throw NSError(domain: "mSIGNS.Image", code: 2, userInfo: [NSLocalizedDescriptionKey: L.t("toast.img.err")])
         }
         return try autoreleasepool {
-            let maxSide: CGFloat = 512
+            let maxSide: CGFloat = 300
             let srcSize = nsImage.size
             guard srcSize.width > 0, srcSize.height > 0 else {
                 throw NSError(domain: "mSIGNS.Image", code: 3, userInfo: [NSLocalizedDescriptionKey: L.t("toast.img.err")])

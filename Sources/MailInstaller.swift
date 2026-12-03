@@ -186,8 +186,9 @@ enum MailInstaller {
     }
 
     /// Construit le contenu MIME d'un fichier .mailsignature au format natif Apple Mail macOS.
+    /// Inclut les règles <style> dans le <body> (Apple Mail supprime <head> lors de l'insertion) afin de bloquer l'inversion Dark Mode sur les cartes sombres.
     static func buildAppleMailSignatureData(htmlFragment: String, messageIdUUID: String = UUID().uuidString) -> Data {
-        let cleaned = buildGmailOptimizedHTML(htmlFragment)
+        let appleStyle = "<style type=\"text/css\">:root{color-scheme:light dark;supported-color-schemes:light dark;}.msigns-lock,.msigns-lock *{color-scheme:only light !important;-apple-color-filter:none !important;}</style>"
         let mime = "Content-Transfer-Encoding: 8bit\n"
             + "Content-Type: text/html;\n"
             + "\tcharset=utf-8\n"
@@ -195,7 +196,7 @@ enum MailInstaller {
             + "Mime-Version: 1.0 (Mac OS X Mail)\n"
             + "\n"
             + "<html><head><meta charset=\"utf-8\"><meta name=\"color-scheme\" content=\"light dark\"><meta name=\"supported-color-schemes\" content=\"light dark\"></head>"
-            + "<body style=\"margin:0;padding:0;\">\(cleaned)</body></html>\n"
+            + "<body style=\"margin:0;padding:0;\">\(appleStyle)\(htmlFragment)</body></html>\n"
         return Data(mime.utf8)
     }
 
