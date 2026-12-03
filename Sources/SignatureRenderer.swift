@@ -79,7 +79,95 @@ enum SignatureRenderer {
         style: StyleConfig,
         customImageDataURI: String?,
         isDarkMail: Bool,
-        outlookFrame1: Bool = false
+        outlookFrame1: Bool = false,
+        calligraphyDataURI: String? = nil,
+        calligraphyHeightPx: Int = 54,
+        addons: AddonsConfig = AddonsConfig()
+    ) -> String {
+        let core = renderCoreTemplate(
+            templateId: templateId,
+            info: info,
+            visual: visual,
+            motion: motion,
+            style: style,
+            customImageDataURI: customImageDataURI,
+            isDarkMail: isDarkMail,
+            outlookFrame1: outlookFrame1,
+            addons: addons
+        )
+        let mw = max(320, min(640, style.maxWidth))
+        let ff = style.font.cssStack
+        let ink = isDarkMail ? "#f3f4f6" : "#18181b"
+        let muted = isDarkMail ? "#a1a1aa" : "#52525b"
+        let border = isDarkMail ? "#32343d" : "#e4e4e7"
+
+        var topParts = ""
+        if addons.signoffEnabled, !addons.signoffText.trimmingCharacters(in: .whitespaces).isEmpty {
+            topParts += "<div style=\"font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14px;color:\(muted);margin-bottom:4px;\">\(escapeHTML(addons.signoffText))</div>"
+        }
+        if let calURI = calligraphyDataURI, !calURI.isEmpty {
+            let h = max(30, min(110, calligraphyHeightPx))
+            let alt = escapeHTML(info.name.isEmpty ? "Signature" : info.name)
+            topParts += "<div style=\"margin-bottom:8px;\"><img src=\"\(calURI)\" alt=\"\(alt)\" height=\"\(h)\" style=\"display:block;height:\(h)px;width:auto;max-width:100%;border:0;\"></div>"
+        }
+
+        var bottomParts = ""
+        let validCustomFields = addons.customFields.filter {
+            !$0.label.trimmingCharacters(in: .whitespaces).isEmpty || !$0.value.trimmingCharacters(in: .whitespaces).isEmpty
+        }
+        if !validCustomFields.isEmpty {
+            let joined = validCustomFields.map { f in
+                let lbl = escapeHTML(f.label)
+                let val = escapeHTML(f.value)
+                return lbl.isEmpty ? val : "<strong style=\"color:\(ink);\">\(lbl) :</strong> \(val)"
+            }.joined(separator: " &nbsp;&middot;&nbsp; ")
+            bottomParts += "<div style=\"margin-top:7px;font-family:\(ff);font-size:11px;color:\(muted);\">\(joined)</div>"
+        }
+
+        if addons.videoEnabled, !addons.videoText.trimmingCharacters(in: .whitespaces).isEmpty {
+            let href = sanitizeURL(addons.videoURL)
+            let vBg = isDarkMail ? "rgba(48,176,199,0.18)" : "rgba(14,122,140,0.11)"
+            let vFg = isDarkMail ? "#67e8f9" : "#0e7a8c"
+            bottomParts += "<div style=\"margin-top:8px;\"><a href=\"\(href)\" style=\"display:inline-block;padding:5px 11px;border-radius:999px;background:\(vBg);color:\(vFg);font-family:\(ff);font-size:11px;font-weight:600;text-decoration:none;\">&#9654; \(escapeHTML(addons.videoText))</a></div>"
+        }
+
+        if addons.badgesEnabled {
+            let cleanBadges = addons.badgeLabels.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if !cleanBadges.isEmpty {
+                let rad: String = {
+                    switch addons.socialShape {
+                    case .circle: return "999px"
+                    case .square: return "2px"
+                    case .rounded, .outline: return "6px"
+                    }
+                }()
+                let pills = cleanBadges.map { b in
+                    "<span style=\"display:inline-block;margin:0 6px 4px 0;padding:3px 9px;border-radius:\(rad);border:1px solid \(border);background:\(isDarkMail ? "#22242c" : "#faf8f4");color:\(muted);font-family:\(ff);font-size:10px;font-weight:600;\">&#9670; \(escapeHTML(b))</span>"
+                }.joined()
+                bottomParts += "<div style=\"margin-top:8px;\">\(pills)</div>"
+            }
+        }
+
+        if addons.greenEnabled {
+            let gText = addons.greenText.trimmingCharacters(in: .whitespaces).isEmpty ? L.t("add.green.default") : addons.greenText
+            let gCol = isDarkMail ? "#4ade80" : "#276038"
+            bottomParts += "<div style=\"margin-top:8px;font-family:\(ff);font-size:10.5px;color:\(gCol);\">&#127807; \(escapeHTML(gText))</div>"
+        }
+
+        if topParts.isEmpty && bottomParts.isEmpty { return core }
+        return "<div style=\"max-width:\(mw)px;width:100%;\">\(topParts)\(core)\(bottomParts)</div>"
+    }
+
+    private static func renderCoreTemplate(
+        templateId: String,
+        info: SignatureInfo,
+        visual: VisualConfig,
+        motion: MotionConfig,
+        style: StyleConfig,
+        customImageDataURI: String?,
+        isDarkMail: Bool,
+        outlookFrame1: Bool,
+        addons: AddonsConfig
     ) -> String {
         let c = sanitizeHex(style.colorHex)
         let mw = max(320, min(640, style.maxWidth))
@@ -107,10 +195,18 @@ enum SignatureRenderer {
             : ""
 
         let bannerHtml = buildBannerHTML(info: info, color: c, isDarkMail: isDarkMail, style: style, motion: motion, forceDyn: false, outlookFrame1: outlookFrame1)
+        let legalText: String = {
+            switch addons.legalPreset {
+            case .confid: return L.t("add.legal.text.confid")
+            case .rgpd: return L.t("add.legal.text.rgpd")
+            case .resp: return L.t("add.legal.text.resp")
+            case .custom: return addons.legalCustomText.trimmingCharacters(in: .whitespaces).isEmpty ? L.t("prev.legal.text") : addons.legalCustomText
+            }
+        }()
         let legalHtml = style.showLegal
-            ? "<div style=\"margin-top:10px;padding-top:7px;border-top:1px solid \(border);font-size:10px;line-height:1.4;color:\(subtle);\">\(escapeHTML(L.t("prev.legal.text")))</div>"
+            ? "<div style=\"margin-top:10px;padding-top:7px;border-top:1px solid \(border);font-size:10px;line-height:1.4;color:\(subtle);\">\(escapeHTML(legalText))</div>"
             : ""
-        let socialHtml = buildSocialHTML(style: style, color: c, center: false)
+        let socialHtml = buildSocialHTML(style: style, color: c, center: false, shape: addons.socialShape)
         let visHtml = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: nil, forceDarkBg: isDarkMail, allowShimmer: animOn)
         let liveDot = animOn
             ? "<span class=\"sig-live-dot\" style=\"background:#30d158;\"></span>"
@@ -776,17 +872,26 @@ enum SignatureRenderer {
         return "<div class=\"\(shimCls)\" style=\"width:\(w)px;height:\(h)px;border-radius:\(radiusCss);\(borderCss)\(clipCss)overflow:hidden;display:inline-block;vertical-align:top;--anim-dur:\(String(format: "%.1f", motion.duration))s;--anim-iter:\(iter);\"><div style=\"width:100%;height:100%;border-radius:\(innerRad);\(bgStyle)overflow:hidden;\">\(inner)</div></div>"
     }
 
-    private static func buildSocialHTML(style: StyleConfig, color c: String, center: Bool) -> String {
+    private static func buildSocialHTML(style: StyleConfig, color c: String, center: Bool, shape: SocialIconShape = .rounded) -> String {
         let ordered = SocialNetwork.allCases.filter { style.activeSocials.contains($0) }
         guard !ordered.isEmpty else { return "" }
+        let radius: String = {
+            switch shape {
+            case .circle: return "999px"
+            case .square: return "2px"
+            case .rounded, .outline: return "6px"
+            }
+        }()
+        let iconBg = shape == .outline ? "transparent" : "\(c)18"
+        let iconBorder = shape == .outline ? "border:1.2px solid \(c);" : ""
         let items = ordered.map { net -> String in
             let href = sanitizeURL(style.socialURLs[net.rawValue] ?? net.defaultURL)
             let label = escapeHTML(net.displayName)
             switch style.socStyle {
             case .icons:
-                return "<a href=\"\(href)\" title=\"\(label)\" style=\"display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:\(c)18;color:\(c);text-decoration:none;margin:0 5px 3px 0;vertical-align:middle;\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\(socialSVGPath(net))</svg></a>"
+                return "<a href=\"\(href)\" title=\"\(label)\" style=\"display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:\(radius);background:\(iconBg);\(iconBorder)color:\(c);text-decoration:none;margin:0 5px 3px 0;vertical-align:middle;\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\(socialSVGPath(net))</svg></a>"
             case .pills:
-                return "<a href=\"\(href)\" style=\"display:inline-block;padding:3px 9px;margin:0 5px 4px 0;border-radius:999px;background:\(c)1c;color:\(c);text-decoration:none;font-size:11px;font-weight:600;\">\(label)</a>"
+                return "<a href=\"\(href)\" style=\"display:inline-block;padding:3px 9px;margin:0 5px 4px 0;border-radius:\(radius);background:\(iconBg);\(iconBorder)color:\(c);text-decoration:none;font-size:11px;font-weight:600;\">\(label)</a>"
             case .links:
                 return "<a href=\"\(href)\" style=\"color:\(c);text-decoration:none;font-size:11.5px;font-weight:600;margin-right:10px;\">\(label)</a>"
             }
@@ -800,7 +905,9 @@ enum SignatureRenderer {
         case .github: return "<path d=\"M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21\"/>"
         case .instagram: return "<rect x=\"2\" y=\"2\" width=\"20\" height=\"20\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1\"/>"
         case .flickr: return "<circle cx=\"8\" cy=\"12\" r=\"3.4\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16\" cy=\"12\" r=\"3.4\" fill=\"currentColor\" opacity=\".55\" stroke=\"none\"/>"
+        case .vimeo: return "<path d=\"M22 7.4c-.1 2.1-1.6 5-4.4 8.7-2.9 3.8-5.4 5.7-7.4 5.7-1.2 0-2.3-1.1-3.2-3.4l-1.7-6.3c-.6-2.3-1.3-3.4-2-3.4-.2 0-.7.3-1.6.9L1 8.4c1-.9 2-1.8 3-2.6 1.3-1.1 2.3-1.7 3-1.8 1.6-.2 2.6.9 3 3.3.4 2.6.7 4.2.9 4.9.5 2.3 1 3.4 1.6 3.4.5 0 1.2-.7 2.1-2.2.9-1.5 1.4-2.6 1.5-3.4.1-1.3-.4-1.9-1.5-1.9-.5 0-1.1.1-1.7.4 1.1-3.6 3.2-5.4 6.3-5.3 2.3.1 3.4 1.5 3.3 4.2z\" fill=\"currentColor\" stroke=\"none\"/>"
         case .youtube: return "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\"/><polygon points=\"10 9 15 12 10 15\" fill=\"currentColor\" stroke=\"none\"/>"
+        case .whatsapp: return "<path d=\"M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5z\"/><path d=\"M9.5 9.2c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.5c.5.9 1.2 1.6 2.1 2.1l.5-.5c.2-.2.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.6c0 .3-.1.6-.4.8-.6.4-1.6.6-3.1-.1-1.5-.7-3.4-2.4-4-4-.6-1.4-.4-2.4.3-2.7z\"/>"
         case .x: return "<path d=\"M4 4l16 16M20 4L4 20\"/>"
         case .portfolio: return "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M2 12h20M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>"
         }

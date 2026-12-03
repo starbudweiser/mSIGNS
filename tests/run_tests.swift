@@ -25,6 +25,7 @@ struct MSignsTests {
         testAnimatedCalligraphyGIF()
         testSourceImporter()
         testExclaimerHealthChecks()
+        testCalligraphyPhotologoAndAddons()
         testRenderPerformance()
 
         print("mSIGNS tests: \(passed) passed, \(failed) failed")
@@ -315,7 +316,7 @@ struct MSignsTests {
         check(semInfo.address == "101 Corniche Fleurie | Bat 113", "Semantic street address (got '\(semInfo.address)')")
         check(semInfo.city == "06200 Nice France", "Semantic postal+city (got '\(semInfo.city)')")
         check(semInfo.web == "example-studio.com", "Semantic web ignores image asset URL (got '\(semInfo.web)')")
-        check(semSoc[.flickr] != nil && semSoc[.linkedin] != nil && semSoc[.portfolio] != nil, "Semantic socials detected (Flickr+LinkedIn+Vimeo)")
+        check(semSoc[.flickr] != nil && semSoc[.linkedin] != nil && semSoc[.vimeo] != nil, "Semantic socials detected (Flickr+LinkedIn+Vimeo)")
 
         // Test dossier Signatures via parseAnyURL
         let folderItems = SourceImporter.parseAnyURL(url: tmpDir)
@@ -343,6 +344,93 @@ struct MSignsTests {
         style.maxWidth = 640
         let h3 = SignatureRenderer.evaluateHealth(info: info, style: style, signatureHTML: html)
         check(h3.passedCount < h3.totalCount, "Width > 600 px flagged by Exclaimer")
+    }
+
+    // 7b. Studio Calligraphie (6 polices OFL), SVG vectoriel, Photologo HD, GIF réel, détourage IA, Modules & CSV
+    static func testCalligraphyPhotologoAndAddons() {
+        CalligraphyEngine.registerBundledFontsIfNeeded()
+        check(CalligraphyFontChoice.allCases.count == 6, "6 user-selected calligraphy fonts")
+
+        var sampleSigPNG: Data?
+        for f in CalligraphyFontChoice.allCases {
+            let png = CalligraphyEngine.renderCalligraphyPNG(
+                text: "Stéphan Le Gac", font: f, flourish: .sweep,
+                sizePx: 46, angleDeg: -1.5, inkHex: "#c6362f", scale: 2.0, progress: 1.0
+            )
+            check(png != nil && (png?.prefix(4) == Data([0x89, 0x50, 0x4E, 0x47])), "Calligraphy PNG valid for \(f.displayName)")
+            if sampleSigPNG == nil { sampleSigPNG = png }
+
+            let svg = CalligraphyEngine.renderCalligraphySVG(
+                text: "Stéphan Le Gac", font: f, flourish: .sweep,
+                sizePx: 46, angleDeg: -1.5, inkHex: "#141418", subtitle: "PHOTOGRAPHY", ornament: .aperture
+            )
+            check(svg.contains("<svg") && svg.contains("<path d=\"M"), "Pure vector SVG paths generated for \(f.displayName)")
+        }
+
+        if let sigPNG = sampleSigPNG {
+            // Photologo 1200 px HD
+            let pl = CalligraphyEngine.renderPhotologoPNG(
+                signaturePNG: sigPNG, subtitle: "PHOTOGRAPHY & DESIGN",
+                ornament: .aperture, inkHex: "#ffffff", opacity: 88, targetWidthPx: 1200
+            )
+            check(pl != nil && (pl?.prefix(4) == Data([0x89, 0x50, 0x4E, 0x47])), "Photologo HD PNG generated")
+
+            // GIF animé sur la vraie signature (< 50 Ko)
+            let realGIF = CalligraphyEngine.generateAnimatedSignatureGIF(signaturePNG: sigPNG, duration: 2.2, loopInfinite: true)
+            check(realGIF != nil, "Animated GIF from real calligraphy generated")
+            if let g = realGIF {
+                print("Real signature GIF size: \(g.count) bytes")
+                check(g.count < 50 * 1024, "Real signature GIF under 50 KB (\(g.count) B)")
+                if let src = CGImageSourceCreateWithData(g as CFData, nil) {
+                    check(CGImageSourceGetCount(src) == 16, "Real signature GIF has 16 frames")
+                }
+            }
+        }
+
+        // Test détourage local (encre noire sur fond blanc -> PNG transparent teinté)
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 100, pixelsHigh: 40,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        )!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSColor.white.setFill()
+        NSRect(x: 0, y: 0, width: 100, height: 40).fill()
+        NSColor.black.setFill()
+        NSRect(x: 20, y: 12, width: 60, height: 14).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        let whiteBgPNG = rep.representation(using: .png, properties: [:])!
+        let cutout = CalligraphyEngine.cutoutWhiteBackgroundAndTint(imageData: whiteBgPNG, inkHex: "#c6362f")
+        check(cutout != nil && (cutout?.prefix(4) == Data([0x89, 0x50, 0x4E, 0x47])), "Local AI white-bg alpha cutout succeeded")
+
+        // Test Modules MySignature + Signature Hound + XSS dans champs personnalisés
+        var addons = AddonsConfig()
+        addons.signoffEnabled = true
+        addons.signoffText = "Bien cordialement,"
+        addons.customFields = [CustomFieldItem(label: "SIRET", value: "123 <script>x</script>")]
+        addons.videoEnabled = true
+        addons.videoText = "Visio Meet"
+        addons.videoURL = "javascript:alert(1)"
+        addons.badgesEnabled = true
+        addons.greenEnabled = true
+        let html = SignatureRenderer.renderSignatureFragment(
+            templateId: "swiss-minimal", info: SignatureInfo(), visual: VisualConfig(),
+            motion: MotionConfig(), style: StyleConfig(), customImageDataURI: nil,
+            isDarkMail: false, outlookFrame1: false, calligraphyDataURI: "data:image/png;base64,AAAA",
+            calligraphyHeightPx: 48, addons: addons
+        )
+        check(html.contains("Bien cordialement,"), "Handwritten sign-off rendered")
+        check(html.contains("SIRET :"), "Custom field rendered")
+        check(!html.contains("<script>"), "Custom field XSS escaped")
+        check(!html.lowercased().contains("href=\"javascript:"), "Video link javascript: blocked")
+        check(html.contains("App Store"), "Platform badges rendered")
+
+        // Test parseur CSV équipe
+        let csv = "name;role;email;phone\nAlice Martin;Designer;alice@studio.fr;+33 6 00 11 22 33\nBob Roy;CTO;bob@studio.fr;+33 6 44 55 66 77"
+        let rows = MailInstaller.parseCSVRows(csv)
+        check(rows.count == 2, "Team CSV parsed 2 members")
+        check(rows.first?["name"] == "Alice Martin", "Team CSV first member name")
     }
 
     // 8. Performance du moteur de rendu (1100 rendus complets)

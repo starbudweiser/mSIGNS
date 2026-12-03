@@ -760,9 +760,11 @@ enum SourceImporter {
         if lower.contains("github.com") { socials[.github] = u; return true }
         if lower.contains("instagram.com") { socials[.instagram] = u; return true }
         if lower.contains("flickr.com") { socials[.flickr] = u; return true }
+        if lower.contains("vimeo.com") { socials[.vimeo] = u; return true }
         if lower.contains("youtube.com") || lower.contains("youtu.be") { socials[.youtube] = u; return true }
+        if lower.contains("wa.me/") || lower.contains("whatsapp.com") { socials[.whatsapp] = u; return true }
         if lower.contains("x.com/") || lower.contains("twitter.com") { socials[.x] = u; return true }
-        if lower.contains("behance.net") || lower.contains("dribbble.com") || lower.contains("vimeo.com") { socials[.portfolio] = u; return true }
+        if lower.contains("behance.net") || lower.contains("dribbble.com") { socials[.portfolio] = u; return true }
         return false
     }
 

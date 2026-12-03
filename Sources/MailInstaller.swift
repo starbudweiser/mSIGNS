@@ -120,4 +120,160 @@ enum MailInstaller {
         NSWorkspace.shared.activateFileViewerSelecting([folder])
         return folder
     }
+
+    /// Exporte le Pack Photologo HD complet (4 fichiers : PNG Blanc 2400 px, PNG Noir 2400 px, PNG Or mat 2400 px + SVG vectoriel).
+    @MainActor
+    static func exportPhotologoPack(
+        signaturePNG: Data,
+        calligraphy: CalligraphyStudioConfig,
+        photologo: PhotologoConfig,
+        displayName: String
+    ) -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.prompt = L.t("top.save")
+        guard panel.runModal() == .OK, let parent = panel.url else { return nil }
+
+        let safeName = displayName.replacingOccurrences(of: "[^A-Za-z0-9_-]", with: "_", options: .regularExpression)
+        let folder = parent.appendingPathComponent("Photologo_\(safeName.isEmpty ? "mSIGNS" : safeName)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        let variants: [(String, String)] = [
+            ("photologo-blanc-2400px.png", "#ffffff"),
+            ("photologo-noir-2400px.png", "#141418"),
+            ("photologo-or-2400px.png", "#d4af6a")
+        ]
+        for (file, hex) in variants {
+            if let png = CalligraphyEngine.renderPhotologoPNG(
+                signaturePNG: signaturePNG,
+                subtitle: photologo.subtitle,
+                ornament: photologo.ornament,
+                inkHex: hex,
+                opacity: photologo.opacityPercent,
+                targetWidthPx: 2400
+            ) {
+                try? png.write(to: folder.appendingPathComponent(file), options: .atomic)
+            }
+        }
+
+        let svg = CalligraphyEngine.renderCalligraphySVG(
+            text: displayName,
+            font: calligraphy.font,
+            flourish: calligraphy.flourish,
+            sizePx: max(48, calligraphy.sizePx),
+            angleDeg: calligraphy.angleDeg,
+            inkHex: "#141418",
+            subtitle: photologo.subtitle,
+            ornament: photologo.ornament
+        )
+        try? Data(svg.utf8).write(to: folder.appendingPathComponent("photologo-vectoriel.svg"), options: .atomic)
+
+        NSWorkspace.shared.activateFileViewerSelecting([folder])
+        return folder
+    }
+
+    /// Mode Équipe CSV (Signature Hound) : décline le modèle actif pour chaque collaborateur d'un fichier CSV.
+    @MainActor
+    static func exportTeamCSVBatch(
+        templateId: String,
+        baseInfo: SignatureInfo,
+        visual: VisualConfig,
+        motion: MotionConfig,
+        style: StyleConfig,
+        addons: AddonsConfig,
+        customImageDataURI: String?,
+        isDarkMail: Bool
+    ) -> (count: Int, folder: URL)? {
+        let csvPanel = NSOpenPanel()
+        csvPanel.allowedContentTypes = [.commaSeparatedText, .plainText]
+        csvPanel.canChooseFiles = true
+        csvPanel.canChooseDirectories = false
+        guard csvPanel.runModal() == .OK, let csvURL = csvPanel.url else { return nil }
+        guard let raw = (try? String(contentsOf: csvURL, encoding: .utf8)) ?? (try? String(contentsOf: csvURL, encoding: .isoLatin1)) else { return nil }
+
+        let rows = parseCSVRows(raw)
+        guard !rows.isEmpty else { return nil }
+
+        let outPanel = NSOpenPanel()
+        outPanel.canChooseFiles = false
+        outPanel.canChooseDirectories = true
+        outPanel.canCreateDirectories = true
+        outPanel.prompt = L.t("top.save")
+        guard outPanel.runModal() == .OK, let parent = outPanel.url else { return nil }
+
+        let folder = parent.appendingPathComponent("mSIGNS_Team_\(Int(Date().timeIntervalSince1970))")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+        var created = 0
+        for row in rows.prefix(200) {
+            var member = baseInfo
+            if let v = row["name"] ?? row["nom"], !v.isEmpty { member.name = v }
+            if let v = row["role"] ?? row["poste"] ?? row["title"], !v.isEmpty { member.role = v }
+            if let v = row["company"] ?? row["entreprise"], !v.isEmpty { member.company = v }
+            if let v = row["address"] ?? row["adresse"], !v.isEmpty { member.address = v }
+            if let v = row["city"] ?? row["ville"] ?? row["location"], !v.isEmpty { member.city = v }
+            if let v = row["email"] ?? row["mail"], !v.isEmpty { member.email = v }
+            if let v = row["phone"] ?? row["tel"] ?? row["telephone"], !v.isEmpty { member.phone = v }
+            if let v = row["web"] ?? row["website"] ?? row["site"], !v.isEmpty { member.web = v }
+            guard !member.name.isEmpty else { continue }
+
+            let html = SignatureRenderer.renderSignatureFragment(
+                templateId: templateId,
+                info: member,
+                visual: visual,
+                motion: motion,
+                style: style,
+                customImageDataURI: customImageDataURI,
+                isDarkMail: isDarkMail,
+                outlookFrame1: false,
+                addons: addons
+            )
+            let safe = member.name.replacingOccurrences(of: "[^A-Za-z0-9_-]", with: "_", options: .regularExpression)
+            let base = "\(safe)_\(created + 1)"
+            let doc = "<!doctype html><html><head><meta charset=\"utf-8\"><title>\(SignatureRenderer.escapeHTML(member.name))</title></head><body style=\"margin:16px;\">\(html)</body></html>"
+            try? Data(doc.utf8).write(to: folder.appendingPathComponent("\(base).html"), options: .atomic)
+            try? buildAppleMailSignatureData(htmlFragment: html).write(to: folder.appendingPathComponent("\(base).mailsignature"), options: .atomic)
+            created += 1
+        }
+        guard created > 0 else { return nil }
+        NSWorkspace.shared.activateFileViewerSelecting([folder])
+        return (created, folder)
+    }
+
+    static func parseCSVRows(_ raw: String) -> [[String: String]] {
+        let lines = raw.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard lines.count >= 2 else { return [] }
+        let sep: Character = lines[0].contains(";") ? ";" : ","
+        let headers = splitCSVLine(lines[0], separator: sep).map { $0.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) }
+        var out: [[String: String]] = []
+        for line in lines.dropFirst() {
+            let cols = splitCSVLine(line, separator: sep)
+            var dict: [String: String] = [:]
+            for (i, h) in headers.enumerated() where i < cols.count {
+                dict[h] = cols[i].trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            if !dict.values.allSatisfy(\.isEmpty) { out.append(dict) }
+        }
+        return out
+    }
+
+    private static func splitCSVLine(_ line: String, separator: Character) -> [String] {
+        var result: [String] = []
+        var cur = ""
+        var inQuotes = false
+        for ch in line {
+            if ch == "\"" {
+                inQuotes.toggle()
+            } else if ch == separator && !inQuotes {
+                result.append(cur)
+                cur = ""
+            } else {
+                cur.append(ch)
+            }
+        }
+        result.append(cur)
+        return result
+    }
 }

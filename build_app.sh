@@ -10,9 +10,13 @@ APP="$NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 swiftc -O -whole-module-optimization -swift-version 5 -parse-as-library -target arm64-apple-macos15 \
-  -framework AppKit -framework SwiftUI -framework WebKit -framework Contacts -framework UniformTypeIdentifiers -framework ImageIO -framework CoreGraphics -framework CoreImage \
+  -framework AppKit -framework SwiftUI -framework WebKit -framework Contacts -framework UniformTypeIdentifiers -framework ImageIO -framework CoreGraphics -framework CoreImage -framework CoreText -framework Security \
   -o "$APP/Contents/MacOS/mSIGNS" Sources/*.swift
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+if [ -d Resources/Fonts ]; then
+  mkdir -p "$APP/Contents/Resources/Fonts"
+  cp Resources/Fonts/*.ttf "$APP/Contents/Resources/Fonts/"
+fi
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 for l in fr en es it; do
   mkdir -p "$APP/Contents/Resources/$l.lproj"

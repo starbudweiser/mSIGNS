@@ -2,7 +2,7 @@
 import Foundation
 
 enum EditorStep: String, CaseIterable, Identifiable {
-    case templates, info, visual, motion, style, social, install
+    case templates, info, visual, calligraphy, photologo, motion, style, social, addons, install
     var id: String { rawValue }
 }
 
@@ -84,7 +84,7 @@ enum SocialStyle: String, CaseIterable, Codable, Identifiable {
 }
 
 enum SocialNetwork: String, CaseIterable, Codable, Identifiable {
-    case linkedin, github, instagram, flickr, youtube, x, portfolio
+    case linkedin, github, instagram, flickr, vimeo, youtube, whatsapp, x, portfolio
     var id: String { rawValue }
 
     var displayName: String {
@@ -93,7 +93,9 @@ enum SocialNetwork: String, CaseIterable, Codable, Identifiable {
         case .github: return "GitHub"
         case .instagram: return "Instagram"
         case .flickr: return "Flickr"
+        case .vimeo: return "Vimeo"
         case .youtube: return "YouTube"
+        case .whatsapp: return "WhatsApp"
         case .x: return "X / Twitter"
         case .portfolio: return "Portfolio"
         }
@@ -105,7 +107,9 @@ enum SocialNetwork: String, CaseIterable, Codable, Identifiable {
         case .github: return "https://github.com/"
         case .instagram: return "https://instagram.com/"
         case .flickr: return "https://flickr.com/photos/"
+        case .vimeo: return "https://vimeo.com/"
         case .youtube: return "https://youtube.com/@"
+        case .whatsapp: return "https://wa.me/"
         case .x: return "https://x.com/"
         case .portfolio: return "https://"
         }
@@ -135,6 +139,154 @@ enum PreviewViewport: String, CaseIterable, Identifiable {
 enum PreviewViewMode: String, CaseIterable, Identifiable {
     case preview, outlook, html
     var id: String { rawValue }
+}
+
+enum PreviewStageMode: String, CaseIterable, Identifiable {
+    case mail, zoomAnim, photoDark, photoLight, pngTransparent
+    var id: String { rawValue }
+}
+
+enum InstallClientGuide: String, CaseIterable, Identifiable {
+    case appleMail, gmail, outlook, teamCSV
+    var id: String { rawValue }
+}
+
+// MARK: - Studio Calligraphie (Artlogo), Photologo, Générateur IA & Modules (MySignature + Signature Hound)
+
+enum CalligraphyStudioMode: String, CaseIterable, Codable, Identifiable {
+    case fonts, ai, draw
+    var id: String { rawValue }
+}
+
+/// Les 6 typographies calligraphiques OFL sélectionnées et embarquées hors ligne (#02, #13, #20, #26, #27, #36).
+enum CalligraphyFontChoice: String, CaseIterable, Codable, Identifiable {
+    case herr, allura, tangerine, arizonia, mrdafoe, whisper
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .herr: return "Herr Von Muellerhoff"
+        case .allura: return "Allura"
+        case .tangerine: return "Tangerine"
+        case .arizonia: return "Arizonia"
+        case .mrdafoe: return "Mr Dafoe"
+        case .whisper: return "Whisper"
+        }
+    }
+
+    var fileName: String {
+        switch self {
+        case .herr: return "HerrVonMuellerhoff-Regular.ttf"
+        case .allura: return "Allura-Regular.ttf"
+        case .tangerine: return "Tangerine-Bold.ttf"
+        case .arizonia: return "Arizonia-Regular.ttf"
+        case .mrdafoe: return "MrDafoe-Regular.ttf"
+        case .whisper: return "Whisper-Regular.ttf"
+        }
+    }
+
+    var postScriptName: String {
+        switch self {
+        case .herr: return "HerrVonMuellerhoff-Regular"
+        case .allura: return "Allura-Regular"
+        case .tangerine: return "Tangerine-Bold"
+        case .arizonia: return "Arizonia-Regular"
+        case .mrdafoe: return "MrDafoe-Regular"
+        case .whisper: return "Whisper-Regular"
+        }
+    }
+
+    var sizeMultiplier: CGFloat {
+        switch self {
+        case .herr: return 1.28
+        case .allura: return 1.02
+        case .tangerine: return 1.28
+        case .arizonia: return 0.96
+        case .mrdafoe: return 1.00
+        case .whisper: return 1.08
+        }
+    }
+
+    var tagKey: String { "cal.tag.\(rawValue)" }
+}
+
+enum CalligraphyFlourish: String, CaseIterable, Codable, Identifiable {
+    case sweep, tail, doubleLine, none
+    var id: String { rawValue }
+}
+
+enum AISignatureStyle: String, CaseIterable, Codable, Identifiable {
+    case artlogo, photologo, minimalist, executive
+    var id: String { rawValue }
+}
+
+struct CalligraphyStudioConfig: Codable, Equatable {
+    var mode: CalligraphyStudioMode = .fonts
+    var font: CalligraphyFontChoice = .herr
+    var customText: String = ""
+    var flourish: CalligraphyFlourish = .sweep
+    var sizePx: Double = 46
+    var angleDeg: Double = -1.5
+    var inkHex: String = "#c6362f"
+    var appliedToMail: Bool = false
+    var drawnFilename: String? = nil
+    var aiFilename: String? = nil
+    var aiStyle: AISignatureStyle = .artlogo
+}
+
+enum PhotologoOrnament: String, CaseIterable, Codable, Identifiable {
+    case none, line, aperture, frame
+    var id: String { rawValue }
+}
+
+enum PhotologoInkMode: String, CaseIterable, Codable, Identifiable {
+    case auto, white, black, gold
+    var id: String { rawValue }
+}
+
+enum PhotologoPosition: String, CaseIterable, Codable, Identifiable {
+    case bottomLeft, center, bottomRight
+    var id: String { rawValue }
+}
+
+struct PhotologoConfig: Codable, Equatable {
+    var subtitle: String = "PHOTOGRAPHY & DESIGN"
+    var ornament: PhotologoOrnament = .aperture
+    var inkMode: PhotologoInkMode = .auto
+    var position: PhotologoPosition = .bottomRight
+    var opacityPercent: Double = 88
+}
+
+enum SocialIconShape: String, CaseIterable, Codable, Identifiable {
+    case rounded, circle, square, outline
+    var id: String { rawValue }
+}
+
+enum LegalPreset: String, CaseIterable, Codable, Identifiable {
+    case confid, rgpd, resp, custom
+    var id: String { rawValue }
+}
+
+struct CustomFieldItem: Identifiable, Codable, Equatable {
+    var id: UUID = UUID()
+    var label: String
+    var value: String
+}
+
+struct AddonsConfig: Codable, Equatable {
+    var signoffEnabled: Bool = false
+    var signoffText: String = "Bien cordialement,"
+    var socialShape: SocialIconShape = .rounded
+    var customFields: [CustomFieldItem] = []
+    var videoEnabled: Bool = false
+    var videoText: String = "Rejoindre ma visio"
+    var videoURL: String = "https://meet.google.com/"
+    var badgesEnabled: Bool = false
+    var badgeLabels: [String] = ["App Store", "Flickr Pro", "GitHub"]
+    var greenEnabled: Bool = false
+    var greenText: String = ""
+    var legalPreset: LegalPreset = .confid
+    var legalCustomText: String = ""
 }
 
 struct SignatureInfo: Codable, Equatable {

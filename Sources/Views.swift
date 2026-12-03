@@ -177,33 +177,36 @@ private struct StepRailView: View {
         (.templates, "square.grid.2x2", Theme.indigo),
         (.info, "person", Theme.accent),
         (.visual, "photo", Theme.cyan),
+        (.calligraphy, "pencil.and.outline", Theme.brand),
+        (.photologo, "camera.aperture", Theme.cyan),
         (.motion, "play.fill", Theme.violet),
         (.style, "paintpalette", Theme.amber),
-        (.social, "point.3.connected.trianglepath.dotted", Theme.pink)
+        (.social, "point.3.connected.trianglepath.dotted", Theme.pink),
+        (.addons, "puzzlepiece.extension", Theme.amber)
     ]
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             ForEach(mainSteps, id: \.0) { step, icon, tint in
                 railItem(step: step, icon: icon, tint: tint)
             }
-            Spacer(minLength: 4)
+            Spacer(minLength: 3)
             Divider().overlay(Theme.sep).padding(.horizontal, 6)
             railItem(step: .install, icon: "arrow.down.to.line", tint: Theme.ok)
             Button {
                 store.showSettingsSheet = true
             } label: {
                 Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: 13.5, weight: .medium))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textMuted)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 30)
-                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.control))
+                    .frame(height: 28)
+                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
             }
             .buttonStyle(.plain)
             .help(L.t("set.title"))
         }
-        .padding(7)
+        .padding(6)
         .matSurface(radius: M.panelRadius, fill: Theme.surface)
     }
 
@@ -212,24 +215,24 @@ private struct StepRailView: View {
         return Button {
             withAnimation(M.anim) { store.step = step }
         } label: {
-            VStack(spacing: 4) {
+            VStack(spacing: 2) {
                 Image(systemName: icon)
-                    .font(.system(size: 13.5, weight: .semibold))
+                    .font(.system(size: 12.5, weight: .semibold))
                     .foregroundStyle(active ? Color.white : Theme.textMuted)
-                    .frame(width: 28, height: 28)
+                    .frame(width: 25, height: 25)
                     .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(active ? tint : Color.clear)
                     )
                 Text(L.t("step.\(step.rawValue)"))
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 9.5, weight: .semibold))
                     .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+            .padding(.vertical, 4)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(active ? Theme.controlActive : Color.clear)
             )
         }
@@ -265,9 +268,12 @@ private struct EditorPanelView: View {
                     case .templates: TemplatesStepView(store: store)
                     case .info: InfoStepView(store: store)
                     case .visual: VisualDesignerStepView(store: store)
+                    case .calligraphy: CalligraphyStepView(store: store)
+                    case .photologo: PhotologoStepView(store: store)
                     case .motion: MotionStepView(store: store)
                     case .style: DesignStepView(store: store)
                     case .social: SocialStepView(store: store)
+                    case .addons: AddonsStepView(store: store)
                     case .install: InstallStepView(store: store)
                     }
                 }
@@ -823,14 +829,40 @@ private struct InstallStepView: View {
     @ObservedObject var store: AppStore
 
     var body: some View {
-        installCard(title: L.t("inst.apple.title"), badge: L.t("inst.apple.badge"), badgeColor: Theme.ok, bodyText: L.t("inst.apple.body"), buttonTitle: L.t("inst.apple.btn"), prominent: true) {
-            store.installToAppleMail()
+        // Guides d'installation pas-à-pas + Équipe CSV (Signature Hound)
+        OptionGridSection(title: L.t("step.install.title"), columns: 2, items: InstallClientGuide.allCases.map { ($0, L.t("inst.guide.\($0.rawValue)")) }, selection: $store.installClient)
+
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L.t("inst.guide.\(store.installClient.rawValue)"))
+                .font(.system(size: 12.5, weight: .semibold))
+                .foregroundStyle(Theme.textStrong)
+            Text(L.t("inst.guide.\(store.installClient.rawValue).steps"))
+                .font(.system(size: 11.5))
+                .foregroundStyle(Theme.textMuted)
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+
+            switch store.installClient {
+            case .appleMail:
+                Button(L.t("inst.apple.btn")) { store.installToAppleMail() }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+            case .gmail, .outlook:
+                Button(L.t("inst.rich.btn")) { store.copyRich() }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+            case .teamCSV:
+                Button(L.t("inst.team.btn")) { store.exportTeamCSV() }
+                    .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
+            }
         }
-        installCard(title: L.t("inst.rich.title"), badge: L.t("inst.rich.badge"), badgeColor: Theme.accent, bodyText: L.t("inst.rich.body"), buttonTitle: L.t("inst.rich.btn"), prominent: false) {
-            store.copyRich()
-        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .matSurface(radius: 11, fill: Theme.contentBg)
+
         installCard(title: L.t("inst.html.title"), badge: L.t("inst.html.badge"), badgeColor: Theme.violet, bodyText: L.t("inst.html.body"), buttonTitle: L.t("inst.html.btn"), prominent: false) {
             store.exportBundle()
+        }
+        installCard(title: L.t("pl.pack.title"), badge: "2400 px + SVG", badgeColor: Theme.cyan, bodyText: L.t("pl.pack.body"), buttonTitle: L.t("pl.pack.btn"), prominent: false) {
+            store.exportPhotologoPack()
         }
     }
 
@@ -865,33 +897,52 @@ private struct PreviewWorkspaceView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            // En-tête de l'aperçu
+            // En-tête de l'aperçu (zéro troncature : sélecteur Studio sur Plume/Photologo/Animé, contrôles Mail sinon)
+            let isStudioStage = store.step == .calligraphy || store.step == .photologo || store.step == .motion || store.stageMode != .mail
             HStack(spacing: 8) {
                 Text(L.t("prev.title"))
-                    .font(.system(size: 14.5, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(Theme.textStrong)
+                    .lineLimit(1)
                 Spacer(minLength: 6)
 
-                InlineSegmented(items: [
-                    (MailPreviewBg.light, L.t("prev.bg.light")),
-                    (MailPreviewBg.dark, L.t("prev.bg.dark"))
-                ], selection: $store.mailBg)
+                if isStudioStage {
+                    InlineSegmented(items: PreviewStageMode.allCases.map { ($0, L.t("stage.\($0.rawValue)")) }, selection: $store.stageMode)
+                        .fixedSize()
+                    if store.stageMode == .mail {
+                        InlineSegmented(items: [
+                            (MailPreviewBg.light, L.t("prev.bg.light")),
+                            (MailPreviewBg.dark, L.t("prev.bg.dark"))
+                        ], selection: $store.mailBg)
+                        .fixedSize()
+                    }
+                } else {
+                    InlineSegmented(items: [
+                        (MailPreviewBg.light, L.t("prev.bg.light")),
+                        (MailPreviewBg.dark, L.t("prev.bg.dark"))
+                    ], selection: $store.mailBg)
+                    .fixedSize()
 
-                InlineSegmented(items: [
-                    (PreviewViewport.desktop, L.t("prev.vp.desktop")),
-                    (PreviewViewport.mobile, L.t("prev.vp.mobile"))
-                ], selection: $store.viewport)
+                    InlineSegmented(items: [
+                        (PreviewViewport.desktop, L.t("prev.vp.desktop")),
+                        (PreviewViewport.mobile, L.t("prev.vp.mobile"))
+                    ], selection: $store.viewport)
+                    .fixedSize()
 
-                InlineSegmented(items: [
-                    (PreviewViewMode.preview, L.t("prev.vm.preview")),
-                    (PreviewViewMode.outlook, L.t("prev.vm.outlook")),
-                    (PreviewViewMode.html, L.t("prev.vm.html"))
-                ], selection: $store.viewMode)
+                    InlineSegmented(items: [
+                        (PreviewViewMode.preview, L.t("prev.vm.preview")),
+                        (PreviewViewMode.outlook, L.t("prev.vm.outlook")),
+                        (PreviewViewMode.html, L.t("prev.vm.html"))
+                    ], selection: $store.viewMode)
+                    .fixedSize()
+                }
             }
 
-            // Zone de rendu WKWebView ou HTML
+            // Zone de rendu WKWebView, HTML, Zoom animé ou Photologo
             Group {
-                if store.viewMode == .html {
+                if store.stageMode != .mail {
+                    StudioStageCanvasView(store: store)
+                } else if store.viewMode == .html {
                     ScrollView([.vertical, .horizontal]) {
                         Text(store.cachedSignatureHTML)
                             .font(.system(size: 11.5, design: .monospaced))
@@ -907,6 +958,11 @@ private struct PreviewWorkspaceView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .matSurface(radius: 10, fill: Theme.sunken)
+
+            // Lecteur d'animation live avant export GIF (visible dès qu'on travaille sur Plume / Photologo / Animé / Zoom)
+            if store.step == .calligraphy || store.step == .photologo || store.step == .motion || store.stageMode != .mail {
+                LiveAnimationPlayerBar(store: store)
+            }
 
             // Bandeau Moteur Aléatoire
             VStack(spacing: 8) {

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mSIGNS — Planche de 36 typographies calligraphiques & cursives (sélection de 6)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Arizonia&family=Bad+Script&family=Bilbo+Swash+Caps&family=Caveat:wght@500&family=Corinthia:wght@400;700&family=Dancing+Script:wght@500&family=Euphoria+Script&family=Great+Vibes&family=Herr+Von+Muellerhoff&family=Homemade+Apple&family=Italianno&family=Kaushan+Script&family=Kristi&family=La+Belle+Aurore&family=Marck+Script&family=Meddon&family=Monsieur+La+Doulaise&family=Mr+Dafoe&family=Mr+De+Haviland&family=Mrs+Saint+Delafield&family=Nothing+You+Could+Do&family=Parisienne&family=Petit+Formal+Script&family=Pinyon+Script&family=Qwigley&family=Reenie+Beanie&family=Rouge+Script&family=Sacramento&family=Satisfy&family=Tangerine:wght@700&family=Whisper&family=WindSong:wght@500&family=Yellowtail&family=Zeyada&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --win-bg: #131316;
+    --content-bg: #1c1c1f;
+    --surface: #232327;
+    --floating: #2c2c31;
+    --sunken: #0c0c0e;
+    --control: rgba(255,255,255,0.08);
+    --control-active: rgba(255,255,255,0.16);
+    --sep: rgba(255,255,255,0.09);
+    --text-strong: #ffffff;
+    --text: #f5f5f7;
+    --text-muted: #98989f;
+    --accent: #0a84ff;
+    --accent-soft: rgba(10,132,255,0.16);
+    --accent-border: rgba(10,132,255,0.55);
+    --accent-text: #409cff;
+    --brand: #f25c54;
+    --ok: #30d158;
+  }
+  [data-theme="light"] {
+    --win-bg: #ece3d0;
+    --content-bg: #f7f1e3;
+    --surface: #f7f1e3;
+    --floating: #fbf7ec;
+    --sunken: #e6dcc4;
+    --control: #e1d6bd;
+    --control-active: #dbcdae;
+    --sep: #d6c9ab;
+    --text-strong: #1c180e;
+    --text: #2b2619;
+    --text-muted: #5c533d;
+    --accent: #007aff;
+    --accent-soft: rgba(0,122,255,0.14);
+    --accent-border: rgba(0,122,255,0.5);
+    --accent-text: #035a87;
+    --brand: #c6362f;
+    --ok: #276038;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: var(--win-bg); color: var(--text); -webkit-font-smoothing: antialiased;
+    padding-bottom: 84px;
+  }
+  button, input { font-family: inherit; color: inherit; }
+
+  .header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--win-bg); border-bottom: 1px solid var(--sep);
+    padding: 12px 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand { font-size: 16px; font-weight: 700; color: var(--text-strong); }
+  .brand .m { color: var(--brand); }
+  .title { font-size: 13.5px; font-weight: 600; color: var(--text-muted); }
+  .spacer { flex: 1; }
+
+  .input {
+    height: 32px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--sep);
+    background: var(--surface); color: var(--text-strong); font-size: 13px; width: 250px; outline: none;
+  }
+  .input:focus { border-color: var(--accent-border); }
+
+  .pill-bar { display: flex; gap: 3px; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--sep); }
+  .pill-bar button {
+    height: 25px; padding: 0 11px; border: none; border-radius: 999px;
+    background: transparent; color: var(--text-muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .pill-bar button.active { background: var(--control-active); color: var(--text-strong); }
+
+  .swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .swatch.active { outline: 2px solid var(--text-strong); outline-offset: 2px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+    padding: 16px 18px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--sep);
+    border-radius: 12px;
+    padding: 10px 12px 11px;
+    cursor: pointer;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: border-color .14s, background .14s;
+    user-select: none;
+  }
+  .card:hover { border-color: var(--accent-border); }
+  .card.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-num { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; font-weight: 700; color: var(--text-muted); }
+  .card-name { font-size: 12.5px; font-weight: 700; color: var(--text-strong); flex: 1; }
+  .card-cat { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--control); color: var(--text-muted); }
+  .check {
+    width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--sep);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+    background: var(--content-bg); color: transparent; flex-shrink: 0;
+  }
+  .card.selected .check { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .sample-box {
+    height: 82px; border-radius: 9px; background: var(--sunken);
+    display: flex; align-items: center; justify-content: center;
+    padding: 6px 10px; overflow: hidden;
+  }
+  .sample-box.paper { background: #ffffff; border: 1px solid rgba(0,0,0,0.08); }
+  .sample-text { white-space: nowrap; line-height: 1.15; }
+
+  /* Barre de sélection flottante en bas */
+  .dock {
+    position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 30;
+    background: var(--floating); border: 1px solid var(--sep); border-radius: 14px;
+    padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+  }
+  .count-pill {
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; background: var(--control); color: var(--text-strong);
+  }
+  .count-pill.ready { background: rgba(48,209,88,0.2); color: var(--ok); }
+  .chosen-list { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; min-height: 24px; align-items: center; }
+  .chosen-chip {
+    font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-text); border: 1px solid var(--accent-border);
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  }
+  .btn {
+    height: 30px; padding: 0 13px; border-radius: 9px; border: 1px solid var(--sep);
+    background: var(--control); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+</style>
+</head>
+<body>
+  <header class="header">
+    <div class="row">
+      <div class="brand"><span class="m">m</span>SIGNS</div>
+      <div class="title">Planche de 36 typographies calligraphiques & cursives (OFL) — coche tes 6 préférées</div>
+      <div class="spacer"></div>
+      <div class="pill-bar">
+        <button class="active" id="bgPaper" onclick="setCardBg('paper')">Fond papier</button>
+        <button id="bgDark" onclick="setCardBg('dark')">Fond sombre</button>
+      </div>
+      <div class="pill-bar">
+        <button class="active" id="thDark" onclick="setTheme('dark')">Sombre</button>
+        <button id="thLight" onclick="setTheme('light')">Clair sable</button>
+      </div>
+    </div>
+    <div class="row">
+      <input class="input" id="nameInput" value="Stéphan Le Gac" placeholder="Ton nom à tester…" oninput="renderGrid()">
+      <div class="pill-bar" id="catBar">
+        <button class="active" onclick="setCat('all', this)">Toutes (36)</button>
+        <button onclick="setCat('signature', this)">Signatures fines (10)</button>
+        <button onclick="setCat('luxe', this)">Calligraphie luxe (10)</button>
+        <button onclick="setCat('pinceau', this)">Pinceau & expressif (8)</button>
+        <button onclick="setCat('manuscrit', this)">Manuscrit naturel (8)</button>
+      </div>
+      <div class="spacer"></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Encre :</span>
+        <button class="swatch active" style="background:#18181b;border-color:rgba(255,255,255,.35);" onclick="setInk('#18181b', this)"></button>
+        <button class="swatch" style="background:#c6362f;" onclick="setInk('#c6362f', this)"></button>
+        <button class="swatch" style="background:#1e3a5f;" onclick="setInk('#1e3a5f', this)"></button>
+        <button class="swatch" style="background:#b08a4f;" onclick="setInk('#b08a4f', this)"></button>
+        <button class="swatch" style="background:#ffffff;border-color:rgba(128,128,128,.5);" onclick="setInk('#ffffff', this)"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <footer class="dock">
+    <span class="count-pill" id="countPill">0 / 6</span>
+    <div class="chosen-list" id="chosenList">
+      <span style="font-size:12px;color:var(--text-muted);">Clique sur les cartes ci-dessus pour cocher jusqu'à 6 typographies…</span>
+    </div>
+    <button class="btn" onclick="clearSel()">Tout décocher</button>
+    <button class="btn primary" id="copyBtn" onclick="copySelection()" disabled>Copier mes 6 choix</button>
+  </footer>
+
+<script>
+const FONTS = [
+  // Signatures fines (10)
+  { id: 1,  name: 'Mr De Haviland',       cat: 'signature', catLbl: 'Signature',   size: 46 },
+  { id: 2,  name: 'Herr Von Muellerhoff', cat: 'signature', catLbl: 'Signature',   size: 50 },
+  { id: 3,  name: 'Mrs Saint Delafield',  cat: 'signature', catLbl: 'Signature',   size: 46 },
+  { id: 4,  name: 'La Belle Aurore',      cat: 'signature', catLbl: 'Signature',   size: 32 },
+  { id: 5,  name: 'Monsieur La Doulaise', cat: 'signature', catLbl: 'Signature',   size: 46 },
+  { id: 6,  name: 'Meddon',               cat: 'signature', catLbl: 'Signature',   size: 24 },
+  { id: 7,  name: 'Kristi',               cat: 'signature', catLbl: 'Signature',   size: 48 },
+  { id: 8,  name: 'WindSong',             cat: 'signature', catLbl: 'Signature',   size: 34 },
+  { id: 9,  name: 'Qwigley',              cat: 'signature', catLbl: 'Signature',   size: 50 },
+  { id: 10, name: 'Zeyada',               cat: 'signature', catLbl: 'Signature',   size: 38 },
+
+  // Calligraphie luxe (10)
+  { id: 11, name: 'Great Vibes',          cat: 'luxe',      catLbl: 'Luxe',        size: 38 },
+  { id: 12, name: 'Alex Brush',           cat: 'luxe',      catLbl: 'Luxe',        size: 38 },
+  { id: 13, name: 'Allura',               cat: 'luxe',      catLbl: 'Luxe',        size: 40 },
+  { id: 14, name: 'Pinyon Script',        cat: 'luxe',      catLbl: 'Luxe',        size: 38 },
+  { id: 15, name: 'Italianno',            cat: 'luxe',      catLbl: 'Luxe',        size: 46 },
+  { id: 16, name: 'Corinthia',            cat: 'luxe',      catLbl: 'Luxe',        size: 48 },
+  { id: 17, name: 'Parisienne',           cat: 'luxe',      catLbl: 'Luxe',        size: 34 },
+  { id: 18, name: 'Petit Formal Script',  cat: 'luxe',      catLbl: 'Luxe',        size: 26 },
+  { id: 19, name: 'Rouge Script',         cat: 'luxe',      catLbl: 'Luxe',        size: 42 },
+  { id: 20, name: 'Tangerine',            cat: 'luxe',      catLbl: 'Luxe',        size: 48 },
+
+  // Pinceau & expressif (8)
+  { id: 21, name: 'Sacramento',           cat: 'pinceau',   catLbl: 'Pinceau',     size: 38 },
+  { id: 22, name: 'Yellowtail',           cat: 'pinceau',   catLbl: 'Pinceau',     size: 36 },
+  { id: 23, name: 'Marck Script',         cat: 'pinceau',   catLbl: 'Pinceau',     size: 34 },
+  { id: 24, name: 'Kaushan Script',       cat: 'pinceau',   catLbl: 'Pinceau',     size: 32 },
+  { id: 25, name: 'Satisfy',              cat: 'pinceau',   catLbl: 'Pinceau',     size: 34 },
+  { id: 26, name: 'Arizonia',             cat: 'pinceau',   catLbl: 'Pinceau',     size: 38 },
+  { id: 27, name: 'Mr Dafoe',             cat: 'pinceau',   catLbl: 'Pinceau',     size: 40 },
+  { id: 28, name: 'Bilbo Swash Caps',     cat: 'pinceau',   catLbl: 'Pinceau',     size: 40 },
+
+  // Manuscrit naturel (8)
+  { id: 29, name: 'Dancing Script',       cat: 'manuscrit', catLbl: 'Manuscrit',   size: 36 },
+  { id: 30, name: 'Caveat',               cat: 'manuscrit', catLbl: 'Manuscrit',   size: 38 },
+  { id: 31, name: 'Euphoria Script',      cat: 'manuscrit', catLbl: 'Manuscrit',   size: 38 },
+  { id: 32, name: 'Bad Script',           cat: 'manuscrit', catLbl: 'Manuscrit',   size: 30 },
+  { id: 33, name: 'Homemade Apple',       cat: 'manuscrit', catLbl: 'Manuscrit',   size: 24 },
+  { id: 34, name: 'Reenie Beanie',        cat: 'manuscrit', catLbl: 'Manuscrit',   size: 42 },
+  { id: 35, name: 'Nothing You Could Do', cat: 'manuscrit', catLbl: 'Manuscrit',   size: 28 },
+  { id: 36, name: 'Whisper',              cat: 'manuscrit', catLbl: 'Manuscrit',   size: 42 }
+];
+
+let selected = [];
+let activeCat = 'all';
+let ink = '#18181b';
+let cardBg = 'paper';
+
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('thDark').classList.toggle('active', t === 'dark');
+  document.getElementById('thLight').classList.toggle('active', t === 'light');
+}
+
+function setCardBg(bg) {
+  cardBg = bg;
+  document.getElementById('bgPaper').classList.toggle('active', bg === 'paper');
+  document.getElementById('bgDark').classList.toggle('active', bg === 'dark');
+  if (bg === 'dark' && ink === '#18181b') ink = '#ffffff';
+  if (bg === 'paper' && ink === '#ffffff') ink = '#18181b';
+  renderGrid();
+}
+
+function setCat(c, btn) {
+  activeCat = c;
+  document.querySelectorAll('#catBar button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+function setInk(c, btn) {
+  ink = c;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  renderGrid();
+}
+
+function toggleFont(name) {
+  const idx = selected.indexOf(name);
+  if (idx >= 0) {
+    selected.splice(idx, 1);
+  } else {
+    if (selected.length >= 6) return;
+    selected.push(name);
+  }
+  renderGrid();
+  renderDock();
+}
+
+function clearSel() {
+  selected = [];
+  renderGrid();
+  renderDock();
+}
+
+function copySelection() {
+  const txt = selected.map((n, i) => `${i+1}. ${n}`).join(', ');
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+  const btn = document.getElementById('copyBtn');
+  const prev = btn.textContent;
+  btn.textContent = '✓ Copié !';
+  setTimeout(() => btn.textContent = prev, 1800);
+}
+
+function renderGrid() {
+  const raw = (document.getElementById('nameInput').value || 'Stéphan Le Gac').replace(/</g, '&lt;');
+  const list = activeCat === 'all' ? FONTS : FONTS.filter(f => f.cat === activeCat);
+  document.getElementById('grid').innerHTML = list.map(f => {
+    const isSel = selected.includes(f.name);
+    const num = String(f.id).padStart(2, '0');
+    return `
+      <div class="card ${isSel ? 'selected' : ''}" onclick="toggleFont('${f.name.replace(/'/g,"\\'")}')">
+        <div class="card-top">
+          <span class="card-num">#${num}</span>
+          <span class="card-name">${f.name}</span>
+          <span class="card-cat">${f.catLbl}</span>
+          <span class="check">${isSel ? '✓' : ''}</span>
+        </div>
+        <div class="sample-box ${cardBg === 'paper' ? 'paper' : ''}">
+          <span class="sample-text" style="font-family:'${f.name}',cursive;font-size:${f.size}px;color:${ink};">${raw}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDock() {
+  const pill = document.getElementById('countPill');
+  pill.textContent = `${selected.length} / 6`;
+  pill.classList.toggle('ready', selected.length === 6);
+  const copyBtn = document.getElementById('copyBtn');
+  copyBtn.disabled = selected.length === 0;
+  copyBtn.textContent = selected.length === 6 ? 'Copier mes 6 choix' : `Copier ma sélection (${selected.length})`;
+
+  const list = document.getElementById('chosenList');
+  if (selected.length === 0) {
+    list.innerHTML = `<span style="font-size:12px;color:var(--text-muted);">Clique sur les cartes ci-dessus pour cocher jusqu'à 6 typographies…</span>`;
+  } else {
+    list.innerHTML = selected.map(n => `<span class="chosen-chip" onclick="toggleFont('${n.replace(/'/g,"\\'")}')">${n} ×</span>`).join('');
+  }
+}
+
+renderGrid();
+renderDock();
+</script>
+</body>
+</html>

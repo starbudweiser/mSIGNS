@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mSIGNS — Maquette v2 : Moteur Calligraphique de Luxe, Photologo, Animation Live & Modules</title>
+<title>mSIGNS — Maquette v3 : Signatures de Luxe (Artlogo & Photologo), Animation Live & Modules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Arizonia&family=Herr+Von+Muellerhoff&family=Mr+Dafoe&family=Tangerine:wght@700&family=Whisper&display=swap" rel="stylesheet">
 <style>
   :root {
     --win-bg: #131316;
@@ -77,7 +80,6 @@
   }
   .badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
   .badge.new { background: rgba(242,92,84,0.18); color: var(--brand); }
-  .badge.violet { background: rgba(191,90,242,0.18); color: var(--violet); }
   .spacer { flex: 1; }
 
   .theme-switch { display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--surface); border: 1px solid var(--sep); }
@@ -90,7 +92,7 @@
   }
   .top-btn.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
 
-  .main { flex: 1; min-height: 0; display: grid; grid-template-columns: 78px 378px 1fr; gap: 8px; padding: 2px 8px 8px; }
+  .main { flex: 1; min-height: 0; display: grid; grid-template-columns: 78px 380px 1fr; gap: 8px; padding: 2px 8px 8px; }
   .panel { background: var(--surface); border: 1px solid var(--sep); border-radius: 13px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 
   /* Rail */
@@ -106,6 +108,7 @@
   .rail-btn[data-step="photologo"].active .rail-ico { background: var(--cyan); }
   .rail-btn[data-step="anim"].active .rail-ico { background: var(--violet); }
   .rail-btn[data-step="addons"].active .rail-ico { background: var(--amber); }
+  .rail-btn[data-step="install"].active .rail-ico { background: var(--ok); }
   .rail-lbl { font-size: 10px; font-weight: 600; color: var(--text-muted); }
   .rail-btn.active .rail-lbl { color: var(--text-strong); }
   .rail-sep { height: 1px; background: var(--sep); margin: 4px 6px; }
@@ -133,16 +136,16 @@
   .opt-btn { height: 27px; border-radius: 8px; border: 1px solid transparent; background: var(--control); color: var(--text-muted); font-size: 11px; font-weight: 500; cursor: pointer; }
   .opt-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); font-weight: 600; }
 
-  /* Grille des 6 moteurs vectoriels Artlogo / Photologo */
-  .sig-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  /* Grille des 6 vraies écritures de signature contemporaine (Artlogo / Photologo) */
+  .sig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .sig-card {
-    border-radius: 10px; padding: 7px 7px 6px; background: var(--content-bg); border: 1px solid var(--sep);
+    min-width: 0; border-radius: 10px; padding: 7px 7px 6px; background: var(--content-bg); border: 1px solid var(--sep);
     cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px;
   }
   .sig-card.active { background: var(--accent-soft); border-color: var(--accent-border); }
   .sig-card-preview {
-    height: 56px; border-radius: 7px; background: var(--sunken);
-    display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 3px;
+    height: 58px; border-radius: 7px; background: var(--sunken);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px 6px;
   }
   .sig-card-name { font-size: 10.5px; font-weight: 600; color: var(--text-strong); display: flex; justify-content: space-between; align-items: center; }
   .sig-card-tag { font-size: 9px; color: var(--text-muted); font-weight: 500; }
@@ -190,20 +193,21 @@
 
   /* Lecteur d'animation live avant export GIF */
   .anim-player-bar {
-    padding: 9px 12px; border-radius: 11px; background: var(--surface); border: 1px solid var(--sep);
-    display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+    padding: 8px 10px; border-radius: 11px; background: var(--surface); border: 1px solid var(--sep);
+    display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
   }
   .play-btn {
-    height: 28px; padding: 0 11px; border-radius: 8px; border: none;
-    background: var(--violet); color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+    height: 28px; padding: 0 10px; border-radius: 8px; border: none;
+    background: var(--violet); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap;
   }
-  .timeline-wrap { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 120px; }
-  .timeline-pct { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; color: var(--accent-text); width: 34px; text-align: right; }
+  .timeline-wrap { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 90px; }
+  .timeline-pct { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; color: var(--accent-text); width: 38px; text-align: right; white-space: nowrap; flex-shrink: 0; }
   .gif-chip {
-    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; font-weight: 600;
-    padding: 4px 8px; border-radius: 999px; background: rgba(48,209,88,0.14); color: var(--ok); white-space: nowrap;
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; font-weight: 600;
+    padding: 4px 8px; border-radius: 999px; background: rgba(48,209,88,0.14); color: var(--ok); white-space: nowrap; flex-shrink: 0;
   }
+  .anim-player-bar .btn { white-space: nowrap; flex-shrink: 0; padding: 0 9px; font-size: 11px; }
 
   /* Carte client mail */
   .mail-card { width: 100%; max-width: 630px; border-radius: 11px; overflow: hidden; background: #ffffff; color: #18181b; box-shadow: 0 12px 32px rgba(0,0,0,0.28); }
@@ -233,8 +237,8 @@
     <div class="traffic"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
     <div class="brand"><span class="m">m</span>SIGNS</div>
     <div class="pill-id">
-      <span id="topModeTitle">Moteur Calligraphique de Luxe</span>
-      <span class="badge new" id="topModeBadge">Synthèse vectorielle</span>
+      <span id="topModeTitle">Studio Signature (Artlogo & Photologo)</span>
+      <span class="badge new" id="topModeBadge">Écritures d'auteur</span>
     </div>
     <div class="spacer"></div>
     <div class="theme-switch">
@@ -261,15 +265,15 @@
       </button>
       <div class="spacer"></div>
       <div class="rail-sep"></div>
-      <button class="rail-btn" onclick="setPreviewMode('mail');toast('Prêt à installer dans Apple Mail / Gmail')">
+      <button class="rail-btn" data-step="install" onclick="setStep('install')">
         <span class="rail-ico">↓</span><span class="rail-lbl">Installer</span>
       </button>
     </nav>
 
     <section class="panel">
       <div class="ed-head">
-        <div class="ed-title" id="edTitle">Moteur de Signature Manuscrite de Luxe</div>
-        <div class="ed-sub" id="edSub">Zéro police tapée · Synthèse vectorielle à pression de plume</div>
+        <div class="ed-title" id="edTitle">Studio Signatures de Luxe</div>
+        <div class="ed-sub" id="edSub">6 vraies écritures signature (Artlogo/Photologo) + initiales sculptées</div>
       </div>
       <div class="ed-body" id="edBody"></div>
       <div class="ed-foot">
@@ -280,10 +284,10 @@
 
     <section class="stage-panel">
       <div class="stage-head">
-        <div class="stage-title" id="stageTitle">Aperçu en direct — Tracé calligraphique animé</div>
+        <div class="stage-title" id="stageTitle">Aperçu en direct</div>
         <div class="seg-pill" style="width:auto;" id="stageModeSwitch">
           <button class="active" id="pmMail" onclick="setPreviewMode('mail')">Mail</button>
-          <button id="pmAnimSolo" onclick="setPreviewMode('anim-solo')">Zoom Plume</button>
+          <button id="pmAnimSolo" onclick="setPreviewMode('anim-solo')">Zoom</button>
           <button id="pmPhotoDark" onclick="setPreviewMode('photo-dark')">Photo sombre</button>
           <button id="pmPhotoLight" onclick="setPreviewMode('photo-light')">Photo claire</button>
           <button id="pmChecker" onclick="setPreviewMode('checker')">PNG</button>
@@ -298,14 +302,14 @@
 
       <!-- Lecteur d'animation live avant export GIF -->
       <div class="anim-player-bar">
-        <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶ Rejouer l'animation</button>
+        <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶ Rejouer</button>
         <div class="timeline-wrap">
           <input type="range" id="animScrub" min="0" max="100" value="100" oninput="scrubAnim(+this.value)">
           <span class="timeline-pct" id="animPct">100 %</span>
         </div>
         <button class="btn" id="outlookBtn" onclick="toggleOutlookF1()">Image 1 Outlook</button>
-        <span class="gif-chip" id="gifBudget">GIF ~19 Ko / 50 Ko</span>
-        <button class="btn primary" onclick="toast('GIF animé (19 Ko, Image 1 Outlook complète) exporté')">Exporter GIF…</button>
+        <span class="gif-chip" id="gifBudget">GIF ~18 Ko</span>
+        <button class="btn primary" onclick="toast('GIF animé (18 Ko, Image 1 Outlook complète) exporté')">Exporter GIF…</button>
       </div>
     </section>
   </main>
@@ -314,486 +318,66 @@
 <div class="toast" id="toastEl"></div>
 
 <script>
-// ============================================================================
-// MOTEUR DÉDIÉ DE SYNTHÈSE DE SIGNATURES MANUSCRITES DE LUXE (ZÉRO POLICE !)
-// Génère de vrais traits vectoriels (x, y, pression) inspirés Artlogo / Photologo :
-// - Majuscules architecturales monumentales (A-Z) dessinées en courbes de Bézier
-// - Enchaînement cursif lié avec vraies ascendantes (t,h,l,b,d,f,k) et descendantes (g,y,p,j,q)
-// - Rendu ruban à pression de plume variable (pleins/déliés + effilage en pointe d'aiguille)
-// - Lecture d'animation temps réel trait par trait avant export GIF < 50 Ko
-// ============================================================================
-
-const LUXURY_ENGINES = [
-  { id: 'couture',   name: 'Artlogo Couture',   tag: 'Plume fine',  slant: 0.42, nibAngle: 0.62, minW: 0.85, maxW: 3.9, capScale: 2.8, express: 0.58, flourish: 'comet',  monogram: false },
-  { id: 'photologo', name: 'Photologo Épure',   tag: 'Architecte',  slant: 0.34, nibAngle: 0.48, minW: 1.05, maxW: 2.5, capScale: 2.5, express: 0.48, flourish: 'razor',  monogram: false },
-  { id: 'monogram',  name: 'Monogramme Lié',    tag: 'Maison Luxe', slant: 0.28, nibAngle: 0.58, minW: 1.0,  maxW: 4.3, capScale: 3.2, express: 0.72, flourish: 'arc',    monogram: true  },
-  { id: 'gallery',   name: 'Pinceau Galerie',   tag: 'Encre Sumi',  slant: 0.38, nibAngle: 0.72, minW: 1.1,  maxW: 5.8, capScale: 2.9, express: 0.64, flourish: 'brush',  monogram: false },
-  { id: 'ceo',       name: 'Exécutif Nerveux',  tag: 'Dirigeant',   slant: 0.54, nibAngle: 0.55, minW: 0.9,  maxW: 3.5, capScale: 3.1, express: 0.82, flourish: 'double', monogram: false },
-  { id: 'royal',     name: 'Paraphe Royal',     tag: 'Boucles',     slant: 0.36, nibAngle: 0.68, minW: 0.8,  maxW: 4.1, capScale: 3.3, express: 0.52, flourish: 'royal',  monogram: false }
+// Les 6 typographies calligraphiques validées par l'utilisateur (#02, #13, #20, #26, #27, #36 — toutes OFL embarquables hors ligne)
+const SIG_STYLES = [
+  { id: 'herr',      name: 'Herr Von Muellerhoff', tag: 'Signature',  font: "'Herr Von Muellerhoff', cursive", sizeMul: 1.24, track: '0em',    rot: -1.5, flourish: 'sweep' },
+  { id: 'allura',    name: 'Allura',               tag: 'Luxe',       font: "'Allura', cursive",               sizeMul: 1.02, track: '0em',    rot: -1.0, flourish: 'tail'  },
+  { id: 'tangerine', name: 'Tangerine',            tag: 'Plume',      font: "'Tangerine', cursive",            sizeMul: 1.26, track: '0.01em', rot: -1.0, flourish: 'double', weight: 700 },
+  { id: 'arizonia',  name: 'Arizonia',             tag: 'Pinceau',    font: "'Arizonia', cursive",             sizeMul: 0.96, track: '0em',    rot: -1.5, flourish: 'sweep' },
+  { id: 'mrdafoe',   name: 'Mr Dafoe',             tag: 'Créatif',    font: "'Mr Dafoe', cursive",             sizeMul: 1.00, track: '0em',    rot: -1.5, flourish: 'tail'  },
+  { id: 'whisper',   name: 'Whisper',              tag: 'Manuscrit',  font: "'Whisper', cursive",              sizeMul: 1.08, track: '0em',    rot: -1.0, flourish: 'none'  }
 ];
 
-// PRNG déterministe par graine (seed) pour des variations organiques reproductibles
-function mulberry32(a) {
-  return function() {
-    let t = a += 0x6D2B79F5;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const FLOURISHES = [
+  { id: 'sweep', label: 'Trait tendu' },
+  { id: 'tail',  label: 'Courbe fine' },
+  { id: 'double',label: 'Double filet' },
+  { id: 'none',  label: 'Épuré (sans)' }
+];
 
-// Bibliothèque de majuscules monumentales calligraphiques (coordonnées normalisées x:[0..1], y:[-0.25..1.05], y=0 baseline, y=1 sommet)
-// Chaque majuscule est un tableau de segments de Bézier cubiques [[x0,y0, cx1,cy1, cx2,cy2, x1,y1], ...]
-const CAPITALS = {
-  S: [
-    [0.05,0.22, 0.24,0.68, 0.72,1.08, 0.92,0.92],
-    [0.92,0.92, 1.02,0.80, 0.60,0.62, 0.42,0.52],
-    [0.42,0.52, 0.22,0.40, 0.84,0.26, 0.68,0.02],
-    [0.68,0.02, 0.52,-0.16, -0.02,-0.12, 0.14,0.14],
-    [0.14,0.14, 0.26,0.28, 0.68,0.10, 1.06,0.04]
-  ],
-  L: [
-    [0.18,0.48, 0.42,0.92, 0.84,1.12, 0.76,0.88],
-    [0.76,0.88, 0.68,0.62, 0.24,0.22, 0.10,0.02],
-    [0.10,0.02, -0.02,-0.12, 0.24,-0.10, 0.40,0.00],
-    [0.40,0.00, 0.56,0.06, 0.78,-0.02, 1.08,0.05]
-  ],
-  G: [
-    [0.88,0.84, 0.76,1.12, 0.18,0.96, 0.12,0.46],
-    [0.12,0.46, 0.08,0.02, 0.48,-0.06, 0.72,0.22],
-    [0.72,0.22, 0.86,0.38, 0.78,0.46, 0.66,0.34],
-    [0.66,0.34, 0.54,0.20, 0.46,-0.28, 0.24,-0.32],
-    [0.24,-0.32, 0.08,-0.34, 0.44,-0.14, 1.06,0.06]
-  ],
-  A: [
-    [0.02,0.00, 0.22,0.42, 0.44,0.84, 0.56,1.02],
-    [0.56,1.02, 0.64,0.72, 0.76,0.28, 0.90,0.00],
-    [0.90,0.00, 0.72,0.16, 0.30,0.34, 0.16,0.36],
-    [0.16,0.36, 0.46,0.36, 0.80,0.26, 1.08,0.12]
-  ],
-  B: [
-    [0.24,0.98, 0.18,0.62, 0.14,0.26, 0.10,0.00],
-    [0.10,0.00, 0.22,0.56, 0.38,1.06, 0.74,0.94],
-    [0.74,0.94, 0.92,0.84, 0.72,0.56, 0.40,0.50],
-    [0.40,0.50, 0.86,0.46, 0.94,0.06, 0.52,-0.04],
-    [0.52,-0.04, 0.28,-0.08, 0.72,0.04, 1.06,0.06]
-  ],
-  C: [
-    [0.88,0.84, 0.78,1.10, 0.18,0.96, 0.12,0.46],
-    [0.12,0.46, 0.06,0.02, 0.56,-0.12, 1.06,0.12]
-  ],
-  D: [
-    [0.26,0.98, 0.20,0.60, 0.14,0.22, 0.08,0.00],
-    [0.08,0.00, 0.28,0.00, 0.92,0.16, 0.88,0.64],
-    [0.88,0.64, 0.84,1.02, 0.30,1.08, 0.06,0.82],
-    [0.06,0.82, 0.22,0.68, 0.68,0.14, 1.06,0.04]
-  ],
-  E: [
-    [0.86,0.92, 0.64,1.10, 0.20,0.90, 0.26,0.64],
-    [0.26,0.64, 0.32,0.48, 0.64,0.54, 0.44,0.48],
-    [0.44,0.48, 0.10,0.36, 0.08,-0.04, 0.52,-0.04],
-    [0.52,-0.04, 0.76,-0.04, 0.92,0.04, 1.06,0.08]
-  ],
-  F: [
-    [0.06,0.86, 0.38,1.06, 0.78,1.06, 0.98,0.94],
-    [0.52,0.96, 0.40,0.62, 0.26,0.22, 0.14,-0.06],
-    [0.16,0.46, 0.42,0.50, 0.72,0.48, 0.96,0.42]
-  ],
-  H: [
-    [0.22,1.00, 0.16,0.62, 0.10,0.26, 0.06,0.00],
-    [0.78,1.00, 0.70,0.62, 0.64,0.24, 0.60,0.00],
-    [0.10,0.48, 0.38,0.56, 0.72,0.46, 1.06,0.10]
-  ],
-  J: [
-    [0.26,0.92, 0.52,1.08, 0.80,1.04, 0.72,0.84],
-    [0.72,0.84, 0.58,0.44, 0.44,-0.24, 0.22,-0.32],
-    [0.22,-0.32, 0.04,-0.34, 0.42,-0.08, 1.04,0.06]
-  ],
-  M: [
-    [0.04,0.02, 0.14,0.52, 0.24,0.94, 0.30,1.02],
-    [0.30,1.02, 0.36,0.72, 0.44,0.34, 0.50,0.20],
-    [0.50,0.20, 0.60,0.56, 0.72,0.94, 0.80,1.00],
-    [0.80,1.00, 0.84,0.64, 0.90,0.20, 1.08,0.04]
-  ],
-  N: [
-    [0.06,0.00, 0.18,0.52, 0.26,0.92, 0.32,1.02],
-    [0.32,1.02, 0.46,0.62, 0.62,0.24, 0.74,0.02],
-    [0.74,0.02, 0.82,0.48, 0.92,0.88, 1.02,1.02]
-  ],
-  P: [
-    [0.24,0.98, 0.18,0.60, 0.12,0.24, 0.08,0.00],
-    [0.08,0.00, 0.20,0.56, 0.36,1.08, 0.78,0.94],
-    [0.78,0.94, 0.96,0.82, 0.80,0.44, 0.34,0.42]
-  ],
-  R: [
-    [0.22,0.98, 0.16,0.60, 0.10,0.24, 0.06,0.00],
-    [0.06,0.00, 0.18,0.56, 0.36,1.08, 0.76,0.92],
-    [0.76,0.92, 0.92,0.78, 0.70,0.46, 0.32,0.44],
-    [0.32,0.44, 0.52,0.34, 0.74,0.08, 1.08,0.04]
-  ],
-  T: [
-    [0.02,0.88, 0.34,1.08, 0.74,1.06, 1.06,0.94],
-    [0.56,0.96, 0.46,0.60, 0.34,0.18, 0.24,-0.04],
-    [0.24,-0.04, 0.44,-0.08, 0.76,0.02, 1.04,0.08]
-  ],
-  V: [
-    [0.08,0.98, 0.22,0.60, 0.34,0.18, 0.44,0.00],
-    [0.44,0.00, 0.58,0.34, 0.78,0.78, 1.00,1.04]
-  ]
-};
-
-function getCapitalStrokes(ch, rand) {
-  const c = ch.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  if (CAPITALS[c]) return CAPITALS[c];
-  // Générateur calligraphique géométrique dédié pour toute autre majuscule (I,K,O,Q,U,W,X,Y,Z)
-  const w = 0.85 + (rand() - 0.5) * 0.15;
-  return [
-    [0.10,0.88, 0.34,1.08, 0.72,1.04, w,0.78],
-    [w,0.78, 0.64,0.48, 0.28,0.24, 0.14,0.02],
-    [0.14,0.02, 0.36,-0.08, 0.76,0.02, 1.06,0.06]
-  ];
-}
-
-// Génère les segments de Bézier d'un mot en écriture calligraphique liée (majuscule sculptée + rythme cursif)
-function synthesizeWordStrokes(word, startX, baseY, scale, eng, rand, isFirstWord) {
-  const strokes = [];
-  let x = startX;
-  const clean = word.trim();
-  if (!clean) return { strokes, endX: x };
-
-  const jitter = (amp) => (rand() - 0.5) * amp;
-  const capH = scale * eng.capScale;
-  const capW = capH * (0.74 + jitter(0.08));
-  const lowH = scale * (0.86 + jitter(0.1));
-
-  // 1. Majuscule sculptée (Artlogo / Photologo signature DNA)
-  const capSegs = getCapitalStrokes(clean[0], rand);
-  const capStroke = [];
-  for (let i = 0; i < capSegs.length; i++) {
-    const s = capSegs[i];
-    capStroke.push([
-      x + s[0]*capW, baseY - s[1]*capH,
-      x + s[2]*capW + jitter(4), baseY - s[3]*capH + jitter(4),
-      x + s[4]*capW + jitter(4), baseY - s[5]*capH + jitter(4),
-      x + s[6]*capW, baseY - s[7]*capH
-    ]);
-  }
-  strokes.push({ segs: capStroke, kind: 'capital' });
-  x += capW * 0.86;
-
-  // 2. Corps cursif lié des minuscules (vraies ascendantes/descendantes + abstraction réglable)
-  const rest = clean.slice(1);
-  const ascenders = new Set(['t','h','l','b','d','f','k']);
-  const descenders = new Set(['g','y','p','j','q','f']);
-  const crossTs = [];
-  const accentMarks = [];
-
-  if (rest.length > 0) {
-    const bodySegs = [];
-    let cx = x, cy = baseY - lowH * 0.08;
-    const stepW = lowH * (0.72 - eng.express * 0.24);
-
-    for (let i = 0; i < rest.length; i++) {
-      const origCh = rest[i];
-      const ch = origCh.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const hasAcute = origCh !== origCh.normalize('NFD');
-      const progress = i / Math.max(1, rest.length - 1);
-      // Effet geste rapide : légèrement plus fluide et allongé vers la fin du mot
-      const w = stepW * (0.86 + rand() * 0.28) * (1 - eng.express * 0.16 * progress);
-      const waveY = baseY + Math.sin(i * 0.7) * 1.4;
-
-      if (ascenders.has(ch)) {
-        const peak = lowH * (2.15 + rand() * 0.45);
-        const nx = cx + w * 1.1;
-        bodySegs.push([cx, cy, cx + w*0.25, waveY - peak*0.7, cx + w*0.82, waveY - peak*1.12, cx + w*0.58, waveY - peak]);
-        bodySegs.push([cx + w*0.58, waveY - peak, cx + w*0.32, waveY - peak*0.86, cx + w*0.54, waveY - lowH*0.1, nx, waveY]);
-        if (ch === 't') crossTs.push({ x: cx + w*0.56, y: waveY - peak*0.66, w: lowH * 1.45 });
-        cx = nx; cy = waveY;
-      } else if (descenders.has(ch)) {
-        const drop = lowH * (1.75 + rand() * 0.45);
-        const nx = cx + w * 1.15;
-        bodySegs.push([cx, cy, cx + w*0.2, waveY - lowH*0.9, cx + w*0.65, waveY - lowH*0.9, cx + w*0.55, waveY - lowH*0.15]);
-        bodySegs.push([cx + w*0.55, waveY - lowH*0.15, cx + w*0.42, waveY + drop*1.05, cx - w*0.1, waveY + drop*0.98, cx + w*0.18, waveY + drop*0.42]);
-        bodySegs.push([cx + w*0.18, waveY + drop*0.42, cx + w*0.44, waveY + drop*0.02, cx + w*0.86, waveY - lowH*0.1, nx, waveY]);
-        cx = nx; cy = waveY;
-      } else if (['a','o','e','c','s'].includes(ch)) {
-        const h = lowH * (0.78 + rand()*0.22);
-        const nx = cx + w * 1.02;
-        bodySegs.push([cx, cy, cx + w*0.18, waveY - h*1.05, cx + w*0.78, waveY - h*1.02, cx + w*0.52, waveY - h*0.38]);
-        bodySegs.push([cx + w*0.52, waveY - h*0.38, cx + w*0.28, waveY + h*0.12, cx + w*0.76, waveY + h*0.06, nx, waveY - h*0.12]);
-        if (hasAcute) accentMarks.push({ x: cx + w*0.45, y: waveY - h*1.45 });
-        cx = nx; cy = waveY - h*0.12;
-      } else if (['m','n','u','w','r','v'].includes(ch)) {
-        const arches = (ch === 'm' || ch === 'w') ? 2 : 1;
-        const h = lowH * (0.72 + rand()*0.24) * (1 - eng.express * 0.25);
-        for (let a = 0; a < arches; a++) {
-          const aw = w * (arches === 2 ? 0.66 : 0.96);
-          const nx = cx + aw;
-          bodySegs.push([cx, cy, cx + aw*0.22, waveY - h*1.05, cx + aw*0.62, waveY - h*0.95, nx, waveY]);
-          cx = nx; cy = waveY;
-        }
-      } else {
-        const h = lowH * (0.85 + rand()*0.22);
-        const nx = cx + w * 0.92;
-        bodySegs.push([cx, cy, cx + w*0.32, waveY - h*1.05, cx + w*0.56, waveY - h*0.2, nx, waveY]);
-        if (ch === 'i') accentMarks.push({ x: cx + w*0.42, y: waveY - h*1.55, dot: true });
-        cx = nx; cy = waveY;
-      }
-    }
-
-    // Queue d'envol élégante en sortie de mot
-    const tailLen = lowH * (isFirstWord ? 1.05 : 2.1 + eng.express * 1.4);
-    bodySegs.push([cx, cy, cx + tailLen*0.38, cy - lowH*0.18, cx + tailLen*0.76, cy - lowH*0.44, cx + tailLen, cy - lowH*0.26]);
-    strokes.push({ segs: bodySegs, kind: 'body' });
-    x = cx + tailLen * 0.65;
-  }
-
-  // 3. Barres de 't' et accents dessinés en fin de geste (comme un vrai calligraphe !)
-  for (const t of crossTs) {
-    strokes.push({
-      segs: [[t.x - t.w*0.35, t.y + 2, t.x + t.w*0.15, t.y - 3, t.x + t.w*0.62, t.y - 4, t.x + t.w, t.y - 2]],
-      kind: 'accent'
-    });
-  }
-  for (const a of accentMarks) {
-    if (a.dot) {
-      strokes.push({ segs: [[a.x, a.y, a.x + 2, a.y - 2, a.x + 4, a.y - 1, a.x + 5, a.y + 1]], kind: 'accent' });
-    } else {
-      strokes.push({ segs: [[a.x - 4, a.y + 4, a.x, a.y, a.x + 6, a.y - 4, a.x + 11, a.y - 6]], kind: 'accent' });
-    }
-  }
-
-  return { strokes, endX: x };
-}
-
-// Synthèse complète d'une signature de luxe (mots + monogramme éventuel + paraphe final)
-function synthesizeLuxurySignature(name, engineId, seed, slantOverride, expressOverride) {
-  const engBase = LUXURY_ENGINES.find(e => e.id === engineId) || LUXURY_ENGINES[0];
-  const eng = {
-    ...engBase,
-    slant: slantOverride !== null ? slantOverride : engBase.slant,
-    express: expressOverride !== null ? expressOverride : engBase.express
-  };
-  const rand = mulberry32(seed * 7919 + name.length * 131 + engineId.charCodeAt(0) * 17);
-  const words = (name.trim() || 'Stéphan Le Gac').split(/\s+/).filter(Boolean);
-  const scale = 18;
-  const baseY = 92;
-  let allStrokes = [];
-  let cursorX = 34;
-
-  if (eng.monogram && words.length >= 2) {
-    // Mode Monogramme Maison de Luxe : 2 grandes initiales entrelacées + nom cursif compact à droite
-    const c1 = getCapitalStrokes(words[0][0], rand);
-    const c2 = getCapitalStrokes(words[1][0], rand);
-    const H = scale * 3.3, W = H * 0.76;
-    allStrokes.push({
-      segs: c1.map(s => [cursorX + s[0]*W, baseY - s[1]*H, cursorX + s[2]*W, baseY - s[3]*H, cursorX + s[4]*W, baseY - s[5]*H, cursorX + s[6]*W, baseY - s[7]*H]),
-      kind: 'capital'
-    });
-    const x2 = cursorX + W * 0.56;
-    allStrokes.push({
-      segs: c2.map(s => [x2 + s[0]*W*0.92, baseY + 6 - s[1]*H*0.92, x2 + s[2]*W*0.92, baseY + 6 - s[3]*H*0.92, x2 + s[4]*W*0.92, baseY + 6 - s[5]*H*0.92, x2 + s[6]*W*0.92, baseY + 6 - s[7]*H*0.92]),
-      kind: 'capital'
-    });
-    cursorX = x2 + W * 0.96;
-    const sub = synthesizeWordStrokes(words.join(' '), cursorX, baseY - 2, scale * 0.72, { ...eng, capScale: 2.0 }, rand, false);
-    allStrokes.push(...sub.strokes);
-    cursorX = sub.endX;
-  } else {
-    for (let i = 0; i < words.length; i++) {
-      const res = synthesizeWordStrokes(words[i], cursorX, baseY + (rand()-0.5)*3, scale, eng, rand, i === 0);
-      allStrokes.push(...res.strokes);
-      cursorX = res.endX + scale * 0.55;
-    }
-  }
-
-  // Paraphe de maître sous la signature
-  const startF = 28, endF = Math.max(cursorX + 12, 220);
-  const fY = baseY + 18;
-  if (eng.flourish === 'comet') {
-    allStrokes.push({
-      segs: [
-        [startF + 8, fY + 3, startF + (endF-startF)*0.34, fY - 8, startF + (endF-startF)*0.72, fY - 9, endF, fY - 2],
-        [endF, fY - 2, startF + (endF-startF)*0.68, fY + 4, startF + (endF-startF)*0.32, fY + 7, startF + 38, fY + 10]
-      ],
-      kind: 'flourish'
-    });
-  } else if (eng.flourish === 'razor') {
-    allStrokes.push({
-      segs: [[startF + 16, fY + 2, startF + (endF-startF)*0.45, fY - 4, startF + (endF-startF)*0.82, fY - 4, endF + 8, fY - 1]],
-      kind: 'flourish'
-    });
-  } else if (eng.flourish === 'double') {
-    allStrokes.push({
-      segs: [[startF + 10, fY, startF + (endF-startF)*0.48, fY - 6, startF + (endF-startF)*0.84, fY - 5, endF + 4, fY - 1]],
-      kind: 'flourish'
-    });
-    allStrokes.push({
-      segs: [[startF + 46, fY + 7, startF + (endF-startF)*0.55, fY + 4, startF + (endF-startF)*0.78, fY + 4, endF - 24, fY + 6]],
-      kind: 'flourish'
-    });
-  } else if (eng.flourish === 'royal') {
-    allStrokes.push({
-      segs: [
-        [startF + 6, fY + 6, startF + (endF-startF)*0.3, fY - 10, startF + (endF-startF)*0.78, fY - 7, endF, fY + 1],
-        [endF, fY + 1, endF + 12, fY + 7, endF - 18, fY + 15, endF - 56, fY + 10],
-        [endF - 56, fY + 10, startF + (endF-startF)*0.52, fY + 6, startF + (endF-startF)*0.26, fY + 8, startF + 26, fY + 12]
-      ],
-      kind: 'flourish'
-    });
-  } else if (eng.flourish === 'brush') {
-    allStrokes.push({
-      segs: [[startF + 12, fY + 4, startF + (endF-startF)*0.36, fY - 7, startF + (endF-startF)*0.74, fY - 4, endF + 6, fY + 2]],
-      kind: 'flourish'
-    });
-  } else if (eng.flourish === 'arc') {
-    allStrokes.push({
-      segs: [[startF, fY + 5, startF + (endF-startF)*0.42, fY - 9, startF + (endF-startF)*0.78, fY - 6, endF, fY + 3]],
-      kind: 'flourish'
-    });
-  }
-
-  // Appliquer l'inclinaison calligraphique (shear X autour de baseY) et échantillonner en points (x, y, largeur)
-  const sampledStrokes = [];
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  let totalPoints = 0;
-
-  for (const st of allStrokes) {
-    const pts = [];
-    const stepsPerSeg = 18;
-    for (let si = 0; si < st.segs.length; si++) {
-      const [x0,y0,cx1,cy1,cx2,cy2,x1,y1] = st.segs[si];
-      for (let k = (si === 0 ? 0 : 1); k <= stepsPerSeg; k++) {
-        const t = k / stepsPerSeg, mt = 1 - t;
-        const rx = mt*mt*mt*x0 + 3*mt*mt*t*cx1 + 3*mt*t*t*cx2 + t*t*t*x1;
-        const ry = mt*mt*mt*y0 + 3*mt*mt*t*cy1 + 3*mt*t*t*cy2 + t*t*t*y1;
-        const sx = rx + (baseY - ry) * eng.slant;
-        const sy = ry;
-        pts.push({ x: sx, y: sy });
-        if (sx < minX) minX = sx; if (sx > maxX) maxX = sx;
-        if (sy < minY) minY = sy; if (sy > maxY) maxY = sy;
-      }
-    }
-    // Calcul de pression de plume sur chaque point (pleins descendants / déliés montants + effilage pointe)
-    const kindBoost = st.kind === 'capital' ? 1.15 : (st.kind === 'flourish' ? 0.68 : (st.kind === 'accent' ? 0.72 : 0.92));
-    for (let i = 0; i < pts.length; i++) {
-      const pPrev = pts[Math.max(0, i - 1)];
-      const pNext = pts[Math.min(pts.length - 1, i + 1)];
-      const dx = pNext.x - pPrev.x, dy = pNext.y - pPrev.y;
-      const angle = Math.atan2(dy, dx);
-      // Downstroke (dy > 0) = pression forte ; Upstroke (dy < 0) = délié fin
-      const nibFactor = Math.abs(Math.sin(angle - eng.nibAngle));
-      const downBias = dy > 0 ? 1.0 : 0.42;
-      const u = i / Math.max(1, pts.length - 1);
-      const taperIn = Math.min(1, u / 0.08);
-      const taperOut = Math.min(1, (1 - u) / 0.14);
-      const taper = Math.pow(taperIn * taperOut, 0.72);
-      const w = (eng.minW + (eng.maxW - eng.minW) * nibFactor * downBias) * kindBoost * taper;
-      pts[i].w = Math.max(0.35, w);
-    }
-    sampledStrokes.push(pts);
-    totalPoints += pts.length;
-  }
-
-  const pad = 16;
-  return {
-    strokes: sampledStrokes,
-    totalPoints,
-    vbX: minX - pad,
-    vbY: minY - pad,
-    vbW: Math.max(120, (maxX - minX) + pad * 2),
-    vbH: Math.max(60, (maxY - minY) + pad * 2)
-  };
-}
-
-// Convertit une liste de traits échantillonnés en un vrai ruban SVG vectoriel fermé (jusqu'à progress [0..1])
-function renderSignatureSVG(sig, color, progress = 1.0, displayHeight = 76, showTipGlow = false) {
-  const targetPts = Math.max(2, Math.floor(sig.totalPoints * progress));
-  let drawn = 0;
-  let paths = '';
-  let tipPt = null;
-
-  for (const pts of sig.strokes) {
-    if (drawn >= targetPts) break;
-    const take = Math.min(pts.length, targetPts - drawn);
-    drawn += take;
-    if (take < 2) continue;
-    const slice = pts.slice(0, take);
-    tipPt = slice[slice.length - 1];
-
-    const left = [], right = [];
-    for (let i = 0; i < slice.length; i++) {
-      const p0 = slice[Math.max(0, i - 1)];
-      const p1 = slice[Math.min(slice.length - 1, i + 1)];
-      const dx = p1.x - p0.x, dy = p1.y - p0.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const nx = -dy / len, ny = dx / len;
-      const hw = slice[i].w * 0.5;
-      left.push(`${(slice[i].x + nx * hw).toFixed(1)},${(slice[i].y + ny * hw).toFixed(1)}`);
-      right.push(`${(slice[i].x - nx * hw).toFixed(1)},${(slice[i].y - ny * hw).toFixed(1)}`);
-    }
-    const d = `M ${left[0]} L ${left.slice(1).join(' L ')} L ${right.reverse().join(' L ')} Z`;
-    paths += `<path d="${d}" fill="${color}"/>`;
-  }
-
-  const tip = (showTipGlow && progress > 0.01 && progress < 0.995 && tipPt)
-    ? `<circle cx="${tipPt.x.toFixed(1)}" cy="${tipPt.y.toFixed(1)}" r="4.2" fill="${color}" opacity="0.28"/><circle cx="${tipPt.x.toFixed(1)}" cy="${tipPt.y.toFixed(1)}" r="1.9" fill="${color}"/>`
-    : '';
-
-  const aspect = sig.vbW / sig.vbH;
-  const wPx = Math.round(displayHeight * aspect);
-  return `<svg width="${wPx}" height="${displayHeight}" viewBox="${sig.vbX.toFixed(1)} ${sig.vbY.toFixed(1)} ${sig.vbW.toFixed(1)} ${sig.vbH.toFixed(1)}" style="display:block;max-width:100%;height:${displayHeight}px;width:auto;" xmlns="http://www.w3.org/2000/svg">${paths}${tip}</svg>`;
-}
-
-// ============================================================================
-// ÉTAT DE LA MAQUETTE & LECTEUR D'ANIMATION TEMPS RÉEL
-// ============================================================================
 const state = {
   theme: 'dark',
-  step: 'calligraphy', // calligraphy | photologo | anim | addons
+  step: 'calligraphy', // calligraphy | photologo | anim | addons | install
   previewMode: 'mail', // mail | anim-solo | photo-dark | photo-light | checker
   mailDark: false,
-  calMode: 'generate',
+  calMode: 'style', // style | ai | draw
   name: 'Stéphan Le Gac',
-  engineId: 'couture',
-  seed: 1,
-  slant: 0.42,
-  express: 0.58,
-  heightPx: 74,
+  styleId: 'herr',
+  flourish: 'sweep',
+  sizePx: 46,
+  angleDeg: -1.5,
   inkColor: '#c6362f',
   drawnDataURL: null,
-  // Animation GIF live
+  // Animation live
   animPlaying: true,
   animProgress: 1.0,
-  animDuration: 2.4,
+  animDuration: 2.2,
   animLoop: true,
   outlookF1: false,
   // Photologo
   plSubtitle: 'PHOTOGRAPHY & VIDEOGRAPHY',
   plOrnament: 'aperture',
-  plOpacity: 86,
+  plOpacity: 88,
   plPos: 'pos-br',
   plInk: 'auto',
-  // Modules MySignature
+  // Modules MySignature + Signature Hound
   addons: {
-    cta: true, ctaText: 'Réserver un créneau', ctaStyle: 'pill',
+    cta: true, ctaText: 'Réserver un créneau',
     video: true, videoText: 'Rejoindre ma visio',
+    socShape: 'rounded',
     badges: true, badgeList: ['Vimeo', 'Flickr Pro', 'LinkedIn'],
-    banner: false,
+    customFields: [
+      { label: 'Studio', value: 'Nice · Côte d\'Azur' },
+      { label: 'Disponibilité', value: 'France & International' }
+    ],
+    banner: false, bannerText: 'Nouvelle série photo & vidéo disponible',
     green: true, greenText: "Pensez à l'environnement avant d'imprimer cet e-mail.",
-    legal: false
-  }
+    legal: false, legalPreset: 'confid', legalText: 'Ce message et ses pièces jointes sont confidentiels et destinés exclusivement à leur destinataire.'
+  },
+  installClient: 'apple'
 };
 
-let cachedSig = null;
-let animRAF = null;
-let animStartTs = 0;
-
-function rebuildSigCache() {
-  cachedSig = synthesizeLuxurySignature(state.name, state.engineId, state.seed, state.slant, state.express);
-  const estKB = Math.round(14 + (state.animDuration * 2.1));
-  document.getElementById('gifBudget').textContent = `GIF ~${estKB} Ko / 50 Ko`;
-}
+let animRAF = null, animStartTs = 0;
 
 function toast(msg) {
   const el = document.getElementById('toastEl');
@@ -816,13 +400,13 @@ function setStep(s) {
   document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.step === s));
   if (s === 'photologo') setPreviewMode('photo-dark', false);
   else if (s === 'anim') { setPreviewMode('anim-solo', false); startAnimation(); }
-  else if (s === 'addons') setPreviewMode('mail', false);
+  else if (s === 'addons' || s === 'install') setPreviewMode('mail', false);
   syncHeader();
   renderEditor();
   renderStage(state.animProgress);
 }
-function prevStep() { const o=['calligraphy','photologo','anim','addons']; const i=o.indexOf(state.step); if(i>0) setStep(o[i-1]); }
-function nextStep() { const o=['calligraphy','photologo','anim','addons']; const i=o.indexOf(state.step); if(i<o.length-1) setStep(o[i+1]); }
+function prevStep() { const o=['calligraphy','photologo','anim','addons','install']; const i=o.indexOf(state.step); if(i>0) setStep(o[i-1]); }
+function nextStep() { const o=['calligraphy','photologo','anim','addons','install']; const i=o.indexOf(state.step); if(i<o.length-1) setStep(o[i+1]); }
 
 function setPreviewMode(m, doRender = true) {
   state.previewMode = m;
@@ -842,10 +426,11 @@ function setMailDark(d) {
 
 function syncHeader() {
   const m = {
-    calligraphy: ['Moteur Calligraphique de Luxe', 'Synthèse vectorielle', 'Générateur de Signature Manuscrite', 'Zéro police tapée · Courbes Bézier à pression de plume', 'Suivant : Photologo ›'],
+    calligraphy: ['Studio Signature (Artlogo & Photologo)', 'Écritures d\'auteur', 'Générateur de Signature Stylisée', '6 écritures signature lisibles + initiales sculptées + dessin', 'Suivant : Photologo ›'],
     photologo: ['Studio Signature Logo (Photologo)', 'Pack HD + SVG', 'Générateur Photologo', 'Filigrane photo HD transparent (Blanc, Noir, Or, SVG)', 'Suivant : Animé GIF ›'],
-    anim: ['Prévisualisation Animation GIF', '< 50 Ko · Outlook F1', 'Studio Animation Calligraphique', 'Testez le tracé en direct avant d\'exporter le GIF', 'Suivant : Modules ›'],
-    addons: ['Modules & Add-ons (MySignature)', 'À la carte', 'Modules de signature', 'CTA, Visio/RDV, Badges, Bannière, Éco & RGPD', 'Prêt à copier ✓']
+    anim: ['Prévisualisation Animation GIF', '< 50 Ko · Outlook F1', 'Studio Animation Signature', 'Prévisualisez l\'animation en direct avant d\'exporter le GIF', 'Suivant : Modules ›'],
+    addons: ['Modules (MySignature & Signature Hound)', 'À la carte', 'Modules & Champs personnalisés', 'Champs libres, icônes, CTA, Visio, Bannières, Éco & RGPD', 'Suivant : Installer ›'],
+    install: ['Installation guidée & Équipe CSV', 'Signature Hound', 'Installer & Exporter', 'Guides Apple Mail, Gmail, Outlook + génération en lot CSV', 'Terminé ✓']
   }[state.step];
   document.getElementById('topModeTitle').textContent = m[0];
   document.getElementById('topModeBadge').textContent = m[1];
@@ -854,9 +439,47 @@ function syncHeader() {
   document.getElementById('nextBtn').textContent = m[4];
 }
 
-// ============================================================================
-// LECTURE ANIMÉE EN TEMPS RÉEL (requestAnimationFrame)
-// ============================================================================
+// Rendu calligraphique naturel et fidèle aux vraies ligatures de la police (aucune déformation)
+function formatCalligraphicName(raw) {
+  return (raw || 'Stéphan Le Gac').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function buildFlourishSVG(kind, color, width, progress) {
+  if (kind === 'none') return '';
+  // Le paraphe s'anime dans les derniers 28 % de l'animation
+  const fp = Math.max(0, Math.min(1, (progress - 0.70) / 0.30));
+  const dash = 320;
+  const offset = Math.round(dash * (1 - fp));
+  if (kind === 'sweep') {
+    return `<svg width="${width}" height="14" viewBox="0 0 260 14" style="display:block;margin-top:-6px;overflow:visible;"><path d="M10 10 C82 3, 178 2, 250 7" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}" opacity="0.82"/></svg>`;
+  }
+  if (kind === 'tail') {
+    return `<svg width="${width}" height="16" viewBox="0 0 260 16" style="display:block;margin-top:-7px;overflow:visible;"><path d="M22 12 C95 14, 178 8, 246 4" fill="none" stroke="${color}" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}" opacity="0.78"/></svg>`;
+  }
+  return `<svg width="${width}" height="15" viewBox="0 0 260 15" style="display:block;margin-top:-5px;overflow:visible;"><path d="M14 6 C96 2, 176 2, 246 6" fill="none" stroke="${color}" stroke-width="1.45" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}"/><path d="M46 11 C116 9, 168 9, 222 11" fill="none" stroke="${color}" stroke-width="0.95" stroke-linecap="round" stroke-dasharray="${dash}" stroke-dashoffset="${offset}" opacity="0.55"/></svg>`;
+}
+
+function renderSignatureHTML(styleId, ink, baseSize, progress, centered = false, useStateOverrides = true) {
+  if (state.calMode === 'draw' && state.drawnDataURL && useStateOverrides) {
+    const reveal = Math.round((1 - progress) * 100);
+    return `<img src="${state.drawnDataURL}" style="height:${Math.round(baseSize*1.5)}px;max-width:340px;object-fit:contain;clip-path:inset(0 ${reveal}% 0 0);display:${centered?'inline-block':'block'};">`;
+  }
+  const st = SIG_STYLES.find(x => x.id === styleId) || SIG_STYLES[0];
+  const sz = Math.round(baseSize * st.sizeMul);
+  const rot = useStateOverrides ? state.angleDeg : st.rot;
+  const fl = useStateOverrides ? state.flourish : st.flourish;
+  const textProg = Math.min(1, progress / 0.78);
+  const clipRight = Math.max(0, Math.round((1 - textProg) * 100));
+  const flWidth = Math.min(260, Math.max(92, Math.round(baseSize * 4.4)));
+
+  return `
+    <div style="display:inline-flex;flex-direction:column;align-items:${centered?'center':'flex-start'};transform:rotate(${rot}deg);transform-origin:left center;padding:2px 6px 2px 2px;">
+      <div style="font-family:${st.font};font-size:${sz}px;font-weight:${st.weight||400};color:${ink};line-height:1.1;letter-spacing:${st.track};white-space:nowrap;clip-path:inset(-20% ${clipRight}% -20% -5%);">${formatCalligraphicName(state.name)}</div>
+      ${buildFlourishSVG(fl, ink, flWidth, progress)}
+    </div>`;
+}
+
+// Animation live (requestAnimationFrame)
 function startAnimation() {
   cancelAnimationFrame(animRAF);
   state.outlookF1 = false;
@@ -866,148 +489,121 @@ function startAnimation() {
   updatePlayButton();
   tickAnimation(animStartTs);
 }
-
 function togglePlay() {
-  if (state.animPlaying) {
-    state.animPlaying = false;
-    cancelAnimationFrame(animRAF);
-    updatePlayButton();
-  } else {
-    startAnimation();
-  }
+  if (state.animPlaying) { state.animPlaying = false; cancelAnimationFrame(animRAF); updatePlayButton(); }
+  else startAnimation();
 }
-
 function scrubAnim(val) {
-  state.animPlaying = false;
-  state.outlookF1 = false;
-  cancelAnimationFrame(animRAF);
+  state.animPlaying = false; state.outlookF1 = false; cancelAnimationFrame(animRAF);
   state.animProgress = val / 100;
   document.getElementById('animPct').textContent = `${Math.round(val)} %`;
   updatePlayButton();
-  updateLiveSignatureOnly(state.animProgress);
+  updateLiveSlot(state.animProgress);
 }
-
 function toggleOutlookF1() {
   state.outlookF1 = !state.outlookF1;
   document.getElementById('outlookBtn').classList.toggle('primary', state.outlookF1);
   if (state.outlookF1) {
-    state.animPlaying = false;
-    cancelAnimationFrame(animRAF);
-    state.animProgress = 1.0;
-    document.getElementById('animScrub').value = 100;
-    document.getElementById('animPct').textContent = 'F1';
-    updatePlayButton();
-    renderStage(1.0);
-    toast('Vue Image 1 Outlook : signature complète visible dès l\'ouverture');
-  } else {
-    startAnimation();
-  }
+    state.animPlaying = false; cancelAnimationFrame(animRAF); state.animProgress = 1.0;
+    document.getElementById('animScrub').value = 100; document.getElementById('animPct').textContent = 'F1';
+    updatePlayButton(); renderStage(1.0);
+    toast('Image 1 Outlook : signature complète visible même sans animation');
+  } else startAnimation();
 }
-
-function updatePlayButton() {
-  document.getElementById('playPauseBtn').textContent = state.animPlaying ? '⏸ Pause' : '▶ Rejouer';
-}
-
+function updatePlayButton() { document.getElementById('playPauseBtn').textContent = state.animPlaying ? '⏸ Pause' : '▶ Rejouer'; }
 function tickAnimation(now) {
   if (!state.animPlaying) return;
-  const durMs = state.animDuration * 1000;
-  const holdMs = 850;
-  const elapsed = now - animStartTs;
+  const durMs = state.animDuration * 1000, holdMs = 900, elapsed = now - animStartTs;
   if (elapsed <= durMs) {
-    // Courbe d'accélération calligraphique naturelle (ease-in-out subtil)
     const u = elapsed / durMs;
-    state.animProgress = u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2;
+    state.animProgress = u < 0.5 ? 2*u*u : 1 - Math.pow(-2*u+2, 2)/2;
     const pct = Math.round(state.animProgress * 100);
     document.getElementById('animScrub').value = pct;
     document.getElementById('animPct').textContent = `${pct} %`;
-    updateLiveSignatureOnly(state.animProgress);
+    updateLiveSlot(state.animProgress);
     animRAF = requestAnimationFrame(tickAnimation);
   } else if (elapsed <= durMs + holdMs) {
     state.animProgress = 1.0;
-    document.getElementById('animScrub').value = 100;
-    document.getElementById('animPct').textContent = '100 %';
-    updateLiveSignatureOnly(1.0);
+    document.getElementById('animScrub').value = 100; document.getElementById('animPct').textContent = '100 %';
+    updateLiveSlot(1.0);
     animRAF = requestAnimationFrame(tickAnimation);
   } else if (state.animLoop) {
-    animStartTs = now;
-    animRAF = requestAnimationFrame(tickAnimation);
-  } else {
-    state.animPlaying = false;
-    updatePlayButton();
-  }
+    animStartTs = now; animRAF = requestAnimationFrame(tickAnimation);
+  } else { state.animPlaying = false; updatePlayButton(); }
 }
-
-function updateLiveSignatureOnly(progress) {
+function updateLiveSlot(progress) {
   const slot = document.getElementById('liveSigSlot');
-  if (!slot) { renderStage(progress); return; }
-  const ink = slot.dataset.ink;
-  const h = +slot.dataset.height;
-  if (state.calMode === 'draw' && state.drawnDataURL) {
-    slot.innerHTML = `<img src="${state.drawnDataURL}" style="height:${h}px;max-width:340px;object-fit:contain;clip-path:inset(0 ${Math.round((1-progress)*100)}% 0 0);">`;
-  } else {
-    slot.innerHTML = renderSignatureSVG(cachedSig, ink, progress, h, state.animPlaying && !state.outlookF1);
-  }
+  if (!slot) return;
+  slot.innerHTML = renderSignatureHTML(state.styleId, slot.dataset.ink, +slot.dataset.size, progress, slot.dataset.centered === '1', true);
 }
 
-// ============================================================================
-// RENDU DU PANNEAU ÉDITEUR
-// ============================================================================
+// Panneau éditeur
 function renderEditor() {
   const body = document.getElementById('edBody');
   if (state.step === 'calligraphy') {
     body.innerHTML = `
       <div class="seg-pill">
-        <button class="${state.calMode==='generate'?'active':''}" onclick="state.calMode='generate';renderEditor();startAnimation();">Générateur de Luxe</button>
-        <button class="${state.calMode==='draw'?'active':''}" onclick="state.calMode='draw';renderEditor();initCanvas();">Dessiner au trackpad</button>
+        <button class="${state.calMode==='style'?'active':''}" onclick="state.calMode='style';renderEditor();startAnimation();">Calligraphies</button>
+        <button class="${state.calMode==='ai'?'active':''}" onclick="state.calMode='ai';renderEditor();">Générateur IA</button>
+        <button class="${state.calMode==='draw'?'active':''}" onclick="state.calMode='draw';renderEditor();initCanvas();">Dessiner</button>
       </div>
 
-      ${state.calMode === 'generate' ? `
+      ${state.calMode === 'style' ? `
         <div>
-          <div class="field-lbl"><span>Nom à signer</span><span class="val">Graine #${state.seed}</span></div>
-          <div style="display:flex;gap:6px;">
-            <input class="input" value="${state.name.replace(/"/g,'&quot;')}" oninput="state.name=this.value;rebuildSigCache();refreshMiniCards();renderStage(1.0);">
-            <button class="btn" title="Nouvelle interprétation calligraphique" onclick="state.seed++;rebuildSigCache();renderEditor();startAnimation();" style="flex-shrink:0;">↻ Varier</button>
+          <div class="field-lbl"><span>Nom à signer</span><span class="val">100 % lisible · HD</span></div>
+          <input class="input" value="${state.name.replace(/"/g,'&quot;')}" oninput="state.name=this.value;refreshMiniCards();renderStage(1.0);">
+        </div>
+
+        <div>
+          <div class="field-lbl"><span>6 typographies calligraphiques sélectionnées</span></div>
+          <div class="sig-grid" id="sigGrid">
+            ${SIG_STYLES.map(st => `
+              <button class="sig-card ${state.styleId===st.id?'active':''}" onclick="selectStyle('${st.id}')">
+                <div class="sig-card-preview">${renderSignatureHTML(st.id, state.inkColor, 18, 1.0, true, false)}</div>
+                <div class="sig-card-name"><span>${st.name}</span><span class="sig-card-tag">${st.tag}</span></div>
+              </button>
+            `).join('')}
           </div>
         </div>
 
         <div>
-          <div class="field-lbl"><span>6 moteurs calligraphiques (zéro police)</span><span class="val">100 % vectoriel</span></div>
-          <div class="sig-grid" id="sigGrid">
-            ${LUXURY_ENGINES.map(e => {
-              const mini = synthesizeLuxurySignature(state.name, e.id, state.seed, null, null);
-              return `
-                <button class="sig-card ${state.engineId===e.id?'active':''}" onclick="selectEngine('${e.id}')">
-                  <div class="sig-card-preview">${renderSignatureSVG(mini, state.inkColor, 1.0, 44, false)}</div>
-                  <div class="sig-card-name"><span>${e.name}</span><span class="sig-card-tag">${e.tag}</span></div>
-                </button>
-              `;
-            }).join('')}
+          <div class="field-lbl"><span>Paraphe minimaliste</span></div>
+          <div class="opt-grid c2">
+            ${FLOURISHES.map(f=>`<button class="opt-btn ${state.flourish===f.id?'active':''}" onclick="state.flourish='${f.id}';renderEditor();startAnimation();">${f.label}</button>`).join('')}
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
-            <div class="field-lbl"><span>Expressivité / Paraphe</span><span class="val">${Math.round(state.express*100)} %</span></div>
-            <input type="range" min="15" max="95" value="${Math.round(state.express*100)}" oninput="state.express=this.value/100;rebuildSigCache();renderStage(1.0);this.previousElementSibling.lastChild.textContent=this.value+' %'">
+            <div class="field-lbl"><span>Taille</span><span class="val">${state.sizePx} px</span></div>
+            <input type="range" min="30" max="66" value="${state.sizePx}" oninput="state.sizePx=+this.value;renderStage(1.0);this.previousElementSibling.lastChild.textContent=this.value+' px'">
           </div>
           <div>
-            <div class="field-lbl"><span>Inclinaison</span><span class="val">${Math.round(state.slant*57)}°</span></div>
-            <input type="range" min="10" max="65" value="${Math.round(state.slant*100)}" oninput="state.slant=this.value/100;rebuildSigCache();renderStage(1.0);this.previousElementSibling.lastChild.textContent=Math.round(state.slant*57)+'°'">
+            <div class="field-lbl"><span>Inclinaison</span><span class="val">${state.angleDeg.toFixed(1)}°</span></div>
+            <input type="range" min="-80" max="40" value="${Math.round(state.angleDeg*10)}" oninput="state.angleDeg=this.value/10;renderStage(1.0);this.previousElementSibling.lastChild.textContent=state.angleDeg.toFixed(1)+'°'">
           </div>
         </div>
-
-        <div>
-          <div class="field-lbl"><span>Hauteur dans le mail</span><span class="val">${state.heightPx} px</span></div>
-          <input type="range" min="48" max="104" value="${state.heightPx}" oninput="state.heightPx=+this.value;renderStage(1.0);this.previousElementSibling.lastChild.textContent=this.value+' px'">
-        </div>
-      ` : `
+      ` : state.calMode === 'draw' ? `
         <div class="draw-box">
-          <div class="field-lbl" style="margin:0;"><span>Plume trackpad à pression dynamique</span><span class="val">Splines lissées</span></div>
+          <div class="field-lbl" style="margin:0;"><span>Signez au trackpad / Apple Pencil</span><span class="val">Pression variable</span></div>
           <canvas id="drawCanvas" width="660" height="264"></canvas>
           <div class="btn-row">
             <button class="btn" onclick="clearCanvas()">Effacer</button>
             <button class="btn primary" style="margin-left:auto;" onclick="applyDrawnToSig()">Appliquer & animer</button>
           </div>
+        </div>
+      ` : `
+        <div class="addon-card">
+          <div class="addon-title">Génération IA sur-mesure (Optionnelle)</div>
+          <div class="addon-desc" style="line-height:1.55;">
+            Générez une signature calligraphique unique par IA (API Gemini Imagen — clé stockée dans le Trousseau macOS), puis <strong>détourage automatique local</strong> en PNG transparent Noir + Blanc + Or + SVG vectoriel.
+          </div>
+          <input class="input" value="${state.name.replace(/"/g,'&quot;')}" oninput="state.name=this.value;">
+          <div class="opt-grid c2">
+            <button class="opt-btn active">Artlogo Luxe</button>
+            <button class="opt-btn">Photologo Minimal</button>
+          </div>
+          <button class="btn primary full" onclick="toast('Option IA (Gemini API + détourage transparent local) prête à intégrer')">Générer 3 propositions IA…</button>
         </div>
       `}
 
@@ -1020,7 +616,7 @@ function renderEditor() {
         </div>
       </div>
 
-      <button class="btn brand full" onclick="setPreviewMode('mail');startAnimation();toast('Signature vectorielle appliquée et animée')">▶ Voir l'animation dans le mail</button>
+      <button class="btn brand full" onclick="setPreviewMode('mail');startAnimation();toast('Signature appliquée et animée dans le mail')">▶ Prévisualiser l'animation dans le mail</button>
     `;
     if (state.calMode === 'draw') setTimeout(initCanvas, 0);
   }
@@ -1054,44 +650,65 @@ function renderEditor() {
       </div>
       <div class="addon-card">
         <div class="addon-title">Pack Photologo HD (4 fichiers prêts)</div>
-        <div class="addon-desc">PNG Blanc 2400 px · PNG Noir 2400 px · PNG Or mat · SVG vectoriel pur (zéro police).</div>
-        <button class="btn primary full" onclick="toast('Pack Photologo (4 fichiers PNG HD + SVG) exporté')">Exporter le Pack Photologo…</button>
+        <div class="addon-desc">PNG Blanc 2400 px · PNG Noir 2400 px · PNG Or mat · SVG vectoriel.</div>
+        <button class="btn primary full" onclick="toast('Pack Photologo HD (4 fichiers) exporté')">Exporter le Pack Photologo…</button>
       </div>
     `;
   }
   else if (state.step === 'anim') {
     body.innerHTML = `
       <div class="addon-card">
-        <div class="addon-title">Aperçu réel avant export GIF</div>
-        <div class="addon-desc">Chaque trait de votre signature générée (ou dessinée) est tracé point par point à l'écran. L'Image 1 reste complète pour Outlook Desktop.</div>
+        <div class="addon-title">Prévisualisation avant export GIF</div>
+        <div class="addon-desc">Visualisez la vitesse et la fluidité exacte de l'animation sur votre signature avant de générer le fichier GIF (&lt; 50 Ko, Image 1 statique pour Outlook Desktop).</div>
       </div>
       <div>
-        <div class="field-lbl"><span>Durée du tracé</span><span class="val">${state.animDuration.toFixed(1)} s</span></div>
-        <input type="range" min="12" max="40" value="${Math.round(state.animDuration*10)}" oninput="state.animDuration=this.value/10;rebuildSigCache();this.previousElementSibling.lastChild.textContent=state.animDuration.toFixed(1)+' s';startAnimation();">
+        <div class="field-lbl"><span>Durée de l'animation</span><span class="val">${state.animDuration.toFixed(1)} s</span></div>
+        <input type="range" min="12" max="40" value="${Math.round(state.animDuration*10)}" oninput="state.animDuration=this.value/10;this.previousElementSibling.lastChild.textContent=state.animDuration.toFixed(1)+' s';document.getElementById('gifBudget').textContent='GIF ~'+Math.round(13+state.animDuration*2.2)+' Ko';startAnimation();">
       </div>
       <div>
-        <div class="field-lbl"><span>Mode de lecture du GIF</span></div>
+        <div class="field-lbl"><span>Répétition du GIF</span></div>
         <div class="opt-grid c2">
           <button class="opt-btn ${state.animLoop?'active':''}" onclick="state.animLoop=true;renderEditor();startAnimation();">Boucle douce</button>
           <button class="opt-btn ${!state.animLoop?'active':''}" onclick="state.animLoop=false;renderEditor();startAnimation();">1 fois puis fixe</button>
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn full" onclick="startAnimation()">▶ Rejouer l'animation maintenant</button>
-        <button class="btn full" onclick="toggleOutlookF1()">Tester Image 1 Outlook (statique)</button>
+        <button class="btn full" onclick="startAnimation()">▶ Rejouer l'animation</button>
+        <button class="btn full" onclick="toggleOutlookF1()">Tester Image 1 Outlook</button>
         <button class="btn primary full" onclick="toast('GIF animé optimisé (< 25 Ko) exporté')">Exporter le GIF animé…</button>
       </div>
     `;
   }
-  else {
+  else if (state.step === 'addons') {
     const a = state.addons;
     body.innerHTML = `
       <div class="addon-card">
         <div class="addon-head">
-          <div class="addon-left"><span class="addon-ico" style="background:rgba(10,132,255,.18);color:var(--accent);">↗</span><div><div class="addon-title">Bouton CTA personnalisé</div><div class="addon-desc">Pilule, arrondi ou contour</div></div></div>
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(94,92,230,.18);color:var(--indigo);">≡</span><div><div class="addon-title">Champs personnalisés</div><div class="addon-desc">SIRET, Pronoms, Mobile, Studio…</div></div></div>
+          <button class="btn" style="height:24px;padding:0 8px;font-size:10.5px;" onclick="state.addons.customFields.push({label:'SIRET',value:'123 456 789 00012'});renderEditor();renderStage(1.0);">+ Ajouter</button>
+        </div>
+        ${a.customFields.map((f, idx) => `
+          <div style="display:grid;grid-template-columns:86px 1fr 24px;gap:5px;align-items:center;">
+            <input class="input" style="height:26px;font-size:11px;padding:0 7px;" value="${f.label.replace(/"/g,'&quot;')}" oninput="state.addons.customFields[${idx}].label=this.value;renderStage(1.0);">
+            <input class="input" style="height:26px;font-size:11px;padding:0 7px;" value="${f.value.replace(/"/g,'&quot;')}" oninput="state.addons.customFields[${idx}].value=this.value;renderStage(1.0);">
+            <button class="btn" style="height:24px;padding:0;font-size:11px;" onclick="state.addons.customFields.splice(${idx},1);renderEditor();renderStage(1.0);">×</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="addon-card">
+        <div class="addon-head">
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(236,72,153,.18);color:var(--pink);">◎</span><div><div class="addon-title">Style des icônes sociales</div><div class="addon-desc">Signature Hound (Flickr, Vimeo, WhatsApp…)</div></div></div>
+        </div>
+        <div class="opt-grid c4">
+          ${[['circle','Rond'],['rounded','Arrondi'],['square','Carré'],['outline','Contour']].map(([k,l])=>`<button class="opt-btn ${a.socShape===k?'active':''}" onclick="state.addons.socShape='${k}';renderEditor();renderStage(1.0);">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="addon-card">
+        <div class="addon-head">
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(10,132,255,.18);color:var(--accent);">↗</span><div><div class="addon-title">Bouton CTA personnalisé</div><div class="addon-desc">Action principale cliquable</div></div></div>
           <button class="switch ${a.cta?'on':''}" onclick="state.addons.cta=!state.addons.cta;renderEditor();renderStage(1.0);"></button>
         </div>
-        ${a.cta ? `<input class="input" value="${a.ctaText}" oninput="state.addons.ctaText=this.value;renderStage(1.0);">` : ''}
+        ${a.cta ? `<input class="input" value="${a.ctaText.replace(/"/g,'&quot;')}" oninput="state.addons.ctaText=this.value;renderStage(1.0);">` : ''}
       </div>
       <div class="addon-card">
         <div class="addon-head">
@@ -1101,13 +718,7 @@ function renderEditor() {
       </div>
       <div class="addon-card">
         <div class="addon-head">
-          <div class="addon-left"><span class="addon-ico" style="background:rgba(255,159,10,.18);color:var(--amber);">★</span><div><div class="addon-title">Badges Plateformes</div><div class="addon-desc">Vimeo, Flickr Pro, LinkedIn</div></div></div>
-          <button class="switch ${a.badges?'on':''}" onclick="state.addons.badges=!state.addons.badges;renderEditor();renderStage(1.0);"></button>
-        </div>
-      </div>
-      <div class="addon-card">
-        <div class="addon-head">
-          <div class="addon-left"><span class="addon-ico" style="background:rgba(191,90,242,.18);color:var(--violet);">▤</span><div><div class="addon-title">Bannière promo</div><div class="addon-desc">Bandeau visuel cliquable</div></div></div>
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(191,90,242,.18);color:var(--violet);">▤</span><div><div class="addon-title">Bannière promo / Image</div><div class="addon-desc">Bandeau cliquable ou image perso</div></div></div>
           <button class="switch ${a.banner?'on':''}" onclick="state.addons.banner=!state.addons.banner;renderEditor();renderStage(1.0);"></button>
         </div>
       </div>
@@ -1117,16 +728,40 @@ function renderEditor() {
           <button class="switch ${a.green?'on':''}" onclick="state.addons.green=!state.addons.green;renderEditor();renderStage(1.0);"></button>
         </div>
       </div>
+      <div class="addon-card">
+        <div class="addon-head">
+          <div class="addon-left"><span class="addon-ico" style="background:rgba(152,152,159,.18);color:var(--text-muted);">§</span><div><div class="addon-title">Mention légale / RGPD</div><div class="addon-desc">3 clauses prêtes ou texte libre</div></div></div>
+          <button class="switch ${a.legal?'on':''}" onclick="state.addons.legal=!state.addons.legal;renderEditor();renderStage(1.0);"></button>
+        </div>
+      </div>
+    `;
+  }
+  else {
+    const ic = state.installClient;
+    const guides = {
+      apple: ['1. Cliquez sur « Installer dans Apple Mail ».', '2. Ouvrez Mail → Réglages → Signatures.', '3. Glissez la signature mSIGNS sur votre compte.'],
+      gmail: ['1. Cliquez sur « Copier (format riche) ».', '2. Dans Gmail → Paramètres → Signature.', '3. Collez par ⌘V puis enregistrez.'],
+      outlook: ['1. Cliquez sur « Copier (format riche) ».', '2. Dans Outlook → Paramètres → Signatures.', '3. Collez par ⌘V (Image 1 statique incluse).'],
+      teamcsv: ['1. Importez un CSV (nom, poste, email, téléphone).', '2. mSIGNS décline le modèle pour chaque collaborateur.', '3. Export d\'un dossier HTML + .mailsignature prêt à distribuer.']
+    }[ic];
+    body.innerHTML = `
+      <div class="opt-grid c2">
+        ${[['apple','Apple Mail'],['gmail','Gmail'],['outlook','Outlook'],['teamcsv','Équipe (CSV)']].map(([k,l])=>`<button class="opt-btn ${ic===k?'active':''}" onclick="state.installClient='${k}';renderEditor();">${l}</button>`).join('')}
+      </div>
+      <div class="addon-card">
+        <div class="addon-title">Guide d'installation pas-à-pas</div>
+        <div class="addon-desc" style="line-height:1.65;">${guides.join('<br>')}</div>
+        <button class="btn primary full" onclick="toast('Action lancée pour ${ic.toUpperCase()}')">${ic==='apple'?'Installer dans Apple Mail':(ic==='teamcsv'?'Importer un CSV d\'équipe…':'Copier la signature (format riche)')}</button>
+      </div>
     `;
   }
 }
 
-function selectEngine(id) {
-  const e = LUXURY_ENGINES.find(x => x.id === id);
-  state.engineId = id;
-  state.slant = e.slant;
-  state.express = e.express;
-  rebuildSigCache();
+function selectStyle(id) {
+  const st = SIG_STYLES.find(x => x.id === id);
+  state.styleId = id;
+  state.angleDeg = st.rot;
+  state.flourish = st.flourish;
   renderEditor();
   startAnimation();
 }
@@ -1135,11 +770,8 @@ function refreshMiniCards() {
   const grid = document.getElementById('sigGrid');
   if (!grid) return;
   const cards = grid.querySelectorAll('.sig-card-preview');
-  LUXURY_ENGINES.forEach((e, idx) => {
-    if (cards[idx]) {
-      const mini = synthesizeLuxurySignature(state.name, e.id, state.seed, null, null);
-      cards[idx].innerHTML = renderSignatureSVG(mini, state.inkColor, 1.0, 44, false);
-    }
+  SIG_STYLES.forEach((st, idx) => {
+    if (cards[idx]) cards[idx].innerHTML = renderSignatureHTML(st.id, state.inkColor, 18, 1.0, true, false);
   });
 }
 
@@ -1153,21 +785,21 @@ function renderStage(progress = 1.0) {
   const canvas = document.getElementById('stageCanvas');
 
   if (state.previewMode === 'anim-solo') {
-    document.getElementById('stageTitle').textContent = state.outlookF1 ? 'Image 1 Outlook (statique complet)' : 'Prévisualisation de l\'animation calligraphique (Zoom 2×)';
+    document.getElementById('stageTitle').textContent = state.outlookF1 ? 'Image 1 Outlook (statique)' : 'Zoom animation signature';
     const ink = state.theme === 'dark' ? (state.inkColor === '#18181b' ? '#f5f5f7' : state.inkColor) : (state.inkColor === '#ffffff' ? '#18181b' : state.inkColor);
     canvas.innerHTML = `
-      <div style="width:100%;max-width:620px;padding:34px 28px;border-radius:12px;background:${state.theme==='dark'?'#151519':'#ffffff'};border:1px solid var(--sep);text-align:center;">
-        <div id="liveSigSlot" data-ink="${ink}" data-height="118" style="min-height:122px;display:flex;align-items:center;justify-content:center;">
-          ${renderSignatureSVG(cachedSig, ink, progress, 118, state.animPlaying && !state.outlookF1)}
+      <div style="width:100%;max-width:620px;padding:38px 28px;border-radius:12px;background:${state.theme==='dark'?'#151519':'#ffffff'};border:1px solid var(--sep);text-align:center;">
+        <div id="liveSigSlot" data-ink="${ink}" data-size="68" data-centered="1" style="min-height:110px;display:flex;align-items:center;justify-content:center;">
+          ${renderSignatureHTML(state.styleId, ink, 68, progress, true, true)}
         </div>
-        <div style="margin-top:12px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-muted);">${state.plSubtitle.replace(/</g,'&lt;')}</div>
+        <div style="margin-top:14px;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--text-muted);">${state.plSubtitle.replace(/</g,'&lt;')}</div>
       </div>
     `;
     return;
   }
 
   if (state.previewMode !== 'mail') {
-    document.getElementById('stageTitle').textContent = 'Aperçu Photologo en situation (Filigrane HD)';
+    document.getElementById('stageTitle').textContent = 'Aperçu Photologo (Filigrane HD)';
     const cls = state.previewMode === 'photo-dark' ? 'dark-photo' : (state.previewMode === 'photo-light' ? 'light-photo' : 'checker');
     const ink = state.plInk === 'white' ? '#ffffff' : state.plInk === 'black' ? '#141418' : state.plInk === 'gold' ? '#d4af6a' : (state.previewMode === 'photo-dark' ? '#ffffff' : '#16161b');
     const borderFrame = state.plOrnament === 'frame' ? `border:1px solid ${ink}66;padding:12px 22px;border-radius:4px;` : '';
@@ -1177,10 +809,10 @@ function renderStage(progress = 1.0) {
         <div class="watermark-wrap ${state.plPos}" style="opacity:${state.plOpacity/100};">
           <div style="${borderFrame}text-align:center;">
             ${ornamentSVG(state.plOrnament, ink)}
-            <div id="liveSigSlot" data-ink="${ink}" data-height="72" style="display:flex;justify-content:center;">
-              ${renderSignatureSVG(cachedSig, ink, progress, 72, state.animPlaying && !state.outlookF1)}
+            <div id="liveSigSlot" data-ink="${ink}" data-size="44" data-centered="1" style="display:flex;justify-content:center;">
+              ${renderSignatureHTML(state.styleId, ink, 44, progress, true, true)}
             </div>
-            ${state.plSubtitle.trim() ? `<div style="font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:${ink};opacity:0.86;margin-top:4px;font-weight:600;">${state.plSubtitle.replace(/</g,'&lt;')}</div>` : ''}
+            ${state.plSubtitle.trim() ? `<div style="font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:${ink};opacity:0.86;margin-top:6px;font-weight:600;">${state.plSubtitle.replace(/</g,'&lt;')}</div>` : ''}
           </div>
         </div>
       </div>
@@ -1188,7 +820,7 @@ function renderStage(progress = 1.0) {
     return;
   }
 
-  document.getElementById('stageTitle').textContent = state.outlookF1 ? 'Aperçu client mail — Image 1 Outlook (statique)' : 'Aperçu client mail — Signature calligraphique animée';
+  document.getElementById('stageTitle').textContent = state.outlookF1 ? 'Image 1 Outlook (statique)' : 'Aperçu en direct';
   const dm = state.mailDark;
   const ink = dm ? '#f3f4f6' : '#18181b';
   const muted = dm ? '#a1a1aa' : '#52525b';
@@ -1200,13 +832,13 @@ function renderStage(progress = 1.0) {
     <div class="mail-card ${dm?'dark-mail':''}">
       <div class="mail-hdr">
         <div><span class="k">De</span><strong>${state.name.replace(/</g,'&lt;')}</strong> &lt;stephan.legac@icloud.com&gt;</div>
-        <div><span class="k">Objet</span>Identité visuelle & signature calligraphique animée</div>
+        <div><span class="k">Objet</span>Identité visuelle & signature calligraphique</div>
       </div>
       <div class="mail-body">
-        <div class="mail-msg">Bonjour, voici la proposition finale avec ma signature manuscrite vectorielle.</div>
+        <div class="mail-msg">Bonjour, voici la proposition finale avec ma signature calligraphique et mes coordonnées.</div>
 
-        <div id="liveSigSlot" data-ink="${sigInk}" data-height="${state.heightPx}" style="min-height:${state.heightPx+2}px;display:flex;align-items:center;">
-          ${renderSignatureSVG(cachedSig, sigInk, progress, state.heightPx, state.animPlaying && !state.outlookF1)}
+        <div id="liveSigSlot" data-ink="${sigInk}" data-size="${state.sizePx}" data-centered="0" style="min-height:${state.sizePx+22}px;display:flex;align-items:center;">
+          ${renderSignatureHTML(state.styleId, sigInk, state.sizePx, progress, false, true)}
         </div>
 
         <div style="margin-top:6px;padding-top:9px;border-top:1px solid ${dm?'#2e303a':'#e4e4e7'};display:flex;justify-content:space-between;align-items:flex-start;gap:14px;">
@@ -1215,6 +847,7 @@ function renderStage(progress = 1.0) {
             <div style="font-size:11.5px;color:${muted};margin-top:2px;">Vidéographiste & Photographe</div>
             <div style="font-size:11px;color:${muted};margin-top:4px;">101 Corniche Fleurie | Bat 113, 06200 Nice France</div>
             <div style="font-size:11px;color:${muted};margin-top:3px;">stephan.legac@icloud.com · +33 (0)6 19 98 55 14 · <span style="color:${accent};">stephanlegac.com</span></div>
+            ${a.customFields.length ? `<div style="font-size:10.5px;color:${muted};margin-top:4px;">${a.customFields.map(f=>`<strong style="color:${ink};">${f.label.replace(/</g,'&lt;')} :</strong> ${f.value.replace(/</g,'&lt;')}`).join(' &nbsp;·&nbsp; ')}</div>` : ''}
           </div>
           <div style="font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:${muted};text-align:right;">${state.plSubtitle.replace(/</g,'&lt;')}</div>
         </div>
@@ -1224,9 +857,15 @@ function renderStage(progress = 1.0) {
           ${a.video ? `<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:${dm?'rgba(48,176,199,.18)':'rgba(14,122,140,.11)'};color:${dm?'#67e8f9':'#0e7a8c'};font-size:11px;font-weight:600;">▶ ${a.videoText}</span>` : ''}
         </div>` : ''}
 
-        ${a.badges ? `<div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;">${a.badgeList.map(b=>`<span style="font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;border:1px solid ${dm?'#32343d':'#e4e4e7'};color:${muted};">◆ ${b}</span>`).join('')}</div>` : ''}
-        ${a.banner ? `<div style="margin-top:10px;padding:10px 13px;border-radius:8px;background:linear-gradient(135deg,#181920,#2b2f3d);color:#fff;border-left:3.5px solid ${accent};font-size:11.5px;font-weight:600;">Nouvelle série photo & vidéo disponible →</div>` : ''}
+        ${a.badges ? `<div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;">${a.badgeList.map(b=>{
+          const rad = a.socShape==='circle'?'999px':(a.socShape==='square'?'2px':'6px');
+          const bg = a.socShape==='outline'?'transparent':`${accent}18`;
+          const br = a.socShape==='outline'?`1px solid ${accent}`:`1px solid ${accent}33`;
+          return `<span style="font-size:10px;font-weight:600;padding:3px 9px;border-radius:${rad};border:${br};background:${bg};color:${accent};">◆ ${b}</span>`;
+        }).join('')}</div>` : ''}
+        ${a.banner ? `<div style="margin-top:10px;padding:10px 13px;border-radius:8px;background:linear-gradient(135deg,#181920,#2b2f3d);color:#fff;border-left:3.5px solid ${accent};font-size:11.5px;font-weight:600;">${a.bannerText} →</div>` : ''}
         ${a.green ? `<div style="margin-top:9px;font-size:10.5px;color:${dm?'#4ade80':'#276038'};">🌿 ${a.greenText}</div>` : ''}
+        ${a.legal ? `<div style="margin-top:8px;padding-top:7px;border-top:1px solid ${dm?'#2d2f38':'#e4e4e7'};font-size:9.5px;line-height:1.4;color:#8b8b94;">${a.legalText}</div>` : ''}
       </div>
     </div>
   `;
@@ -1256,7 +895,6 @@ function initCanvas() {
 function clearCanvas() { const c = document.getElementById('drawCanvas'); if (c) c.getContext('2d').clearRect(0,0,c.width,c.height); state.drawnDataURL = null; }
 function applyDrawnToSig() { const c = document.getElementById('drawCanvas'); if (!c) return; state.drawnDataURL = c.toDataURL('image/png'); startAnimation(); toast('Tracé main levée appliqué et animé'); }
 
-rebuildSigCache();
 syncHeader();
 renderEditor();
 renderStage(1.0);

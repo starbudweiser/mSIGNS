@@ -34,6 +34,9 @@ private struct PersistedWorkspace: Codable {
     var visual: VisualConfig
     var motion: MotionConfig
     var style: StyleConfig
+    var calligraphy: CalligraphyStudioConfig?
+    var photologo: PhotologoConfig?
+    var addons: AddonsConfig?
     var savedSignatures: [SavedSignature]
 }
 
@@ -49,7 +52,16 @@ final class AppStore: ObservableObject {
         }
     }
 
-    @Published var step: EditorStep = .templates
+    @Published var step: EditorStep = .templates {
+        didSet {
+            if step == .photologo && stageMode == .mail { stageMode = .photoDark }
+            else if step == .motion { stageMode = .zoomAnim; startLiveAnimation() }
+            else if (step == .templates || step == .info || step == .addons || step == .install) && stageMode != .mail {
+                stopLiveAnimation()
+                stageMode = .mail
+            }
+        }
+    }
     @Published var category: TemplateCategory = .corporate
     @Published var searchQuery: String = ""
     @Published var templateId: String = "swiss-minimal" { didSet { onModelChanged() } }
@@ -58,10 +70,29 @@ final class AppStore: ObservableObject {
     @Published var visual: VisualConfig = VisualConfig() { didSet { onModelChanged() } }
     @Published var motion: MotionConfig = MotionConfig() { didSet { onModelChanged() } }
     @Published var style: StyleConfig = StyleConfig() { didSet { onModelChanged() } }
+    @Published var calligraphy: CalligraphyStudioConfig = CalligraphyStudioConfig() { didSet { onModelChanged() } }
+    @Published var photologo: PhotologoConfig = PhotologoConfig() { didSet { onModelChanged() } }
+    @Published var addons: AddonsConfig = AddonsConfig() { didSet { onModelChanged() } }
 
     @Published var mailBg: MailPreviewBg = .light { didSet { rebuildPreview() } }
     @Published var viewport: PreviewViewport = .desktop { didSet { rebuildPreview() } }
     @Published var viewMode: PreviewViewMode = .preview { didSet { rebuildPreview() } }
+    @Published var stageMode: PreviewStageMode = .mail {
+        didSet {
+            if stageMode == .zoomAnim { startLiveAnimation() }
+            else { stopLiveAnimation() }
+        }
+    }
+    @Published var installClient: InstallClientGuide = .appleMail
+
+    // Lecteur d'animation live (avant export GIF)
+    @Published var animPlaying: Bool = false
+    @Published var animProgress: Double = 1.0
+    @Published var animOutlookF1: Bool = false
+
+    // Générateur IA (clé sécurisée Trousseau macOS)
+    @Published var hasGeminiKey: Bool = false
+    @Published var aiGenerating: Bool = false
 
     @Published var locks: RandomLocks = RandomLocks()
     @Published var history: [HistorySnapshot] = []
@@ -92,11 +123,17 @@ final class AppStore: ObservableObject {
     @Published private(set) var cachedPreviewDocument: String = ""
     @Published private(set) var cachedHealth: HealthReport = HealthReport(items: [], htmlSizeBytes: 0, socialCount: 0)
     @Published private(set) var cachedVisualSwatchImage: NSImage? = nil
+    @Published private(set) var cachedCalligraphyImage: NSImage? = nil
     @Published private(set) var previewNonce: Int = 0
 
     private var cachedCustomImageData: Data? = nil
     private var cachedCustomImageDataURI: String? = nil
+    private var cachedCalligraphyPNG: Data? = nil
+    private var cachedCalligraphyDataURI: String? = nil
     private var lastSwatchKey: String = ""
+    private var lastCalligraphyKey: String = ""
+    private var animTimer: Timer?
+    private var animStartDate: Date = Date()
     private var previewWorkItem: DispatchWorkItem?
     private var saveWorkItem: DispatchWorkItem?
     private var toastWorkItem: DispatchWorkItem?
@@ -117,8 +154,10 @@ final class AppStore: ObservableObject {
     }
 
     init() {
+        CalligraphyEngine.registerBundledFontsIfNeeded()
         loadPersistedState()
         loadCustomMediaIfPresent()
+        hasGeminiKey = (KeychainHelper.loadAPIKey()?.isEmpty == false)
         isBootstrapping = false
         applyAppearance()
         pushHistorySnapshot()
@@ -153,6 +192,9 @@ final class AppStore: ObservableObject {
     func rebuildPreview() {
         previewWorkItem?.cancel()
         previewWorkItem = nil
+        rebuildCalligraphyIfNeeded()
+
+        let calURIForMail = calligraphy.appliedToMail ? cachedCalligraphyDataURI : nil
         let html = SignatureRenderer.renderSignatureFragment(
             templateId: templateId,
             info: info,
@@ -161,7 +203,10 @@ final class AppStore: ObservableObject {
             style: style,
             customImageDataURI: cachedCustomImageDataURI,
             isDarkMail: mailBg == .dark,
-            outlookFrame1: viewMode == .outlook
+            outlookFrame1: viewMode == .outlook,
+            calligraphyDataURI: calURIForMail,
+            calligraphyHeightPx: Int(calligraphy.sizePx),
+            addons: addons
         )
         let stageBg = effectiveIsDarkUI ? "#0c0c0e" : "#e6dcc4"
         let doc = SignatureRenderer.renderPreviewDocument(
@@ -176,6 +221,215 @@ final class AppStore: ObservableObject {
         cachedPreviewDocument = doc
         cachedHealth = SignatureRenderer.evaluateHealth(info: info, style: style, signatureHTML: html)
         rebuildVisualSwatchIfNeeded()
+    }
+
+    var effectiveCalligraphyText: String {
+        let custom = calligraphy.customText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !custom.isEmpty { return custom }
+        let n = info.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return n.isEmpty ? "mSIGNS" : n
+    }
+
+    private func loadSafeMediaData(filename: String?) -> Data? {
+        guard let fn = filename else { return nil }
+        let safe = URL(fileURLWithPath: fn).lastPathComponent
+        guard !safe.isEmpty, safe != ".", safe != "..", safe == fn else { return nil }
+        let root = AppPaths.mediaDirectory.standardizedFileURL
+        let url = root.appendingPathComponent(safe).standardizedFileURL
+        guard url.path.hasPrefix(root.path + "/") else { return nil }
+        guard let data = try? Data(contentsOf: url), data.count <= 8 * 1024 * 1024 else { return nil }
+        return data
+    }
+
+    private func rebuildCalligraphyIfNeeded() {
+        let txt = effectiveCalligraphyText
+        let mailInk: String = {
+            if calligraphy.inkHex.lowercased() == "#18181b" && mailBg == .dark { return "#f3f4f6" }
+            if calligraphy.inkHex.lowercased() == "#ffffff" && mailBg == .light { return "#18181b" }
+            return calligraphy.inkHex
+        }()
+        let key = "\(calligraphy.mode.rawValue)|\(calligraphy.font.rawValue)|\(txt)|\(calligraphy.flourish.rawValue)|\(Int(calligraphy.sizePx))|\(Int(calligraphy.angleDeg * 10))|\(mailInk)|\(calligraphy.drawnFilename ?? "")|\(calligraphy.aiFilename ?? "")"
+        guard key != lastCalligraphyKey else { return }
+        lastCalligraphyKey = key
+
+        var png: Data?
+        if calligraphy.mode == .draw, let raw = loadSafeMediaData(filename: calligraphy.drawnFilename) {
+            png = CalligraphyEngine.tintTransparentPNG(raw, toHex: mailInk) ?? raw
+        } else if calligraphy.mode == .ai, let raw = loadSafeMediaData(filename: calligraphy.aiFilename) {
+            png = CalligraphyEngine.tintTransparentPNG(raw, toHex: mailInk) ?? raw
+        } else {
+            png = CalligraphyEngine.renderCalligraphyPNG(
+                text: txt,
+                font: calligraphy.font,
+                flourish: calligraphy.flourish,
+                sizePx: calligraphy.sizePx,
+                angleDeg: calligraphy.angleDeg,
+                inkHex: mailInk,
+                scale: 2.0,
+                progress: 1.0
+            )
+        }
+        cachedCalligraphyPNG = png
+        cachedCalligraphyImage = png.flatMap { NSImage(data: $0) }
+        cachedCalligraphyDataURI = png.map { "data:image/png;base64," + $0.base64EncodedString() }
+    }
+
+    // MARK: - Lecteur d'animation live (CPU 0 % à l'arrêt)
+
+    func startLiveAnimation() {
+        stopLiveAnimation()
+        animOutlookF1 = false
+        animPlaying = true
+        animProgress = 0.0
+        animStartDate = Date()
+        animTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tickLiveAnimation() }
+        }
+    }
+
+    func stopLiveAnimation() {
+        animTimer?.invalidate()
+        animTimer = nil
+        animPlaying = false
+    }
+
+    func toggleLiveAnimation() {
+        if animPlaying { stopLiveAnimation() }
+        else { startLiveAnimation() }
+    }
+
+    func scrubLiveAnimation(_ pct: Double) {
+        stopLiveAnimation()
+        animOutlookF1 = false
+        animProgress = max(0.0, min(1.0, pct))
+    }
+
+    func toggleOutlookFrame1Preview() {
+        animOutlookF1.toggle()
+        if animOutlookF1 {
+            stopLiveAnimation()
+            animProgress = 1.0
+            viewMode = .outlook
+        } else {
+            viewMode = .preview
+            startLiveAnimation()
+        }
+    }
+
+    private func tickLiveAnimation() {
+        guard animPlaying else { stopLiveAnimation(); return }
+        let dur = max(1.0, motion.duration)
+        let hold = 0.85
+        let elapsed = Date().timeIntervalSince(animStartDate)
+        if elapsed <= dur {
+            let u = elapsed / dur
+            animProgress = u < 0.5 ? 2 * u * u : 1 - pow(-2 * u + 2, 2) / 2
+        } else if elapsed <= dur + hold {
+            animProgress = 1.0
+        } else if motion.loopInfinite {
+            animStartDate = Date()
+            animProgress = 0.0
+        } else {
+            animProgress = 1.0
+            stopLiveAnimation()
+        }
+    }
+
+    // MARK: - Dessin trackpad & Générateur IA (Trousseau macOS)
+
+    func saveDrawnSignaturePNG(_ pngData: Data) {
+        let filename = "drawn-\(UUID().uuidString.prefix(8)).png"
+        let dest = AppPaths.mediaDirectory.appendingPathComponent(filename)
+        try? pngData.write(to: dest, options: .atomic)
+        calligraphy.drawnFilename = filename
+        calligraphy.mode = .draw
+        calligraphy.appliedToMail = true
+        lastCalligraphyKey = ""
+        rebuildPreview()
+        scheduleSave()
+        showToast(L.t("cal.applied"))
+    }
+
+    func saveGeminiKey(_ raw: String) {
+        if KeychainHelper.saveAPIKey(raw) {
+            hasGeminiKey = true
+            showToast(L.t("cal.ai.key.saved"))
+        }
+    }
+
+    func clearGeminiKey() {
+        KeychainHelper.deleteAPIKey()
+        hasGeminiKey = false
+    }
+
+    func generateAISignature() {
+        guard let apiKey = KeychainHelper.loadAPIKey(), !apiKey.isEmpty else {
+            showToast(L.t("cal.ai.err.nokey"))
+            return
+        }
+        guard !aiGenerating else { return }
+        aiGenerating = true
+        let name = effectiveCalligraphyText
+        let aiStyle = calligraphy.aiStyle
+        let inkHex = calligraphy.inkHex
+        Task {
+            do {
+                let png = try await CalligraphyEngine.generateAISignaturePNG(name: name, style: aiStyle, inkHex: inkHex, apiKey: apiKey)
+                let filename = "ai-sig-\(UUID().uuidString.prefix(8)).png"
+                let dest = AppPaths.mediaDirectory.appendingPathComponent(filename)
+                try png.write(to: dest, options: .atomic)
+                self.aiGenerating = false
+                self.calligraphy.aiFilename = filename
+                self.calligraphy.mode = .ai
+                self.calligraphy.appliedToMail = true
+                self.lastCalligraphyKey = ""
+                self.rebuildPreview()
+                self.scheduleSave()
+                self.showToast(L.t("cal.ai.ok"))
+            } catch {
+                self.aiGenerating = false
+                self.showToast(L.t("cal.ai.err.net", error.localizedDescription))
+            }
+        }
+    }
+
+    func exportPhotologoPack() {
+        rebuildCalligraphyIfNeeded()
+        guard let sigPNG = cachedCalligraphyPNG ?? CalligraphyEngine.renderCalligraphyPNG(
+            text: effectiveCalligraphyText,
+            font: calligraphy.font,
+            flourish: calligraphy.flourish,
+            sizePx: max(56, calligraphy.sizePx),
+            angleDeg: calligraphy.angleDeg,
+            inkHex: "#141418",
+            scale: 4.0,
+            progress: 1.0
+        ) else { return }
+        if let dir = MailInstaller.exportPhotologoPack(
+            signaturePNG: sigPNG,
+            calligraphy: calligraphy,
+            photologo: photologo,
+            displayName: effectiveCalligraphyText
+        ) {
+            showToast(L.t("pl.pack.ok", dir.lastPathComponent))
+        }
+    }
+
+    func exportTeamCSV() {
+        if let res = MailInstaller.exportTeamCSVBatch(
+            templateId: templateId,
+            baseInfo: info,
+            visual: visual,
+            motion: motion,
+            style: style,
+            addons: addons,
+            customImageDataURI: cachedCustomImageDataURI,
+            isDarkMail: mailBg == .dark
+        ) {
+            showToast(L.t("inst.team.ok", res.count, res.folder.lastPathComponent))
+        } else {
+            showToast(L.t("inst.team.err"))
+        }
     }
 
     private func rebuildVisualSwatchIfNeeded() {
@@ -558,12 +812,24 @@ final class AppStore: ObservableObject {
         panel.nameFieldStringValue = "signature-animee.gif"
         panel.allowedContentTypes = [.gif]
         guard panel.runModal() == .OK, let dest = panel.url else { return }
-        guard let data = ImageProcessor.generateCalligraphyGIF(
-            accentHex: style.colorHex,
-            brushStyle: style.signStyle == .none ? .plume : style.signStyle,
-            duration: motion.duration,
-            loopInfinite: motion.loopInfinite
-        ) else { return }
+        rebuildCalligraphyIfNeeded()
+        let gifData: Data? = {
+            if let sigPNG = cachedCalligraphyPNG,
+               let realGIF = CalligraphyEngine.generateAnimatedSignatureGIF(
+                signaturePNG: sigPNG,
+                duration: motion.duration,
+                loopInfinite: motion.loopInfinite
+               ) {
+                return realGIF
+            }
+            return ImageProcessor.generateCalligraphyGIF(
+                accentHex: style.colorHex,
+                brushStyle: style.signStyle == .none ? .plume : style.signStyle,
+                duration: motion.duration,
+                loopInfinite: motion.loopInfinite
+            )
+        }()
+        guard let data = gifData else { return }
         try? data.write(to: dest, options: .atomic)
         let kb = max(1, Int((Double(data.count) / 1024.0).rounded()))
         showToast(L.t("toast.gif.ok", kb))
@@ -590,6 +856,9 @@ final class AppStore: ObservableObject {
             visual: visual,
             motion: motion,
             style: style,
+            calligraphy: calligraphy,
+            photologo: photologo,
+            addons: addons,
             savedSignatures: savedSignatures
         )
         let item = DispatchWorkItem {
@@ -610,6 +879,9 @@ final class AppStore: ObservableObject {
         visual = saved.visual
         motion = saved.motion
         style = saved.style
+        if let cal = saved.calligraphy { calligraphy = cal }
+        if let pl = saved.photologo { photologo = pl }
+        if let ad = saved.addons { addons = ad }
         savedSignatures = saved.savedSignatures
     }
 }
