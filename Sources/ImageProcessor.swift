@@ -70,6 +70,68 @@ enum ImageProcessor {
         return "data:image/png;base64," + png.base64EncodedString()
     }()
 
+    /// Convertit une image en data-URI ultra-légère pour aperçu WKWebView et export mail :
+    /// JPEG 0.85 (max 260 px, ~14 Ko) si l'image est opaque, PNG si elle contient de la transparence (logo détouré).
+    static func compactWebDataURI(from imageData: Data) -> String {
+        guard let cg = makeCGImage(from: imageData) else {
+            return "data:image/png;base64," + imageData.base64EncodedString()
+        }
+        return autoreleasepool {
+            let maxSide: CGFloat = 260
+            let w = CGFloat(cg.width), h = CGFloat(cg.height)
+            let scale = min(1.0, maxSide / max(1, max(w, h)))
+            let dstW = max(1, Int((w * scale).rounded()))
+            let dstH = max(1, Int((h * scale).rounded()))
+            let cs = CGColorSpaceCreateDeviceRGB()
+            guard let ctx = CGContext(data: nil, width: dstW, height: dstH, bitsPerComponent: 8, bytesPerRow: 0, space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+                return "data:image/png;base64," + imageData.base64EncodedString()
+            }
+            ctx.interpolationQuality = .high
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: dstW, height: dstH))
+            guard let scaledCG = ctx.makeImage() else {
+                return "data:image/png;base64," + imageData.base64EncodedString()
+            }
+            let opaque = isImageOpaque(scaledCG)
+            if opaque, let jpg = encodeJPEG(scaledCG, quality: 0.85) {
+                return "data:image/jpeg;base64," + jpg.base64EncodedString()
+            }
+            if let png = encodePNG(scaledCG) {
+                return "data:image/png;base64," + png.base64EncodedString()
+            }
+            return "data:image/png;base64," + imageData.base64EncodedString()
+        }
+    }
+
+    private static func isImageOpaque(_ cg: CGImage) -> Bool {
+        let info = cg.alphaInfo
+        if info == .none || info == .noneSkipFirst || info == .noneSkipLast { return true }
+        // Échantillonner les 4 coins + bords (zéro coût CPU) pour détecter un logo transparent
+        let w = cg.width, h = cg.height
+        guard w >= 4, h >= 4, let data = cg.dataProvider?.data, let ptr = CFDataGetBytePtr(data) else { return false }
+        let bpp = cg.bitsPerPixel / 8
+        let bpr = cg.bytesPerRow
+        guard bpp == 4 else { return false }
+        let samples = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w / 2, 0), (w / 2, h - 1)]
+        for (sx, sy) in samples {
+            let alpha = ptr[sy * bpr + sx * 4 + 3]
+            if alpha < 250 { return false }
+        }
+        return true
+    }
+
+    private static func encodeJPEG(_ image: CGImage, quality: CGFloat) -> Data? {
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        let opts: [CFString: Any] = [kCGImageDestinationLossyCompressionQuality: quality]
+        CGImageDestinationAddImage(dest, image, opts as CFDictionary)
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        return data as Data
+    }
+
+    static func decodeCGImage(from data: Data) -> CGImage? {
+        makeCGImage(from: data)
+    }
+
     /// Charge une image locale en sécurité (limite de taille 16 Mo, redimensionnée à 300 px max pour garder la signature légère).
     static func importAndNormalizeImage(from url: URL) throws -> Data {
         let attrs = try FileManager.default.attributesOfItem(atPath: url.path)
@@ -144,11 +206,9 @@ enum ImageProcessor {
         let offX = max(-45.0, min(45.0, (rawOffX * 2).rounded() / 2))
         let offY = max(-45.0, min(45.0, (rawOffY * 2).rounded() / 2))
 
-        // Zoom doux si le visage est petit dans le cadre ou pour absorber un décalage sans bord vide
+        // Zoom doux uniquement si le visage est très petit dans l'image (< 35 % de la largeur) ; zéro zoom forcé autrement
         let faceW = Double(bbox.width)
-        let zoomFromFace = faceW < 0.36 ? min(145.0, max(100.0, (0.44 / max(0.12, faceW)) * 100.0)) : 100.0
-        let zoomForShift = 100.0 + max(abs(offX), abs(offY)) * 1.4
-        let zoom = min(155.0, max(zoomFromFace, zoomForShift).rounded())
+        let zoom = faceW < 0.35 ? min(145.0, max(100.0, (0.44 / max(0.12, faceW)) * 100.0)).rounded() : 100.0
 
         return (offX, offY, zoom)
     }
@@ -160,14 +220,15 @@ enum ImageProcessor {
         return CGPoint(x: sx / CGFloat(pts.count), y: sy / CGFloat(pts.count))
     }
 
-    /// Rendu Retina 2× d'une photo ou d'un logo avec forme, arrondi, zoom, contour et filtre cuits dans le PNG (compatible Outlook/Gmail/Apple Mail).
-    static func bakeStyledVisualPNG(
+    /// Rendu Retina 2× d'une photo ou d'un logo avec forme, arrondi, zoom, contour et filtre cuits dans un CGImage (zéro ré-encodage PNG pour la vignette UI).
+    static func bakeStyledVisualCGImage(
+        cachedSourceCG: CGImage?,
         sourceImageData: Data?,
         visual: VisualConfig,
         accentHex: String,
         initials: String,
         isDarkMail: Bool
-    ) -> Data? {
+    ) -> CGImage? {
         autoreleasepool {
             let scale: CGFloat = 2.0
             let wPt = CGFloat(max(36, min(120, visual.size)))
@@ -204,23 +265,22 @@ enum ImageProcessor {
                 ctx.setFillColor(accentCG)
                 ctx.fill(clipRect)
                 drawCenteredInitials(initials, in: clipRect, ctx: ctx)
-            } else if visual.type == .logo && sourceImageData == nil {
+            } else if visual.type == .logo && cachedSourceCG == nil && sourceImageData == nil {
                 ctx.setFillColor(logoBackdropCG(visual.logoBg, accentHex: accentHex, isDarkMail: isDarkMail))
                 ctx.fill(clipRect)
                 let strokeCol = visual.logoBg == .accent ? CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1) : accentCG
                 drawDemoLogoMark(in: clipRect.insetBy(dx: clipRect.width * 0.16, dy: clipRect.height * 0.16), color: strokeCol, ctx: ctx)
-            } else if let rawCG = (sourceImageData.flatMap { makeCGImage(from: $0) }) ?? (visual.type == .photo ? demoPortraitCG : nil) {
+            } else if let rawCG = cachedSourceCG ?? (sourceImageData.flatMap { makeCGImage(from: $0) }) ?? (visual.type == .photo ? demoPortraitCG : nil) {
                 let isLogo = visual.type == .logo
                 if isLogo {
                     ctx.setFillColor(logoBackdropCG(visual.logoBg, accentHex: accentHex, isDarkMail: isDarkMail))
                     ctx.fill(clipRect)
                 }
                 let processed = applyFilter(rawCG, filter: visual.filter) ?? rawCG
-                let shiftCoverage = isLogo ? 1.0 : (1.0 + max(abs(visual.offsetX), abs(visual.offsetY)) / 48.0)
-                let zoom = max(CGFloat(max(100, min(160, visual.zoomPercent))) / 100.0, CGFloat(shiftCoverage))
+                // Le zoom est exclusivement contrôlé par visual.zoomPercent (zéro redimensionnement lors du déplacement X/Y)
+                let zoom = CGFloat(max(100, min(180, visual.zoomPercent))) / 100.0
                 let targetRect = isLogo ? clipRect.insetBy(dx: clipRect.width * 0.1, dy: clipRect.height * 0.1) : clipRect
                 var drawRect = aspectRect(imageWidth: CGFloat(processed.width), imageHeight: CGFloat(processed.height), in: targetRect, fill: !isLogo, zoom: zoom)
-                // CoreGraphics : +Y vers le haut, donc on inverse offsetY (qui est positif vers le bas en CSS/UI)
                 drawRect.origin.x += CGFloat(visual.offsetX / 100.0) * targetRect.width
                 drawRect.origin.y -= CGFloat(visual.offsetY / 100.0) * targetRect.height
                 ctx.draw(processed, in: drawRect)
@@ -241,9 +301,27 @@ enum ImageProcessor {
                 ctx.restoreGState()
             }
 
-            guard let finalImg = ctx.makeImage() else { return nil }
-            return encodePNG(finalImg)
+            return ctx.makeImage()
         }
+    }
+
+    /// Rendu Retina 2× en Data PNG (export dossier).
+    static func bakeStyledVisualPNG(
+        sourceImageData: Data?,
+        visual: VisualConfig,
+        accentHex: String,
+        initials: String,
+        isDarkMail: Bool
+    ) -> Data? {
+        guard let cg = bakeStyledVisualCGImage(
+            cachedSourceCG: nil,
+            sourceImageData: sourceImageData,
+            visual: visual,
+            accentHex: accentHex,
+            initials: initials,
+            isDarkMail: isDarkMail
+        ) else { return nil }
+        return encodePNG(cg)
     }
 
     /// Génère un véritable GIF animé calligraphique < 50 Ko dont l'IMAGE 1 est complète et statique (règle Outlook Desktop !).

@@ -1258,8 +1258,7 @@ enum SignatureRenderer {
             && (!info.email.trimmingCharacters(in: .whitespaces).isEmpty || !info.phone.trimmingCharacters(in: .whitespaces).isEmpty)
         let widthOk = style.maxWidth <= 600
         let socOk = socCount <= 4
-        let stripped = signatureHTML.replacingOccurrences(of: "data:image/[^\"]+", with: "https://cdn.example.com/avatar.png", options: .regularExpression)
-        let bytes = stripped.utf8.count
+        let bytes = estimatedHostedHTMLBytes(signatureHTML)
         let kbStr = String(format: "%.1f", Double(bytes) / 1024.0)
 
         let items: [HealthCheckItem] = [
@@ -1430,13 +1429,29 @@ enum SignatureRenderer {
         return (parts[0], parts.dropFirst().joined(separator: " "))
     }
 
+    /// Calcule la taille HTML sans les payloads base64 data:image/... en un seul passage linéaire (zéro regex coûteuse).
+    private static func estimatedHostedHTMLBytes(_ html: String) -> Int {
+        let marker = "data:image/"
+        let placeholderLen = 34 // longueur de "https://cdn.example.com/avatar.png"
+        var total = html.utf8.count
+        var searchStart = html.startIndex
+        while let r = html.range(of: marker, range: searchStart..<html.endIndex) {
+            if let quote = html[r.upperBound...].firstIndex(of: "\"") {
+                let dataLen = html[r.lowerBound..<quote].utf8.count
+                total = total - dataLen + placeholderLen
+                searchStart = quote
+            } else {
+                break
+            }
+        }
+        return max(0, total)
+    }
+
     private static func visualTransformCSS(_ visual: VisualConfig, extraZoom: Double) -> String {
-        let baseZoom = max(1.0, min(1.6, visual.zoomPercent / 100.0)) * extraZoom
+        // Zéro redimensionnement involontaire lors du déplacement X/Y : le zoom reste strictement fidèle à zoomPercent
+        let effZoom = max(1.0, min(1.8, visual.zoomPercent / 100.0)) * extraZoom
         let ox = max(-45.0, min(45.0, visual.offsetX))
         let oy = max(-45.0, min(45.0, visual.offsetY))
-        // Garantit qu'aucun bord blanc n'apparaît lors du repositionnement photo
-        let shiftCoverage = (visual.type == .logo) ? 1.0 : (1.0 + max(abs(ox), abs(oy)) / 48.0)
-        let effZoom = max(baseZoom, shiftCoverage)
         if abs(ox) < 0.05 && abs(oy) < 0.05 {
             return String(format: "transform:scale(%.2f);", effZoom)
         }

@@ -226,7 +226,9 @@ struct MSignsTests {
             templateId: "design-clapperboard", info: SignatureInfo(), visual: shiftedVisual,
             motion: MotionConfig(), style: StyleConfig(), customImageDataURI: nil, isDarkMail: false
         )
-        check(shiftedHTML.contains("translate(14.0%,-9.0%)"), "Photo offsetX/offsetY applied in SignatureRenderer HTML")
+        check(shiftedHTML.contains("translate(14.0%,-9.0%) scale(1.00)"), "Photo offsetX/offsetY translates without involuntary zoom")
+        let compactURI = ImageProcessor.compactWebDataURI(from: srcPNG)
+        check(compactURI.hasPrefix("data:image/jpeg;base64,") && compactURI.count < 25_000, "Opaque photo compacted to fast JPEG data-URI (\(compactURI.count) chars)")
         // Vérifier que detectFaceCenterOffset retourne nil proprement sur image sans visage (pas de crash)
         check(ImageProcessor.detectFaceCenterOffset(imageData: srcPNG) == nil, "Vision face detector handles non-face image cleanly")
     }

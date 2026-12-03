@@ -127,11 +127,13 @@ final class AppStore: ObservableObject {
     @Published private(set) var previewNonce: Int = 0
 
     private var cachedCustomImageData: Data? = nil
+    private var cachedCustomCGImage: CGImage? = nil
     private var cachedCustomImageDataURI: String? = nil
     private var cachedCalligraphyPNG: Data? = nil
     private var cachedCalligraphyDataURI: String? = nil
     private var lastSwatchKey: String = ""
     private var lastCalligraphyKey: String = ""
+    private var lastPreviewBuildTime: CFTimeInterval = 0
     private var animTimer: Timer?
     private var animStartDate: Date = Date()
     private var previewWorkItem: DispatchWorkItem?
@@ -180,16 +182,28 @@ final class AppStore: ObservableObject {
         scheduleSave()
     }
 
+    /// Throttle réactif 30 fps : premier changement instantané (0 ms), puis rafraîchissement fluide pendant le glissement des curseurs.
     private func schedulePreviewRebuild() {
-        previewWorkItem?.cancel()
-        let item = DispatchWorkItem { [weak self] in
-            self?.rebuildPreview()
+        let now = CFAbsoluteTimeGetCurrent()
+        let interval: CFTimeInterval = 0.032
+        let elapsed = now - lastPreviewBuildTime
+        if elapsed >= interval {
+            previewWorkItem?.cancel()
+            previewWorkItem = nil
+            rebuildPreview()
+        } else {
+            previewWorkItem?.cancel()
+            let remaining = interval - elapsed
+            let item = DispatchWorkItem { [weak self] in
+                self?.rebuildPreview()
+            }
+            previewWorkItem = item
+            DispatchQueue.main.asyncAfter(deadline: .now() + remaining, execute: item)
         }
-        previewWorkItem = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.065, execute: item)
     }
 
     func rebuildPreview() {
+        lastPreviewBuildTime = CFAbsoluteTimeGetCurrent()
         previewWorkItem?.cancel()
         previewWorkItem = nil
         rebuildCalligraphyIfNeeded()
@@ -445,14 +459,15 @@ final class AppStore: ObservableObject {
         lastSwatchKey = key
         var swatchVisual = visual
         swatchVisual.size = 58
-        if let png = ImageProcessor.bakeStyledVisualPNG(
+        if let cg = ImageProcessor.bakeStyledVisualCGImage(
+            cachedSourceCG: cachedCustomCGImage,
             sourceImageData: cachedCustomImageData,
             visual: swatchVisual,
             accentHex: style.colorHex,
             initials: initials,
             isDarkMail: effectiveIsDarkUI
         ) {
-            cachedVisualSwatchImage = NSImage(data: png)
+            cachedVisualSwatchImage = NSImage(cgImage: cg, size: NSSize(width: 58, height: visual.shape == .portrait ? 72 : 58))
         }
     }
 
@@ -612,7 +627,8 @@ final class AppStore: ObservableObject {
             let dest = AppPaths.mediaDirectory.appendingPathComponent(filename)
             try normalized.write(to: dest, options: .atomic)
             cachedCustomImageData = normalized
-            cachedCustomImageDataURI = "data:image/png;base64," + normalized.base64EncodedString()
+            cachedCustomCGImage = ImageProcessor.decodeCGImage(from: normalized)
+            cachedCustomImageDataURI = ImageProcessor.compactWebDataURI(from: normalized)
             isBootstrapping = true
             visual.customImageFilename = filename
             visual.customImageDisplayName = url.lastPathComponent
@@ -668,6 +684,7 @@ final class AppStore: ObservableObject {
 
     func resetDemoVisual() {
         cachedCustomImageData = nil
+        cachedCustomCGImage = nil
         cachedCustomImageDataURI = nil
         isBootstrapping = true
         visual.customImageFilename = nil
@@ -681,6 +698,7 @@ final class AppStore: ObservableObject {
     private func loadCustomMediaIfPresent() {
         guard let fn = visual.customImageFilename else {
             cachedCustomImageData = nil
+            cachedCustomCGImage = nil
             cachedCustomImageDataURI = nil
             return
         }
@@ -688,6 +706,7 @@ final class AppStore: ObservableObject {
         let safeName = URL(fileURLWithPath: fn).lastPathComponent
         guard !safeName.isEmpty, safeName != ".", safeName != "..", safeName == fn else {
             cachedCustomImageData = nil
+            cachedCustomCGImage = nil
             cachedCustomImageDataURI = nil
             return
         }
@@ -696,7 +715,8 @@ final class AppStore: ObservableObject {
         guard url.path.hasPrefix(mediaRoot.path + "/") else { return }
         if let data = try? Data(contentsOf: url), data.count <= 8 * 1024 * 1024 {
             cachedCustomImageData = data
-            cachedCustomImageDataURI = "data:image/png;base64," + data.base64EncodedString()
+            cachedCustomCGImage = ImageProcessor.decodeCGImage(from: data)
+            cachedCustomImageDataURI = ImageProcessor.compactWebDataURI(from: data)
         }
     }
 
@@ -992,7 +1012,7 @@ final class AppStore: ObservableObject {
             }
         }
         saveWorkItem = item
-        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.45, execute: item)
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.90, execute: item)
     }
 
     private func loadPersistedState() {
