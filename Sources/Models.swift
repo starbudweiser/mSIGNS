@@ -461,10 +461,31 @@ struct VisualConfig: Codable, Equatable {
     var radiusPercent: Double = 50
     var size: Double = 64
     var zoomPercent: Double = 100
+    var offsetX: Double = 0
+    var offsetY: Double = 0
     var border: VisualBorderStyle = .thin
     var borderColor: VisualBorderColor = .accent
     var filter: VisualFilter = .none
     var logoBg: LogoBackground = .auto
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        type = try c.decodeIfPresent(VisualType.self, forKey: .type) ?? .photo
+        customImageFilename = try c.decodeIfPresent(String.self, forKey: .customImageFilename)
+        customImageDisplayName = try c.decodeIfPresent(String.self, forKey: .customImageDisplayName)
+        shape = try c.decodeIfPresent(VisualShape.self, forKey: .shape) ?? .circle
+        radiusPercent = try c.decodeIfPresent(Double.self, forKey: .radiusPercent) ?? 50
+        size = try c.decodeIfPresent(Double.self, forKey: .size) ?? 64
+        zoomPercent = try c.decodeIfPresent(Double.self, forKey: .zoomPercent) ?? 100
+        offsetX = try c.decodeIfPresent(Double.self, forKey: .offsetX) ?? 0
+        offsetY = try c.decodeIfPresent(Double.self, forKey: .offsetY) ?? 0
+        border = try c.decodeIfPresent(VisualBorderStyle.self, forKey: .border) ?? .thin
+        borderColor = try c.decodeIfPresent(VisualBorderColor.self, forKey: .borderColor) ?? .accent
+        filter = try c.decodeIfPresent(VisualFilter.self, forKey: .filter) ?? .none
+        logoBg = try c.decodeIfPresent(LogoBackground.self, forKey: .logoBg) ?? .auto
+    }
 }
 
 struct MotionConfig: Codable, Equatable {

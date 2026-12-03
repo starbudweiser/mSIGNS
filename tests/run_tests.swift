@@ -208,15 +208,27 @@ struct MSignsTests {
             }
         }
 
-        // Vérifier le rendu démo (photo + logo + initiales sans image importée)
+        // Vérifier le rendu démo (photo + logo + initiales sans image importée) + repositionnement offsetX/offsetY
         for kind in [VisualType.photo, .logo, .mono] {
             var cfg = VisualConfig()
             cfg.type = kind
+            cfg.offsetX = 12
+            cfg.offsetY = -8
             let out = ImageProcessor.bakeStyledVisualPNG(
                 sourceImageData: nil, visual: cfg, accentHex: "#0a84ff", initials: "SL", isDarkMail: true
             )
-            check(out != nil && (out?.count ?? 0) > 200, "Demo visual PNG generated for \(kind.rawValue)")
+            check(out != nil && (out?.count ?? 0) > 200, "Demo visual PNG generated with offset for \(kind.rawValue)")
         }
+        var shiftedVisual = VisualConfig()
+        shiftedVisual.offsetX = 14
+        shiftedVisual.offsetY = -9
+        let shiftedHTML = SignatureRenderer.renderSignatureFragment(
+            templateId: "design-clapperboard", info: SignatureInfo(), visual: shiftedVisual,
+            motion: MotionConfig(), style: StyleConfig(), customImageDataURI: nil, isDarkMail: false
+        )
+        check(shiftedHTML.contains("translate(14.0%,-9.0%)"), "Photo offsetX/offsetY applied in SignatureRenderer HTML")
+        // Vérifier que detectFaceCenterOffset retourne nil proprement sur image sans visage (pas de crash)
+        check(ImageProcessor.detectFaceCenterOffset(imageData: srcPNG) == nil, "Vision face detector handles non-face image cleanly")
     }
 
     // 5. Générateur GIF animé (< 50 Ko + Frame 1 complet Outlook)

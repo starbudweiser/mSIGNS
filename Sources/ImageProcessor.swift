@@ -5,6 +5,7 @@ import CoreGraphics
 import CoreImage
 import ImageIO
 import UniformTypeIdentifiers
+import Vision
 
 enum ImageProcessor {
     private static let ciContext = CIContext(options: [.useSoftwareRenderer: false, .cacheIntermediates: false])
@@ -104,6 +105,61 @@ enum ImageProcessor {
         }
     }
 
+    /// Auto-centrage intelligent sur le visage et les yeux (framework Apple Vision 100 % local, hors ligne).
+    /// Calcule les décalages X/Y en % pour centrer horizontalement le milieu des yeux et placer la ligne des yeux au tiers supérieur (42 %).
+    static func detectFaceCenterOffset(imageData: Data) -> (offsetX: Double, offsetY: Double, suggestedZoom: Double)? {
+        guard let cg = makeCGImage(from: imageData) else { return nil }
+        let request = VNDetectFaceLandmarksRequest()
+        let handler = VNImageRequestHandler(cgImage: cg, options: [:])
+        do {
+            try handler.perform([request])
+        } catch {
+            return nil
+        }
+        guard let faces = request.results, !faces.isEmpty else { return nil }
+        // Sélectionner le visage principal (le plus grand)
+        guard let face = faces.max(by: { ($0.boundingBox.width * $0.boundingBox.height) < ($1.boundingBox.width * $1.boundingBox.height) }) else {
+            return nil
+        }
+
+        let bbox = face.boundingBox // Coordonnées normalisées 0..1, origine en BAS à gauche
+        var anchorX = Double(bbox.midX)
+        var anchorYTop = 1.0 - Double(bbox.origin.y + bbox.height * 0.62)
+
+        if let lm = face.landmarks,
+           let leftEye = lm.leftEye, !leftEye.normalizedPoints.isEmpty,
+           let rightEye = lm.rightEye, !rightEye.normalizedPoints.isEmpty {
+            let lAvg = averagePoint(leftEye.normalizedPoints)
+            let rAvg = averagePoint(rightEye.normalizedPoints)
+            let midLocalX = (lAvg.x + rAvg.x) * 0.5
+            let midLocalY = (lAvg.y + rAvg.y) * 0.5
+            anchorX = Double(bbox.origin.x + midLocalX * bbox.width)
+            let eyeYBottom = Double(bbox.origin.y + midLocalY * bbox.height)
+            anchorYTop = 1.0 - eyeYBottom
+        }
+
+        // Cible portrait : milieu des yeux centré à X = 50 %, ligne des yeux au tiers supérieur Y = 42 %
+        let rawOffX = (0.50 - anchorX) * 100.0
+        let rawOffY = (0.42 - anchorYTop) * 100.0
+        let offX = max(-45.0, min(45.0, (rawOffX * 2).rounded() / 2))
+        let offY = max(-45.0, min(45.0, (rawOffY * 2).rounded() / 2))
+
+        // Zoom doux si le visage est petit dans le cadre ou pour absorber un décalage sans bord vide
+        let faceW = Double(bbox.width)
+        let zoomFromFace = faceW < 0.36 ? min(145.0, max(100.0, (0.44 / max(0.12, faceW)) * 100.0)) : 100.0
+        let zoomForShift = 100.0 + max(abs(offX), abs(offY)) * 1.4
+        let zoom = min(155.0, max(zoomFromFace, zoomForShift).rounded())
+
+        return (offX, offY, zoom)
+    }
+
+    private static func averagePoint(_ pts: [CGPoint]) -> CGPoint {
+        guard !pts.isEmpty else { return CGPoint(x: 0.5, y: 0.5) }
+        var sx: CGFloat = 0, sy: CGFloat = 0
+        for p in pts { sx += p.x; sy += p.y }
+        return CGPoint(x: sx / CGFloat(pts.count), y: sy / CGFloat(pts.count))
+    }
+
     /// Rendu Retina 2× d'une photo ou d'un logo avec forme, arrondi, zoom, contour et filtre cuits dans le PNG (compatible Outlook/Gmail/Apple Mail).
     static func bakeStyledVisualPNG(
         sourceImageData: Data?,
@@ -160,9 +216,13 @@ enum ImageProcessor {
                     ctx.fill(clipRect)
                 }
                 let processed = applyFilter(rawCG, filter: visual.filter) ?? rawCG
-                let zoom = CGFloat(max(100, min(160, visual.zoomPercent))) / 100.0
+                let shiftCoverage = isLogo ? 1.0 : (1.0 + max(abs(visual.offsetX), abs(visual.offsetY)) / 48.0)
+                let zoom = max(CGFloat(max(100, min(160, visual.zoomPercent))) / 100.0, CGFloat(shiftCoverage))
                 let targetRect = isLogo ? clipRect.insetBy(dx: clipRect.width * 0.1, dy: clipRect.height * 0.1) : clipRect
-                let drawRect = aspectRect(imageWidth: CGFloat(processed.width), imageHeight: CGFloat(processed.height), in: targetRect, fill: !isLogo, zoom: zoom)
+                var drawRect = aspectRect(imageWidth: CGFloat(processed.width), imageHeight: CGFloat(processed.height), in: targetRect, fill: !isLogo, zoom: zoom)
+                // CoreGraphics : +Y vers le haut, donc on inverse offsetY (qui est positif vers le bas en CSS/UI)
+                drawRect.origin.x += CGFloat(visual.offsetX / 100.0) * targetRect.width
+                drawRect.origin.y -= CGFloat(visual.offsetY / 100.0) * targetRect.height
                 ctx.draw(processed, in: drawRect)
             } else {
                 ctx.setFillColor(accentCG)

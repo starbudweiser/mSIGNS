@@ -218,7 +218,7 @@ enum SignatureRenderer {
         let visHtml = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: nil, forceDarkBg: isDarkMail, allowShimmer: animOn)
         let visDarkHtml = buildVisualHTML(info: info, visual: visual, motion: motion, style: style, customURI: customImageDataURI, overrideSize: nil, forceDarkBg: true, allowShimmer: animOn)
         let visRawSrc = visualImageSource(info: info, visual: visual, style: style, customURI: customImageDataURI)
-        let visZoomStr = String(format: "%.2f", visual.zoomPercent / 100.0)
+        let visTransform = visualTransformCSS(visual, extraZoom: 1.0)
         let visFit = visual.type == .logo ? "contain" : "cover"
         let visFilter: String = {
             switch visual.filter {
@@ -512,7 +512,7 @@ enum SignatureRenderer {
                   <td></td>
                   <td style="padding:2px;position:relative;">
                     <div style="position:relative;width:\(visSize)px;height:\(vfBoxH)px;overflow:hidden;">
-                      <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(vfBoxH)" style="display:block;width:\(visSize)px;height:\(vfBoxH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)border:1.5px solid \(c);box-sizing:border-box;">
+                      <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(vfBoxH)" style="display:block;width:\(visSize)px;height:\(vfBoxH)px;object-fit:\(visFit);\(visTransform)\(visFilter)border:1.5px solid \(c);box-sizing:border-box;">
                       <div style="position:absolute;top:4px;left:4px;background:\(c);color:#ffffff;font-family:Menlo,monospace;font-size:8px;font-weight:700;padding:1px 4px;border-radius:2px;line-height:1.2;"><span class="\(recCls)">&#9679;</span> REC</div>
                     </div>
                   </td>
@@ -553,7 +553,7 @@ enum SignatureRenderer {
             let magPic: String = visual.type == .none ? "" : """
             <td valign="top" width="\(visSize + 18)" style="padding-right:15px;">
               <div style="width:\(visSize)px;height:\(magPicH)px;border:2px solid \(c);border-radius:4px;overflow:hidden;background:#f4f4f5;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(magPicH)" style="display:block;width:\(visSize)px;height:\(magPicH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(magPicH)" style="display:block;width:\(visSize)px;height:\(magPicH)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
               </div>
             </td>
             """
@@ -598,7 +598,7 @@ enum SignatureRenderer {
             let ticketAvatar: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:999px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
               </div>
             </td>
             """
@@ -636,7 +636,7 @@ enum SignatureRenderer {
             let clapPic: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:6px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
               </div>
             </td>
             """
@@ -686,17 +686,17 @@ enum SignatureRenderer {
               <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:5px 0;"><tr>
                 <td>
                   <div style="width:\(frameSz)px;height:\(frameSz)px;border:2px solid \(c);border-radius:4px;overflow:hidden;background:#ffffff;">
-                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
                   </div>
                 </td>
                 <td>
                   <div style="width:\(frameSz)px;height:\(frameSz)px;border:1px solid #3f3f46;border-radius:4px;overflow:hidden;background:#ffffff;">
-                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);transform:scale(\(String(format: "%.2f", (visual.zoomPercent / 100.0) * 1.18)));filter:grayscale(100%) contrast(1.1);">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);\(visualTransformCSS(visual, extraZoom: 1.18))filter:grayscale(100%) contrast(1.1);">
                   </div>
                 </td>
                 <td>
                   <div style="width:\(frameSz)px;height:\(frameSz)px;border:1px solid #3f3f46;border-radius:4px;overflow:hidden;background:#ffffff;">
-                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);transform:scale(\(String(format: "%.2f", (visual.zoomPercent / 100.0) * 1.44)));\(visFilter)">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);\(visualTransformCSS(visual, extraZoom: 1.44))\(visFilter)">
                   </div>
                 </td>
               </tr></table>
@@ -726,7 +726,7 @@ enum SignatureRenderer {
             <td valign="middle" width="\(visSize + 36)" style="padding:10px 20px 10px 6px;">
               <div style="position:relative;display:inline-block;background:#ffffff;padding:6px 6px 20px 6px;box-shadow:0 6px 18px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.08);transform:rotate(-3deg);">
                 <div style="position:absolute;top:-7px;left:50%;margin-left:-18px;width:36px;height:13px;background:\(c)44;border-radius:2px;"></div>
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)border:1.5px solid \(c);">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)border:1.5px solid \(c);">
               </div>
             </td>
             """
@@ -758,7 +758,7 @@ enum SignatureRenderer {
             let swPic: String = visual.type == .none ? "" : """
             <td valign="top" width="\(visSize + 14)" style="padding:0 14px 0 0;">
               <div style="width:\(visSize)px;height:\(swPicH)px;border:1.5px solid \(c);overflow:hidden;background:#f4f4f5;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(swPicH)" style="display:block;width:\(visSize)px;height:\(swPicH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));filter:grayscale(100%) contrast(1.16);">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(swPicH)" style="display:block;width:\(visSize)px;height:\(swPicH)px;object-fit:\(visFit);\(visTransform)filter:grayscale(100%) contrast(1.16);">
               </div>
             </td>
             """
@@ -794,7 +794,7 @@ enum SignatureRenderer {
               <div style="position:relative;width:\(visSize + 14)px;height:\(archH + 10)px;">
                 <div style="position:absolute;top:0;left:0;width:\(max(30, Int(Double(visSize)*0.56)))px;height:\(max(30, Int(Double(visSize)*0.56)))px;border-radius:999px;background:#f5c518;"></div>
                 <div style="position:absolute;top:8px;left:10px;width:\(visSize)px;height:\(archH)px;border-radius:999px 999px 0 0;border:2px solid \(c);overflow:hidden;background:#ffffff;">
-                  <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(archH)" style="display:block;width:\(visSize)px;height:\(archH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                  <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(archH)" style="display:block;width:\(visSize)px;height:\(archH)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
                 </div>
                 <div style="position:absolute;bottom:0;right:0;width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:34px solid #ef4444;"></div>
               </div>
@@ -829,7 +829,7 @@ enum SignatureRenderer {
             let monoPic: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 18)" style="padding-right:16px;border-right:1px solid \(gold)88;">
               <div style="width:\(visSize)px;height:\(monoPicH)px;border-radius:999px 999px 4px 4px;border:1.5px solid \(gold);overflow:hidden;background:#ffffff;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(monoPicH)" style="display:block;width:\(visSize)px;height:\(monoPicH)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(monoPicH)" style="display:block;width:\(visSize)px;height:\(monoPicH)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
               </div>
             </td>
             """
@@ -869,7 +869,7 @@ enum SignatureRenderer {
             let roundPic: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 14)" style="padding-right:13px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:999px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
               </div>
             </td>
             """
@@ -898,7 +898,7 @@ enum SignatureRenderer {
             let termPic: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 18)" style="padding-right:16px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:10px;border:2px solid \(c);overflow:hidden;background:#0f172a;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);transform:scale(\(visZoomStr));\(visFilter)">
+                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
               </div>
             </td>
             """
@@ -1343,10 +1343,9 @@ enum SignatureRenderer {
             } else {
                 bgStyle = "background:#1e222b;"
             }
-            let zoomStr = String(format: "%.2f", visual.zoomPercent / 100.0)
             let fit = isLogo ? "contain" : "cover"
             let padLogo = isLogo ? "padding:6px;" : ""
-            inner = "<img src=\"\(src)\" alt=\"\(escapeHTML(isLogo ? info.company : info.name))\" style=\"display:block;width:100%;height:100%;object-fit:\(fit);\(padLogo)transform:scale(\(zoomStr));\(filterCss)\">"
+            inner = "<img src=\"\(src)\" alt=\"\(escapeHTML(isLogo ? info.company : info.name))\" style=\"display:block;width:100%;height:100%;object-fit:\(fit);\(padLogo)\(visualTransformCSS(visual, extraZoom: 1.0))\(filterCss)\">"
         }
 
         let innerRad = (visual.border == .doubleRing && visual.shape == .circle) ? "50%" : radiusCss
@@ -1429,6 +1428,19 @@ enum SignatureRenderer {
             return (single, single)
         }
         return (parts[0], parts.dropFirst().joined(separator: " "))
+    }
+
+    private static func visualTransformCSS(_ visual: VisualConfig, extraZoom: Double) -> String {
+        let baseZoom = max(1.0, min(1.6, visual.zoomPercent / 100.0)) * extraZoom
+        let ox = max(-45.0, min(45.0, visual.offsetX))
+        let oy = max(-45.0, min(45.0, visual.offsetY))
+        // Garantit qu'aucun bord blanc n'apparaît lors du repositionnement photo
+        let shiftCoverage = (visual.type == .logo) ? 1.0 : (1.0 + max(abs(ox), abs(oy)) / 48.0)
+        let effZoom = max(baseZoom, shiftCoverage)
+        if abs(ox) < 0.05 && abs(oy) < 0.05 {
+            return String(format: "transform:scale(%.2f);", effZoom)
+        }
+        return String(format: "transform:translate(%.1f%%,%.1f%%) scale(%.2f);", ox, oy, effZoom)
     }
 
     private static func visualImageSource(info: SignatureInfo, visual: VisualConfig, style: StyleConfig, customURI: String?) -> String {

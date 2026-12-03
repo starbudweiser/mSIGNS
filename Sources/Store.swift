@@ -440,7 +440,7 @@ final class AppStore: ObservableObject {
             return
         }
         let initials = SignatureRenderer.initials(of: info.name)
-        let key = "\(visual.type.rawValue)|\(visual.customImageFilename ?? "")|\(visual.shape.rawValue)|\(Int(visual.radiusPercent))|\(Int(visual.zoomPercent))|\(visual.border.rawValue)|\(visual.borderColor.rawValue)|\(visual.filter.rawValue)|\(visual.logoBg.rawValue)|\(style.colorHex)|\(initials)|\(effectiveIsDarkUI)"
+        let key = "\(visual.type.rawValue)|\(visual.customImageFilename ?? "")|\(visual.shape.rawValue)|\(Int(visual.radiusPercent))|\(Int(visual.zoomPercent))|\(Int(visual.offsetX * 10))|\(Int(visual.offsetY * 10))|\(visual.border.rawValue)|\(visual.borderColor.rawValue)|\(visual.filter.rawValue)|\(visual.logoBg.rawValue)|\(style.colorHex)|\(initials)|\(effectiveIsDarkUI)"
         guard key != lastSwatchKey else { return }
         lastSwatchKey = key
         var swatchVisual = visual
@@ -617,6 +617,15 @@ final class AppStore: ObservableObject {
             visual.customImageFilename = filename
             visual.customImageDisplayName = url.lastPathComponent
             if visual.type == .none || visual.type == .mono { visual.type = .photo }
+            // Auto-centrage immédiat sur le visage / les yeux si une photo portrait est importée
+            if visual.type == .photo, let face = ImageProcessor.detectFaceCenterOffset(imageData: normalized) {
+                visual.offsetX = face.offsetX
+                visual.offsetY = face.offsetY
+                visual.zoomPercent = max(visual.zoomPercent, face.suggestedZoom)
+            } else {
+                visual.offsetX = 0
+                visual.offsetY = 0
+            }
             isBootstrapping = false
             rebuildPreview()
             scheduleSave()
@@ -624,6 +633,37 @@ final class AppStore: ObservableObject {
         } catch {
             showToast(error.localizedDescription)
         }
+    }
+
+    func autoCenterFace() {
+        guard let imgData = cachedCustomImageData else {
+            visual.offsetX = 0
+            visual.offsetY = 0
+            showToast(L.t("vis.face.none"))
+            return
+        }
+        if let face = ImageProcessor.detectFaceCenterOffset(imageData: imgData) {
+            isBootstrapping = true
+            visual.offsetX = face.offsetX
+            visual.offsetY = face.offsetY
+            visual.zoomPercent = face.suggestedZoom
+            isBootstrapping = false
+            rebuildPreview()
+            scheduleSave()
+            showToast(L.t("vis.face.ok"))
+        } else {
+            showToast(L.t("vis.face.none"))
+        }
+    }
+
+    func resetVisualPosition() {
+        isBootstrapping = true
+        visual.offsetX = 0
+        visual.offsetY = 0
+        visual.zoomPercent = 100
+        isBootstrapping = false
+        rebuildPreview()
+        scheduleSave()
     }
 
     func resetDemoVisual() {

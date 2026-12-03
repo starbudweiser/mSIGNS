@@ -10,7 +10,7 @@ APP="$NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 swiftc -O -whole-module-optimization -swift-version 5 -parse-as-library -target arm64-apple-macos15 \
-  -framework AppKit -framework SwiftUI -framework WebKit -framework Contacts -framework UniformTypeIdentifiers -framework ImageIO -framework CoreGraphics -framework CoreImage -framework CoreText -framework Security \
+  -framework AppKit -framework SwiftUI -framework WebKit -framework Contacts -framework UniformTypeIdentifiers -framework ImageIO -framework CoreGraphics -framework CoreImage -framework CoreText -framework Security -framework Vision \
   -o "$APP/Contents/MacOS/mSIGNS" Sources/*.swift
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 if [ -d Resources/Fonts ]; then

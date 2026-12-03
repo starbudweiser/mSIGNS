@@ -869,6 +869,30 @@ private struct VisualDesignerStepView: View {
                 LabeledSlider(title: L.t("vis.zoom"), valueText: "\(Int(store.visual.zoomPercent)) %", value: $store.visual.zoomPercent, range: 100...155)
             }
 
+            if store.visual.type == .photo || store.visual.type == .logo {
+                HStack(spacing: 10) {
+                    LabeledSlider(title: L.t("vis.pos.x"), valueText: "\(Int(store.visual.offsetX)) %", value: $store.visual.offsetX, range: -45...45, step: 1)
+                    LabeledSlider(title: L.t("vis.pos.y"), valueText: "\(Int(store.visual.offsetY)) %", value: $store.visual.offsetY, range: -45...45, step: 1)
+                }
+
+                HStack(spacing: 6) {
+                    if store.visual.type == .photo {
+                        Button {
+                            store.autoCenterFace()
+                        } label: {
+                            Label(L.t("vis.face.btn"), systemImage: "faceid")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                    }
+                    Button(L.t("vis.face.reset")) {
+                        store.resetVisualPosition()
+                    }
+                    .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                    .disabled(store.visual.offsetX == 0 && store.visual.offsetY == 0 && store.visual.zoomPercent == 100)
+                }
+            }
+
             OptionGridSection(title: L.t("vis.border"), columns: 2, items: VisualBorderStyle.allCases.map { ($0, L.t("vis.border.\($0.rawValue)")) }, selection: $store.visual.border)
             if store.visual.border != .none {
                 OptionGridSection(title: L.t("vis.bcolor"), columns: 4, items: VisualBorderColor.allCases.map { ($0, L.t("vis.bcolor.\($0.rawValue)")) }, selection: $store.visual.borderColor)
@@ -883,24 +907,43 @@ private struct VisualDesignerStepView: View {
 
 private struct VisualMiniSwatch: View {
     @ObservedObject var store: AppStore
+    @State private var dragStartOffset: CGSize? = nil
 
     var body: some View {
-        if store.visual.type == .none {
-            Text(L.t("vis.type.none"))
-                .font(.system(size: 10.5))
-                .foregroundStyle(Theme.textMuted)
-        } else if let img = store.cachedVisualSwatchImage {
-            Image(nsImage: img)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: 58, height: 58)
-        } else {
-            Circle()
-                .fill(Color(hexString: store.style.colorHex))
-                .frame(width: 50, height: 50)
-                .overlay(Text(SignatureRenderer.initials(of: store.info.name)).font(.system(size: 16, weight: .bold)).foregroundStyle(.white))
+        Group {
+            if store.visual.type == .none {
+                Text(L.t("vis.type.none"))
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(Theme.textMuted)
+            } else if let img = store.cachedVisualSwatchImage {
+                Image(nsImage: img)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 58, height: 58)
+            } else {
+                Circle()
+                    .fill(Color(hexString: store.style.colorHex))
+                    .frame(width: 50, height: 50)
+                    .overlay(Text(SignatureRenderer.initials(of: store.info.name)).font(.system(size: 16, weight: .bold)).foregroundStyle(.white))
+            }
         }
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 2)
+                .onChanged { value in
+                    guard store.visual.type == .photo || store.visual.type == .logo else { return }
+                    let base = dragStartOffset ?? CGSize(width: store.visual.offsetX, height: store.visual.offsetY)
+                    if dragStartOffset == nil { dragStartOffset = base }
+                    let nx = max(-45.0, min(45.0, (Double(base.width) + Double(value.translation.width) * 1.1).rounded()))
+                    let ny = max(-45.0, min(45.0, (Double(base.height) + Double(value.translation.height) * 1.1).rounded()))
+                    store.visual.offsetX = nx
+                    store.visual.offsetY = ny
+                }
+                .onEnded { _ in
+                    dragStartOffset = nil
+                }
+        )
     }
 }
 
