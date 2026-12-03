@@ -455,23 +455,24 @@ enum SignatureRenderer {
             """
 
         // =========================================================================
-        // 12 MODÈLES DESIGN D'AUTEUR (concepts originaux haute tenue)
+        // 12 MODÈLES DESIGN D'AUTEUR (100 % réactifs : forme/contour/filtre/taille/position, police, densité, séparateur, réseaux)
         // =========================================================================
 
         case "design-filmstrip":
             let sprocket = ImageProcessor.filmSprocketsPNGDataURI
-            let socAmber = buildCircleSocials(style: style, bgHex: c, fgHex: "#141416", vertical: false)
+            let socAmber = buildStyledSocials(style: style, bgHex: c, fgHex: "#141416", vertical: false, shape: addons.socialShape)
             let tcCls = animOn ? " sig-rec-blink" : ""
             let darkBgCss = "background-color:#111113;color-scheme:only light;-apple-color-filter:none;"
             return """
-            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#111113" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(darkBgCss)color:#f4f4f5;border-collapse:collapse;border-radius:4px;overflow:hidden;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#111113" style="font-family:\(ff);max-width:\(mw)px;width:100%;\(darkBgCss)color:#f4f4f5;border-collapse:collapse;border-radius:4px;overflow:hidden;">
               <tr><td colspan="2" bgcolor="#111113" height="14" style="height:14px;max-height:14px;line-height:0;font-size:0;\(darkBgCss)"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;max-height:14px;border:0;"></td></tr>
               <tr>
-                \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" bgcolor=\"#111113\" width=\"\(visSize + 24)\" style=\"\(darkBgCss)padding:12px 0 10px 14px;\">\(visDarkHtml)</td>")
-                <td valign="middle" bgcolor="#111113" style="\(darkBgCss)padding:12px 16px 10px 14px;">
+                \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" bgcolor=\"#111113\" width=\"\(visSize + 24)\" style=\"\(darkBgCss)padding:\(pad + 1)px 0 \(pad)px 14px;\">\(visDarkHtml)</td>")
+                <td valign="middle" bgcolor="#111113" style="\(darkBgCss)padding:\(pad + 1)px 16px \(pad)px 14px;">
                   <div style="font-size:17px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#ffffff;">\(eName)</div>
                   <div style="font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:\(c);margin-top:3px;">\(eRole)</div>
-                  <div style="margin-top:8px;font-size:11px;color:#e4e4e7;line-height:1.65;">
+                  <div style="border-top:\(sepStyle);margin:\(max(5, pad - 4))px 0;"></div>
+                  <div style="font-size:11px;color:#e4e4e7;line-height:1.65;">
                     \(ePhone.isEmpty ? "" : "<div><strong style=\"color:\(c);font-family:Menlo,monospace;\">M</strong> &nbsp;\(ePhone)</div>")
                     \(eEmail.isEmpty ? "" : "<div><strong style=\"color:\(c);font-family:Menlo,monospace;\">E</strong> &nbsp;<a href=\"mailto:\(eEmail)\" style=\"color:#ffffff;text-decoration:none;\">\(eEmail)</a></div>")
                     \(eWeb.isEmpty ? "" : "<div><strong style=\"color:\(c);font-family:Menlo,monospace;\">W</strong> &nbsp;<a href=\"\(eWebHref)\" style=\"color:#ffffff;text-decoration:none;\">\(eWeb)</a></div>")
@@ -480,7 +481,7 @@ enum SignatureRenderer {
                 </td>
               </tr>
               <tr>
-                <td colspan="2" bgcolor="#111113" style="\(darkBgCss)padding:4px 14px 8px;">
+                <td colspan="2" bgcolor="#111113" style="\(darkBgCss)padding:4px 14px \(max(6, pad - 2))px;">
                   <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                     <td valign="middle" style="font-family:Menlo,Consolas,monospace;font-size:10px;letter-spacing:.08em;color:\(c);">
                       <span class="\(tcCls)">&#9654;</span> 00:12:06:24 &nbsp;&nbsp; 24 fps &nbsp;&nbsp; REEL 01
@@ -489,7 +490,7 @@ enum SignatureRenderer {
                   </tr></table>
                 </td>
               </tr>
-              <tr><td colspan="2" bgcolor="#111113" style="height:14px;line-height:0;\(darkBgCss)"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;"></td></tr>
+              <tr><td colspan="2" bgcolor="#111113" height="14" style="height:14px;max-height:14px;line-height:0;font-size:0;\(darkBgCss)"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;max-height:14px;border:0;"></td></tr>
             </table>\(ctaHtml)\(bannerHtml)\(legalHtml)
             """
 
@@ -497,11 +498,10 @@ enum SignatureRenderer {
             let vfInk = isDarkMail ? "#f3f4f6" : "#18181b"
             let vfCorner = isDarkMail ? "#d4d4d8" : "#18181b"
             let vfMuted = isDarkMail ? "#a1a1aa" : "#52525b"
-            let socVert = buildCircleSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: true)
+            let socVert = buildStyledSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: style.socStyle == .icons, shape: addons.socialShape)
             let recCls = animOn ? " sig-rec-blink" : ""
-            let vfBoxH = visual.shape == .portrait ? Int((Double(visSize) * 1.2).rounded()) : visSize
-            let vfFrame: String = visual.type == .none ? "" : """
-            <td valign="middle" width="\(visSize + 24)" style="padding-right:16px;">
+            let vfFrame: String = visHtml.isEmpty ? "" : """
+            <td valign="middle" width="\(visSize + 28)" style="padding-right:16px;">
               <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
                 <tr>
                   <td width="10" height="10" style="border-top:2px solid \(vfCorner);border-left:2px solid \(vfCorner);font-size:1px;line-height:1px;">&nbsp;</td>
@@ -511,8 +511,8 @@ enum SignatureRenderer {
                 <tr>
                   <td></td>
                   <td style="padding:2px;position:relative;">
-                    <div style="position:relative;width:\(visSize)px;height:\(vfBoxH)px;overflow:hidden;">
-                      <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(vfBoxH)" style="display:block;width:\(visSize)px;height:\(vfBoxH)px;object-fit:\(visFit);\(visTransform)\(visFilter)border:1.5px solid \(c);box-sizing:border-box;">
+                    <div style="position:relative;display:inline-block;">
+                      \(visHtml)
                       <div style="position:absolute;top:4px;left:4px;background:\(c);color:#ffffff;font-family:Menlo,monospace;font-size:8px;font-weight:700;padding:1px 4px;border-radius:2px;line-height:1.2;"><span class="\(recCls)">&#9679;</span> REC</div>
                     </div>
                   </td>
@@ -530,50 +530,44 @@ enum SignatureRenderer {
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(vfInk);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr>
                 \(vfFrame)
-                <td valign="middle">
+                <td valign="middle" style="padding:\(max(2, pad - 6))px 0;">
                   <div style="font-size:17.5px;font-weight:700;letter-spacing:-.01em;color:\(vfInk);">\(eName)</div>
                   <div style="font-size:11.5px;font-weight:600;color:\(c);margin-top:2px;">\(eRole)</div>
-                  <div style="margin-top:7px;font-size:11.5px;color:\(vfMuted);line-height:1.6;">
+                  <div style="border-top:\(sepStyle);margin:\(max(5, pad - 4))px 0;"></div>
+                  <div style="font-size:11.5px;color:\(vfMuted);line-height:1.6;">
                     \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
                     \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(vfInk);text-decoration:none;\">\(eEmail)</a></div>")
                     \(eWeb.isEmpty ? "" : "<div><a href=\"\(eWebHref)\" style=\"color:\(vfInk);text-decoration:none;\">\(eWeb)</a></div>")
                     \(eCity.isEmpty ? "" : "<div>\(eCity)</div>")
                   </div>
-                  <div style="margin-top:9px;font-family:Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.08em;color:#9ca3af;">f/2.8 &nbsp;&nbsp; 1/50 &nbsp;&nbsp; ISO 400 &nbsp;&nbsp; 35 mm</div>
+                  <div style="margin-top:8px;font-family:Menlo,Consolas,monospace;font-size:9.5px;letter-spacing:.08em;color:#9ca3af;">f/2.8 &nbsp;&nbsp; 1/50 &nbsp;&nbsp; ISO 400 &nbsp;&nbsp; 35 mm</div>
+                  \(style.socStyle == .icons ? "" : "<div style=\"margin-top:7px;\">\(socVert)</div>")
                   \(ctaHtml)\(bannerHtml)
                 </td>
-                \(socVert.isEmpty ? "" : "<td valign=\"middle\" align=\"right\" width=\"30\" style=\"padding-left:10px;\">\(socVert)</td>")
+                \(style.socStyle == .icons && !socVert.isEmpty ? "<td valign=\"middle\" align=\"right\" width=\"30\" style=\"padding-left:10px;\">\(socVert)</td>" : "")
               </tr>
             </table>\(legalHtml)
             """
 
         case "design-magazine-cover":
-            let socDark = buildCircleSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: false)
-            let magPicH = Int((Double(visSize) * 1.18).rounded())
-            let magPic: String = visual.type == .none ? "" : """
-            <td valign="top" width="\(visSize + 18)" style="padding-right:15px;">
-              <div style="width:\(visSize)px;height:\(magPicH)px;border:2px solid \(c);border-radius:4px;overflow:hidden;background:#f4f4f5;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(magPicH)" style="display:block;width:\(visSize)px;height:\(magPicH)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
-              </div>
-            </td>
-            """
+            let socDark = buildStyledSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: false, shape: addons.socialShape)
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr><td style="padding-bottom:6px;">
                 <div style="font-size:32px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:\(ink);line-height:1.05;">\(eLast)</div>
               </td></tr>
-              <tr><td style="border-top:1.5px solid \(ink);border-bottom:1px solid \(ink);padding:4px 0;">
+              <tr><td style="border-top:1.5px solid \(ink);border-bottom:\(sepStyle);padding:4px 0;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  <td style="font-family:-apple-system,sans-serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:\(ink);">\(eFirst)</td>
+                  <td style="font-family:\(ff);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:\(ink);">\(eFirst)</td>
                   <td align="right" style="font-family:Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;color:\(c);">N&deg; 01</td>
                 </tr></table>
               </td></tr>
-              <tr><td style="padding-top:11px;">
+              <tr><td style="padding-top:\(pad)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(magPic)
+                  \(visHtml.isEmpty ? "" : "<td valign=\"top\" width=\"\(visSize + 18)\" style=\"padding-right:15px;\">\(visHtml)</td>")
                   <td valign="top">
-                    <div style="font-size:15px;font-weight:400;color:\(c);margin-bottom:7px;">\(eRole)</div>
-                    <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(muted);line-height:1.68;">
+                    <div style="font-size:15px;font-weight:500;color:\(c);margin-bottom:7px;">\(eRole)</div>
+                    <div style="font-size:11.5px;color:\(muted);line-height:1.68;">
                       \(ePhone.isEmpty ? "" : "<div><strong style=\"color:\(ink);\">M</strong> &nbsp;\(ePhone)</div>")
                       \(eEmail.isEmpty ? "" : "<div><strong style=\"color:\(ink);\">E</strong> &nbsp;<a href=\"mailto:\(eEmail)\" style=\"color:\(ink);text-decoration:none;\">\(eEmail)</a></div>")
                       \(eWeb.isEmpty ? "" : "<div><strong style=\"color:\(ink);\">W</strong> &nbsp;<a href=\"\(eWebHref)\" style=\"color:\(ink);text-decoration:none;\">\(eWeb)</a></div>")
@@ -592,36 +586,30 @@ enum SignatureRenderer {
             let paperInk = isDarkMail ? "#f5efe6" : "#2d241c"
             let paperMut = isDarkMail ? "#c4b6a4" : "#5c4d3e"
             let barcode = ImageProcessor.ticketBarcodePNGDataURI
-            let socWhite = buildCircleSocials(style: style, bgHex: "#ffffff", fgHex: c, vertical: false)
+            let socWhite = buildStyledSocials(style: style, bgHex: "#ffffff", fgHex: c, vertical: false, shape: addons.socialShape)
             let paperCss = "background-color:\(paperBg);color-scheme:only light;-apple-color-filter:none;"
             let stubCss = "background-color:\(c);color-scheme:only light;-apple-color-filter:none;"
-            let ticketAvatar: String = visual.type == .none ? "" : """
-            <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
-              <div style="width:\(visSize)px;height:\(visSize)px;border-radius:999px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
-              </div>
-            </td>
-            """
             return """
-            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" style="font-family:Menlo,Consolas,monospace;max-width:\(mw)px;width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;color-scheme:only light;-apple-color-filter:none;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);max-width:\(mw)px;width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;color-scheme:only light;-apple-color-filter:none;">
               <tr>
-                <td valign="middle" bgcolor="\(paperBg)" style="\(paperCss)color:\(paperInk);padding:14px 16px;border-right:2px dashed \(isDarkMail ? "#131316" : "#ffffff");">
+                <td valign="middle" bgcolor="\(paperBg)" style="\(paperCss)color:\(paperInk);padding:\(pad + 3)px \(pad + 5)px;border-right:2px dashed \(isDarkMail ? "#131316" : "#ffffff");">
                   <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                    \(ticketAvatar)
+                    \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 14)\" style=\"padding-right:12px;\">\(visHtml)</td>")
                     <td valign="middle">
-                      <div style="font-family:Georgia,'Times New Roman',serif;font-size:16.5px;font-weight:700;color:\(paperInk);">\(eName)</div>
-                      <div style="font-family:-apple-system,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:\(c);margin-top:3px;">\(eRole)</div>
+                      <div style="font-size:16.5px;font-weight:700;color:\(paperInk);">\(eName)</div>
+                      <div style="font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:\(c);margin-top:3px;">\(eRole)</div>
                     </td>
                   </tr></table>
-                  <div style="margin-top:10px;font-size:10.5px;color:\(paperMut);line-height:1.7;">
+                  <div style="border-top:\(sepStyle);margin:\(max(6, pad - 2))px 0;"></div>
+                  <div style="font-size:10.5px;color:\(paperMut);line-height:1.7;">
                     \(ePhone.isEmpty ? "" : "<div><strong style=\"color:\(c);\">M</strong> &nbsp;\(ePhone)</div>")
                     \(eEmail.isEmpty ? "" : "<div><strong style=\"color:\(c);\">E</strong> &nbsp;<a href=\"mailto:\(eEmail)\" style=\"color:\(paperInk);text-decoration:none;\">\(eEmail)</a></div>")
                     \(eWeb.isEmpty ? "" : "<div><strong style=\"color:\(c);\">W</strong> &nbsp;<a href=\"\(eWebHref)\" style=\"color:\(paperInk);text-decoration:none;\">\(eWeb)</a></div>")
                     \(eCity.isEmpty ? "" : "<div><strong style=\"color:\(c);\">A</strong> &nbsp;\(eCity)</div>")
                   </div>
                 </td>
-                <td valign="middle" align="center" width="126" bgcolor="\(c)" style="\(stubCss)color:#ffffff;padding:14px 12px;">
-                  <div style="font-family:Georgia,serif;font-size:20px;font-weight:800;letter-spacing:.08em;color:#ffffff;">\(eInitials)</div>
+                <td valign="middle" align="center" width="126" bgcolor="\(c)" style="\(stubCss)color:#ffffff;padding:\(pad + 3)px 12px;">
+                  <div style="font-size:20px;font-weight:800;letter-spacing:.08em;color:#ffffff;">\(eInitials)</div>
                   <div style="margin:10px 0;"><img src="\(barcode)" alt="" width="88" height="34" style="display:block;margin:0 auto;border:0;"></div>
                   <div>\(socWhite)</div>
                 </td>
@@ -631,21 +619,14 @@ enum SignatureRenderer {
 
         case "design-clapperboard":
             let stripesPNG = ImageProcessor.clapStripesPNGDataURI
-            let socGold = buildCircleSocials(style: style, bgHex: c, fgHex: "#15161a", vertical: false)
+            let socGold = buildStyledSocials(style: style, bgHex: c, fgHex: "#15161a", vertical: false, shape: addons.socialShape)
             let clapBg = "background-color:#18191d;color-scheme:only light;-apple-color-filter:none;"
-            let clapPic: String = visual.type == .none ? "" : """
-            <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
-              <div style="width:\(visSize)px;height:\(visSize)px;border-radius:6px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
-              </div>
-            </td>
-            """
             return """
-            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#18191d" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(clapBg)color:#f4f4f5;border-radius:8px;overflow:hidden;border-collapse:collapse;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#18191d" style="font-family:\(ff);max-width:\(mw)px;width:100%;\(clapBg)color:#f4f4f5;border-radius:8px;overflow:hidden;border-collapse:collapse;">
               <tr><td bgcolor="#18191d" height="16" style="height:16px;max-height:16px;line-height:0;font-size:0;\(clapBg)"><img src="\(stripesPNG)" alt="" width="\(mw)" height="16" style="display:block;width:100%;height:16px;max-height:16px;border:0;"></td></tr>
-              <tr><td bgcolor="#18191d" style="\(clapBg)padding:13px 15px 10px;">
+              <tr><td bgcolor="#18191d" style="\(clapBg)padding:\(pad + 2)px 15px \(pad - 1)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(clapPic)
+                  \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 14)\" style=\"padding-right:12px;\">\(visDarkHtml)</td>")
                   <td valign="middle">
                     <div style="font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffffff;">\(eName)</div>
                     <div style="font-size:11.5px;font-weight:600;color:\(c);margin-top:3px;">\(eRole)</div>
@@ -653,8 +634,8 @@ enum SignatureRenderer {
                   <td valign="middle" align="right">\(socGold)</td>
                 </tr></table>
               </td></tr>
-              <tr><td bgcolor="#18191d" style="\(clapBg)padding:0 15px 10px;">
-                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #3f3f46;border-bottom:1px solid #3f3f46;border-collapse:collapse;font-family:Menlo,monospace;">
+              <tr><td bgcolor="#18191d" style="\(clapBg)padding:0 15px \(pad - 1)px;">
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:\(sepStyle);border-bottom:\(sepStyle);border-collapse:collapse;font-family:Menlo,monospace;">
                   <tr>
                     <td width="34%" style="padding:5px 8px 6px 0;border-right:1px solid #3f3f46;">
                       <div style="font-size:8px;letter-spacing:.12em;color:#71717a;">PROD.</div>
@@ -671,7 +652,7 @@ enum SignatureRenderer {
                   </tr>
                 </table>
               </td></tr>
-              <tr><td bgcolor="#18191d" style="\(clapBg)padding:0 15px 12px;font-size:11px;color:#d4d4d8;line-height:1.55;">
+              <tr><td bgcolor="#18191d" style="\(clapBg)padding:0 15px \(pad + 1)px;font-size:11px;color:#d4d4d8;line-height:1.55;">
                 \(ePhone) &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:#ffffff;text-decoration:none;">\(eEmail)</a><br>
                 <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
               </td></tr>
@@ -680,23 +661,33 @@ enum SignatureRenderer {
 
         case "design-contact-sheet":
             let frameSz = max(44, min(116, visSize))
-            let socDark = buildCircleSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: false)
+            let socDark = buildStyledSocials(style: style, bgHex: isDarkMail ? "#f3f4f6" : "#18181b", fgHex: isDarkMail ? "#18181b" : "#ffffff", vertical: false, shape: addons.socialShape)
+            let frameRad: String = {
+                switch visual.shape {
+                case .circle: return "50%"
+                case .squircle: return "\(Int((Double(frameSz) * 0.28).rounded()))px"
+                case .rounded, .portrait: return "\(Int((visual.radiusPercent / 100.0 * Double(frameSz)).rounded()))px"
+                case .square, .hex: return "2px"
+                }
+            }()
+            let frameClip = visual.shape == .hex ? "clip-path:polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);" : ""
+            let frameH = visual.shape == .portrait ? Int((Double(frameSz) * 1.24).rounded()) : frameSz
             let stripHtml: String = visual.type == .none ? "" : """
-            <div style="display:inline-block;background:#16171b;padding:5px 6px;border-radius:5px;margin-bottom:10px;">
+            <div style="display:inline-block;background:#16171b;padding:5px 6px;border-radius:5px;margin-bottom:\(pad)px;">
               <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;border-spacing:5px 0;"><tr>
                 <td>
-                  <div style="width:\(frameSz)px;height:\(frameSz)px;border:2px solid \(c);border-radius:4px;overflow:hidden;background:#ffffff;">
-                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
+                  <div style="width:\(frameSz)px;height:\(frameH)px;border:2px solid \(c);border-radius:\(frameRad);\(frameClip)overflow:hidden;background:#ffffff;">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameH)" style="display:block;width:\(frameSz)px;height:\(frameH)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
                   </div>
                 </td>
                 <td>
-                  <div style="width:\(frameSz)px;height:\(frameSz)px;border:1px solid #3f3f46;border-radius:4px;overflow:hidden;background:#ffffff;">
-                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);\(visualTransformCSS(visual, extraZoom: 1.18))filter:grayscale(100%) contrast(1.1);">
+                  <div style="width:\(frameSz)px;height:\(frameH)px;border:1px solid #3f3f46;border-radius:\(frameRad);\(frameClip)overflow:hidden;background:#ffffff;">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameH)" style="display:block;width:\(frameSz)px;height:\(frameH)px;object-fit:\(visFit);\(visualTransformCSS(visual, extraZoom: 1.18))filter:grayscale(100%) contrast(1.1);">
                   </div>
                 </td>
                 <td>
-                  <div style="width:\(frameSz)px;height:\(frameSz)px;border:1px solid #3f3f46;border-radius:4px;overflow:hidden;background:#ffffff;">
-                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameSz)" style="display:block;width:\(frameSz)px;height:\(frameSz)px;object-fit:\(visFit);\(visualTransformCSS(visual, extraZoom: 1.44))\(visFilter)">
+                  <div style="width:\(frameSz)px;height:\(frameH)px;border:1px solid #3f3f46;border-radius:\(frameRad);\(frameClip)overflow:hidden;background:#ffffff;">
+                    <img src="\(visRawSrc)" alt="\(eName)" width="\(frameSz)" height="\(frameH)" style="display:block;width:\(frameSz)px;height:\(frameH)px;object-fit:\(visFit);\(visualTransformCSS(visual, extraZoom: 1.44))\(visFilter)">
                   </div>
                 </td>
               </tr></table>
@@ -708,7 +699,8 @@ enum SignatureRenderer {
                 \(stripHtml)
                 <div style="font-size:17.5px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:\(ink);">\(eName)</div>
                 <div style="font-size:12px;font-weight:600;color:\(c);margin-top:2px;">\(eRole)</div>
-                <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:7px;"><tr>
+                <div style="border-top:\(sepStyle);margin:\(max(5, pad - 4))px 0;"></div>
+                <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   <td valign="bottom" style="font-size:11.5px;color:\(muted);line-height:1.55;">
                     \(ePhone) &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a><br>
                     <a href="\(eWebHref)" style="color:\(ink);text-decoration:none;font-weight:500;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
@@ -721,12 +713,12 @@ enum SignatureRenderer {
             """
 
         case "design-polaroid":
-            let socBlue = buildCircleSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false)
-            let polCard: String = visual.type == .none ? "" : """
+            let socBlue = buildStyledSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false, shape: addons.socialShape)
+            let polCard: String = visHtml.isEmpty ? "" : """
             <td valign="middle" width="\(visSize + 36)" style="padding:10px 20px 10px 6px;">
               <div style="position:relative;display:inline-block;background:#ffffff;padding:6px 6px 20px 6px;box-shadow:0 6px 18px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.08);transform:rotate(-3deg);">
                 <div style="position:absolute;top:-7px;left:50%;margin-left:-18px;width:36px;height:13px;background:\(c)44;border-radius:2px;"></div>
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)border:1.5px solid \(c);">
+                \(visHtml)
               </div>
             </td>
             """
@@ -734,10 +726,11 @@ enum SignatureRenderer {
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
               <tr>
                 \(polCard)
-                <td valign="middle">
-                  <div style="font-family:'Bradley Hand','Snell Roundhand','Apple Chancery',Georgia,cursive;font-size:22px;font-weight:400;color:\(ink);line-height:1.15;">\(eName)</div>
+                <td valign="middle" style="padding:\(max(2, pad - 6))px 0;">
+                  <div style="font-family:'Bradley Hand','Snell Roundhand','Apple Chancery',\(ff);font-size:22px;font-weight:400;color:\(ink);line-height:1.15;">\(eName)</div>
                   <div style="font-size:12px;font-weight:700;color:\(c);margin-top:3px;">\(eRole)</div>
-                  <div style="margin-top:8px;font-size:11.5px;color:\(muted);line-height:1.62;">
+                  <div style="border-top:\(sepStyle);margin:\(max(5, pad - 4))px 0;"></div>
+                  <div style="font-size:11.5px;color:\(muted);line-height:1.62;">
                     \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
                     \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(ink);text-decoration:none;\">\(eEmail)</a></div>")
                     \(eWeb.isEmpty ? "" : "<div><a href=\"\(eWebHref)\" style=\"color:\(ink);text-decoration:none;\">\(eWeb)</a></div>")
@@ -754,25 +747,17 @@ enum SignatureRenderer {
             let inChars = Array(initials(of: info.name))
             let c1 = escapeHTML(inChars.first.map(String.init) ?? "M")
             let c2 = escapeHTML((inChars.count > 1 ? inChars[1] : "S").description)
-            let swPicH = Int((Double(visSize) * 1.18).rounded())
-            let swPic: String = visual.type == .none ? "" : """
-            <td valign="top" width="\(visSize + 14)" style="padding:0 14px 0 0;">
-              <div style="width:\(visSize)px;height:\(swPicH)px;border:1.5px solid \(c);overflow:hidden;background:#f4f4f5;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(swPicH)" style="display:block;width:\(visSize)px;height:\(swPicH)px;object-fit:\(visFit);\(visTransform)filter:grayscale(100%) contrast(1.16);">
-              </div>
-            </td>
-            """
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;color:\(ink);max-width:\(mw)px;width:100%;border-top:2.5px solid \(ink);border-collapse:collapse;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-top:2.5px solid \(ink);border-collapse:collapse;">
               <tr>
-                <td valign="middle" align="center" width="60" style="background:\(c);color:#ffffff;padding:10px 8px;">
+                <td valign="middle" align="center" width="60" bgcolor="\(c)" style="background-color:\(c);color:#ffffff;padding:\(pad)px 8px;">
                   <div style="font-size:32px;font-weight:900;line-height:.96;letter-spacing:-.02em;">\(c1)<br>\(c2)</div>
                 </td>
-                \(swPic)
-                <td valign="middle" style="padding:8px 0 8px 6px;">
+                \(visHtml.isEmpty ? "" : "<td valign=\"top\" width=\"\(visSize + 14)\" style=\"padding:6px 14px 6px 8px;\">\(visHtml)</td>")
+                <td valign="middle" style="padding:\(pad - 2)px 0 \(pad - 2)px 6px;">
                   <div style="font-size:18px;font-weight:800;letter-spacing:-.01em;color:\(ink);">\(eName)</div>
                   <div style="font-size:12px;font-weight:700;color:\(c);margin-top:2px;">\(eRole)</div>
-                  <div style="border-top:1px solid \(ink);margin:8px 0;"></div>
+                  <div style="border-top:\(sepStyle);margin:\(max(6, pad - 3))px 0;"></div>
                   <div style="font-size:11.5px;color:\(muted);line-height:1.6;">
                     \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
                     \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(ink);text-decoration:none;\">\(eEmail)</a></div>")
@@ -787,16 +772,14 @@ enum SignatureRenderer {
 
         case "design-geometric":
             let geoBg = isDarkMail ? "#1d1f26" : "#faf6ee"
-            let socVert = buildCircleSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: true)
-            let archH = Int((Double(visSize) * 1.18).rounded())
-            let geoArch: String = visual.type == .none ? "" : """
-            <td valign="middle" width="\(visSize + 36)" style="padding:12px 14px 12px 18px;">
-              <div style="position:relative;width:\(visSize + 14)px;height:\(archH + 10)px;">
+            let socVert = buildStyledSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: style.socStyle == .icons, shape: addons.socialShape)
+            let visBoxH = visual.shape == .portrait ? Int((Double(visSize) * 1.24).rounded()) : visSize
+            let geoArch: String = visHtml.isEmpty ? "" : """
+            <td valign="middle" width="\(visSize + 36)" style="padding:\(pad)px 14px \(pad)px 18px;">
+              <div style="position:relative;width:\(visSize + 14)px;height:\(visBoxH + 12)px;">
                 <div style="position:absolute;top:0;left:0;width:\(max(30, Int(Double(visSize)*0.56)))px;height:\(max(30, Int(Double(visSize)*0.56)))px;border-radius:999px;background:#f5c518;"></div>
-                <div style="position:absolute;top:8px;left:10px;width:\(visSize)px;height:\(archH)px;border-radius:999px 999px 0 0;border:2px solid \(c);overflow:hidden;background:#ffffff;">
-                  <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(archH)" style="display:block;width:\(visSize)px;height:\(archH)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
-                </div>
-                <div style="position:absolute;bottom:0;right:0;width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:34px solid #ef4444;"></div>
+                <div style="position:absolute;top:8px;left:10px;">\(visHtml)</div>
+                <div style="position:absolute;bottom:0;right:0;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:30px solid #ef4444;"></div>
               </div>
             </td>
             """
@@ -804,18 +787,20 @@ enum SignatureRenderer {
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;background:\(geoBg);border-radius:10px;border-collapse:collapse;">
               <tr>
                 \(geoArch)
-                <td valign="middle" style="padding:14px 10px;">
+                <td valign="middle" style="padding:\(pad + 2)px 10px;">
                   <div style="font-size:17.5px;font-weight:700;color:\(ink);">\(eName)</div>
                   <div style="font-size:12px;font-weight:700;color:\(c);margin-top:2px;">\(eRole)</div>
-                  <div style="margin-top:8px;font-size:11.5px;color:\(muted);line-height:1.62;">
+                  <div style="border-top:\(sepStyle);margin:\(max(5, pad - 4))px 0;"></div>
+                  <div style="font-size:11.5px;color:\(muted);line-height:1.62;">
                     \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
                     \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(ink);text-decoration:none;\">\(eEmail)</a></div>")
                     \(eWeb.isEmpty ? "" : "<div><a href=\"\(eWebHref)\" style=\"color:\(ink);text-decoration:none;\">\(eWeb)</a></div>")
                     \(eCity.isEmpty ? "" : "<div>\(eCity)</div>")
                   </div>
+                  \(style.socStyle == .icons ? "" : "<div style=\"margin-top:7px;\">\(socVert)</div>")
                   \(ctaHtml)\(bannerHtml)
                 </td>
-                \(socVert.isEmpty ? "" : "<td valign=\"middle\" align=\"right\" width=\"36\" style=\"padding:12px 14px 12px 4px;\">\(socVert)</td>")
+                \(style.socStyle == .icons && !socVert.isEmpty ? "<td valign=\"middle\" align=\"right\" width=\"36\" style=\"padding:12px 14px 12px 4px;\">\(socVert)</td>" : "")
               </tr>
             </table>\(legalHtml)
             """
@@ -825,24 +810,16 @@ enum SignatureRenderer {
             let monoInk = isDarkMail ? "#f3efe6" : "#27221b"
             let monoMut = isDarkMail ? "#b5aa98" : "#5e5344"
             let gold = c
-            let monoPicH = Int((Double(visSize) * 1.15).rounded())
-            let monoPic: String = visual.type == .none ? "" : """
-            <td valign="middle" width="\(visSize + 18)" style="padding-right:16px;border-right:1px solid \(gold)88;">
-              <div style="width:\(visSize)px;height:\(monoPicH)px;border-radius:999px 999px 4px 4px;border:1.5px solid \(gold);overflow:hidden;background:#ffffff;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(monoPicH)" style="display:block;width:\(visSize)px;height:\(monoPicH)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
-              </div>
-            </td>
-            """
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;color:\(monoInk);max-width:\(mw)px;width:100%;background:\(monoBg);border:1px solid \(gold);padding:3px;border-collapse:separate;">
-              <tr><td style="border:1px solid \(gold)99;padding:16px 20px;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(monoInk);max-width:\(mw)px;width:100%;background:\(monoBg);border:1px solid \(gold);padding:3px;border-collapse:separate;">
+              <tr><td style="border:1px solid \(gold)99;padding:\(pad + 5)px \(pad + 8)px;">
                 <div style="text-align:center;">
                   <div style="font-size:26px;font-style:italic;letter-spacing:.08em;color:\(gold);line-height:1;">\(eInitials)</div>
                   <div style="font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:\(monoInk);margin-top:8px;">\(eName)</div>
                   <div style="font-size:12px;font-style:italic;color:\(gold);margin-top:4px;">\(eRole)</div>
                 </div>
-                <table cellpadding="0" cellspacing="0" border="0" align="center" style="margin:14px auto 0;border-collapse:collapse;"><tr>
-                  \(monoPic)
+                <table cellpadding="0" cellspacing="0" border="0" align="center" style="margin:\(pad + 2)px auto 0;border-collapse:collapse;"><tr>
+                  \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding-right:16px;border-right:\(sepStyle);\">\(visHtml)</td>")
                   <td valign="middle" style="padding-left:16px;font-size:11.5px;color:\(monoMut);line-height:1.7;">
                     \(ePhone.isEmpty ? "" : "<div>\(ePhone)</div>")
                     \(eEmail.isEmpty ? "" : "<div><a href=\"mailto:\(eEmail)\" style=\"color:\(monoInk);text-decoration:none;\">\(eEmail)</a></div>")
@@ -866,20 +843,13 @@ enum SignatureRenderer {
                 <div style="margin-top:2px;">\(buildParapheFlourishSVG(color: c, animated: animOn, duration: motion.duration, loop: motion.loopInfinite))</div>
                 """
             }()
-            let roundPic: String = visual.type == .none ? "" : """
-            <td valign="middle" width="\(visSize + 14)" style="padding-right:13px;">
-              <div style="width:\(visSize)px;height:\(visSize)px;border-radius:999px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
-              </div>
-            </td>
-            """
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);color:\(ink);max-width:\(mw)px;width:100%;border-collapse:collapse;">
-              <tr><td style="padding-bottom:10px;">\(heroSignature)</td></tr>
+              <tr><td style="padding-bottom:\(pad)px;">\(heroSignature)</td></tr>
               <tr><td>
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(roundPic)
-                  <td valign="middle">
+                  \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 14)\" style=\"padding-right:13px;\">\(visHtml)</td>")
+                  <td valign="middle" style="border-left:\(sepStyle);padding-left:13px;">
                     <div style="font-size:12.5px;font-weight:700;color:\(ink);">\(eRole)\(eCompany.isEmpty ? "" : " &middot; <span style=\"color:\(c);\">\(eCompany)</span>")</div>
                     <div style="font-size:11.5px;color:\(muted);line-height:1.62;margin-top:3px;">
                       \(ePhone) &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(ink);text-decoration:none;">\(eEmail)</a><br>
@@ -895,34 +865,28 @@ enum SignatureRenderer {
         case "design-terminal":
             let termBg = "background-color:#0f172a;color-scheme:only light;-apple-color-filter:none;"
             let termBar = "background-color:#1e293b;color-scheme:only light;-apple-color-filter:none;"
-            let termPic: String = visual.type == .none ? "" : """
-            <td valign="middle" width="\(visSize + 18)" style="padding-right:16px;">
-              <div style="width:\(visSize)px;height:\(visSize)px;border-radius:10px;border:2px solid \(c);overflow:hidden;background:#0f172a;">
-                <img src="\(visRawSrc)" alt="\(eName)" width="\(visSize)" height="\(visSize)" style="display:block;width:\(visSize)px;height:\(visSize)px;object-fit:\(visFit);\(visTransform)\(visFilter)">
-              </div>
-            </td>
-            """
             return """
-            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#0f172a" style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;max-width:\(mw)px;width:100%;\(termBg)color:#e2e8f0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;border-collapse:collapse;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#0f172a" style="font-family:\(ff);max-width:\(mw)px;width:100%;\(termBg)color:#e2e8f0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;border-collapse:collapse;">
               <tr><td bgcolor="#1e293b" style="\(termBar)padding:7px 12px;line-height:1;">
                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5f56;margin-right:5px;"></span>
                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffbd2e;margin-right:5px;"></span>
                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#27c93f;"></span>
               </td></tr>
-              <tr><td bgcolor="#0f172a" style="\(termBg)padding:14px 16px;">
+              <tr><td bgcolor="#0f172a" style="\(termBg)padding:\(pad + 3)px \(pad + 5)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
-                  \(termPic)
+                  \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding-right:16px;\">\(visDarkHtml)</td>")
                   <td valign="middle">
                     <div style="font-size:10.5px;color:\(c);">$ whoami</div>
                     <div style="font-size:17px;font-weight:700;color:#ffffff;margin-top:2px;">\(eName)</div>
                     <div style="font-size:11.5px;color:\(c);margin-top:2px;">\(eRole)</div>
-                    <div style="margin-top:8px;font-size:11px;color:#cbd5e1;line-height:1.68;">
+                    <div style="border-top:\(sepStyle);margin:\(max(5, pad - 4))px 0;"></div>
+                    <div style="font-size:11px;color:#cbd5e1;line-height:1.68;">
                       \(ePhone.isEmpty ? "" : "<div><strong style=\"color:\(c);\">M</strong> &nbsp;\(ePhone)</div>")
                       \(eEmail.isEmpty ? "" : "<div><strong style=\"color:\(c);\">E</strong> &nbsp;<a href=\"mailto:\(eEmail)\" style=\"color:#ffffff;text-decoration:none;\">\(eEmail)</a></div>")
                       \(eWeb.isEmpty ? "" : "<div><strong style=\"color:\(c);\">W</strong> &nbsp;<a href=\"\(eWebHref)\" style=\"color:#ffffff;text-decoration:none;\">\(eWeb)</a></div>")
                       \(eCity.isEmpty ? "" : "<div><strong style=\"color:\(c);\">A</strong> &nbsp;\(eCity)</div>")
                     </div>
-                    \(buildCircleSocials(style: style, bgHex: c, fgHex: "#0f172a", vertical: false))
+                    <div style="margin-top:8px;">\(buildStyledSocials(style: style, bgHex: c, fgHex: "#0f172a", vertical: false, shape: addons.socialShape))</div>
                   </td>
                 </tr></table>
               </td></tr>
@@ -930,7 +894,7 @@ enum SignatureRenderer {
             """
 
         // =========================================================================
-        // 8 MODÈLES MÉTIERS D'AUTEUR (.trades) — tous respectent visual.size
+        // 8 MODÈLES MÉTIERS D'AUTEUR (.trades) — 100 % réactifs à toutes les options
         // =========================================================================
 
         case "pro-realestate":
@@ -938,21 +902,21 @@ enum SignatureRenderer {
             let rInk = isDarkMail ? "#f4f4f5" : "#182230"
             let rMut = isDarkMail ? "#9ca3af" : "#566070"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(rInk);border:1px solid \(c);border-radius:4px;border-collapse:collapse;">
-              <tr><td style="padding:14px 16px;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);max-width:\(mw)px;width:100%;background:\(bg);color:\(rInk);border:1px solid \(c);border-radius:4px;border-collapse:collapse;">
+              <tr><td style="padding:\(pad + 3)px \(pad + 5)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding-right:15px;\">\(visHtml)</td>")
                   <td valign="middle">
                     <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                       <td>
-                        \(eCompany.isEmpty ? "" : "<div style=\"font-family:-apple-system,sans-serif;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);\">\(eCompany)</div>")
+                        \(eCompany.isEmpty ? "" : "<div style=\"font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);\">\(eCompany)</div>")
                         <div style="font-size:18px;font-weight:700;color:\(rInk);margin-top:2px;">\(eName)</div>
                         <div style="font-size:12px;font-style:italic;color:\(rMut);">\(eRole)</div>
                       </td>
                       <td align="right" valign="top" width="34"><img src="\(tradeIconSVGURI("key", color: c))" alt="" width="28" height="28" style="display:block;"></td>
                     </tr></table>
-                    <div style="border-top:1px solid \(c)55;margin:8px 0;"></div>
-                    <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(rMut);line-height:1.6;">
+                    <div style="border-top:\(sepStyle);margin:\(max(6, pad - 3))px 0;"></div>
+                    <div style="font-size:11.5px;color:\(rMut);line-height:1.6;">
                       <strong style="color:\(rInk);">\(ePhone)</strong> &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(rInk);text-decoration:none;">\(eEmail)</a><br>
                       <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
                     </div>
@@ -969,19 +933,19 @@ enum SignatureRenderer {
             let cInk = isDarkMail ? "#f5efe6" : "#261e1a"
             let cMut = isDarkMail ? "#b5a898" : "#6b5c52"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(cInk);border:3px double \(c);border-collapse:collapse;">
-              <tr><td style="padding:14px 18px;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);max-width:\(mw)px;width:100%;background:\(bg);color:\(cInk);border:3px double \(c);border-collapse:collapse;">
+              <tr><td style="padding:\(pad + 3)px \(pad + 6)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding-right:16px;\">\(visHtml)</td>")
                   <td valign="middle">
                     <table cellpadding="0" cellspacing="0" border="0"><tr>
                       <td valign="middle" style="padding-right:7px;"><img src="\(tradeIconSVGURI("toque", color: c))" alt="" width="22" height="22" style="display:block;"></td>
-                      <td valign="middle" style="font-family:-apple-system,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);">\(eCompany.isEmpty ? "TABLE D'AUTEUR" : eCompany)</td>
+                      <td valign="middle" style="font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);">\(eCompany.isEmpty ? "TABLE D'AUTEUR" : eCompany)</td>
                     </tr></table>
                     <div style="font-size:19px;font-weight:700;color:\(cInk);margin-top:4px;">\(eName)</div>
                     <div style="font-size:12px;font-style:italic;color:\(cMut);">\(eRole)</div>
-                    <div style="border-top:1px solid \(c)44;margin:8px 0;"></div>
-                    <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(cMut);line-height:1.6;">
+                    <div style="border-top:\(sepStyle);margin:\(max(6, pad - 3))px 0;"></div>
+                    <div style="font-size:11.5px;color:\(cMut);line-height:1.6;">
                       <a href="mailto:\(eEmail)" style="color:\(cInk);text-decoration:none;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
                       <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
                     </div>
@@ -996,8 +960,8 @@ enum SignatureRenderer {
         case "pro-automotive":
             let autoBg = "background-color:#121318;color-scheme:only light;-apple-color-filter:none;"
             return """
-            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#121318" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(autoBg)color:#f4f4f5;border-radius:10px;overflow:hidden;border-left:5px solid \(c);border-collapse:collapse;">
-              <tr><td bgcolor="#121318" style="\(autoBg)padding:14px 16px;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#121318" style="font-family:\(ff);max-width:\(mw)px;width:100%;\(autoBg)color:#f4f4f5;border-radius:10px;overflow:hidden;border-left:5px solid \(c);border-collapse:collapse;">
+              <tr><td bgcolor="#121318" style="\(autoBg)padding:\(pad + 3)px \(pad + 5)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visDarkHtml)</td>")
                   <td valign="middle">
@@ -1009,12 +973,12 @@ enum SignatureRenderer {
                       </td>
                       <td align="right" valign="top" width="46"><img src="\(tradeIconSVGURI("tach", color: c))" alt="" width="44" height="26" style="display:block;"></td>
                     </tr></table>
-                    <div style="border-top:1px solid #27272a;margin:8px 0;"></div>
+                    <div style="border-top:\(sepStyle);margin:\(max(6, pad - 3))px 0;"></div>
                     <div style="font-size:11.5px;color:#d4d4d8;line-height:1.6;">
                       <strong style="color:#ffffff;">\(ePhone)</strong> &nbsp;|&nbsp; <a href="mailto:\(eEmail)" style="color:#ffffff;text-decoration:none;">\(eEmail)</a><br>
                       <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
                     </div>
-                    \(buildCircleSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false))\(ctaHtml)
+                    <div style="margin-top:8px;">\(buildStyledSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false, shape: addons.socialShape))</div>\(ctaHtml)
                   </td>
                 </tr></table>
                 \(bannerHtml)\(legalHtml)
@@ -1027,17 +991,17 @@ enum SignatureRenderer {
             let fInk = isDarkMail ? "#edf2ee" : "#223127"
             let fMut = isDarkMail ? "#9fb3a5" : "#586b5e"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(fInk);border:1px solid \(c)55;border-radius:12px;border-collapse:collapse;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);max-width:\(mw)px;width:100%;background:\(bg);color:\(fInk);border:1px solid \(c)55;border-radius:12px;border-collapse:collapse;">
               <tr>
-                <td width="34" valign="middle" align="center" style="padding:10px 4px 10px 10px;border-right:1px dashed \(c)55;">
+                <td width="34" valign="middle" align="center" style="padding:10px 4px 10px 10px;border-right:\(sepStyle);">
                   <img src="\(tradeIconSVGURI("botanical", color: c))" alt="" width="26" height="70" style="display:block;">
                 </td>
-                \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding:14px 0 14px 14px;\">\(visHtml)</td>")
-                <td valign="middle" style="padding:14px 16px;">
-                  \(eCompany.isEmpty ? "" : "<div style=\"font-family:-apple-system,sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);\">\(eCompany)</div>")
+                \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 18)\" style=\"padding:\(pad + 3)px 0 \(pad + 3)px 14px;\">\(visHtml)</td>")
+                <td valign="middle" style="padding:\(pad + 3)px \(pad + 5)px;">
+                  \(eCompany.isEmpty ? "" : "<div style=\"font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:\(c);\">\(eCompany)</div>")
                   <div style="font-size:18px;font-weight:700;color:\(fInk);margin-top:2px;">\(eName)</div>
                   <div style="font-size:12px;font-style:italic;color:\(fMut);">\(eRole)</div>
-                  <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(fMut);margin-top:8px;line-height:1.6;">
+                  <div style="font-size:11.5px;color:\(fMut);margin-top:8px;line-height:1.6;">
                     <a href="mailto:\(eEmail)" style="color:\(fInk);text-decoration:none;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
                     <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
                   </div>
@@ -1052,28 +1016,28 @@ enum SignatureRenderer {
             let lInk = isDarkMail ? "#f3f4f6" : "#141c2b"
             let lMut = isDarkMail ? "#9ca3af" : "#4b5563"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Georgia,'Times New Roman',serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(lInk);border-left:4px solid \(c);border-top:1px solid \(c)33;border-right:1px solid \(c)22;border-bottom:1px solid \(c)22;border-collapse:collapse;">
-              <tr><td style="padding:13px 16px;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);max-width:\(mw)px;width:100%;background:\(bg);color:\(lInk);border-left:4px solid \(c);border-top:1px solid \(c)33;border-right:1px solid \(c)22;border-bottom:1px solid \(c)22;border-collapse:collapse;">
+              <tr><td style="padding:\(pad + 2)px \(pad + 5)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visHtml.isEmpty ? "" : "<td valign=\"top\" width=\"\(visSize + 18)\" style=\"padding-right:14px;\">\(visHtml)</td>")
                   <td valign="top">
                     <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                       <td>
                         <div style="font-size:17px;font-weight:700;color:\(lInk);">\(eName)</div>
-                        <div style="font-family:-apple-system,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:\(c);margin-top:2px;">\(eRole)</div>
+                        <div style="font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:\(c);margin-top:2px;">\(eRole)</div>
                         \(eCompany.isEmpty ? "" : "<div style=\"font-size:11.5px;font-style:italic;color:\(lMut);\">\(eCompany)</div>")
                       </td>
                       <td align="right" valign="top" width="32"><img src="\(tradeIconSVGURI("scales", color: c))" alt="" width="28" height="28" style="display:block;"></td>
                     </tr></table>
-                    <div style="border-top:2px double \(c)66;margin:8px 0;"></div>
-                    <div style="font-family:-apple-system,sans-serif;font-size:11.5px;color:\(lMut);line-height:1.6;">
+                    <div style="border-top:\(sepStyle);margin:\(max(6, pad - 3))px 0;"></div>
+                    <div style="font-size:11.5px;color:\(lMut);line-height:1.6;">
                       <a href="mailto:\(eEmail)" style="color:\(lInk);text-decoration:none;">\(eEmail)</a> &nbsp;|&nbsp; \(ePhone)<br>
                       <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;|&nbsp; \(eCity)")
                     </div>
                     \(socialHtml)\(ctaHtml)
                   </td>
                 </tr></table>
-                <div style="margin-top:9px;padding-top:6px;border-top:1px solid \(c)22;font-family:-apple-system,sans-serif;font-size:9.5px;color:\(subtle);">\(escapeHTML(L.t("prev.legal.counsel")))</div>
+                <div style="margin-top:9px;padding-top:6px;border-top:1px solid \(c)22;font-size:9.5px;color:\(subtle);">\(escapeHTML(L.t("prev.legal.counsel")))</div>
               </td></tr>
             </table>\(bannerHtml)
             """
@@ -1083,16 +1047,16 @@ enum SignatureRenderer {
             let aInk = isDarkMail ? "#eaf2ff" : "#102442"
             let line = "\(c)66"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:Menlo,Consolas,monospace;max-width:\(mw)px;width:100%;background:\(bg);color:\(aInk);border:1.5px solid \(c);border-collapse:collapse;">
-              <tr><td colspan="2" style="padding:5px 12px;border-bottom:1px solid \(line);font-size:9.5px;color:\(c);letter-spacing:.08em;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);max-width:\(mw)px;width:100%;background:\(bg);color:\(aInk);border:1.5px solid \(c);border-collapse:collapse;">
+              <tr><td colspan="2" style="padding:5px 12px;border-bottom:1px solid \(line);font-family:Menlo,Consolas,monospace;font-size:9.5px;color:\(c);letter-spacing:.08em;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td>&larr; \(mw) mm &rarr;</td><td align="right">ECH. 1:100 &middot; PLAN A4</td></tr></table>
               </td></tr>
               <tr>
-                \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 24)\" style=\"padding:12px;border-right:1px solid \(line);\">\(visHtml)</td>")
-                <td valign="middle" style="padding:12px 14px;">
-                  <div style="font-family:-apple-system,sans-serif;font-size:16.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:\(aInk);">\(eName)</div>
+                \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 24)\" style=\"padding:\(pad + 1)px;border-right:1px solid \(line);\">\(visHtml)</td>")
+                <td valign="middle" style="padding:\(pad + 1)px \(pad + 3)px;">
+                  <div style="font-size:16.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:\(aInk);">\(eName)</div>
                   <div style="font-size:11px;color:\(c);margin-top:2px;">\(roleCompanyLine)</div>
-                  <div style="border-top:1px dashed \(line);margin:8px 0;"></div>
+                  <div style="border-top:\(sepStyle);margin:\(max(6, pad - 3))px 0;"></div>
                   <div style="font-size:11px;line-height:1.65;">
                     <a href="mailto:\(eEmail)" style="color:\(aInk);text-decoration:none;">\(eEmail)</a> &middot; \(ePhone)<br>
                     <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &middot; \(eCity)")
@@ -1106,19 +1070,20 @@ enum SignatureRenderer {
         case "pro-audio":
             let audioBg = "background-color:#15131c;color-scheme:only light;-apple-color-filter:none;"
             return """
-            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#15131c" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(audioBg)color:#f5f3ff;border-radius:12px;border:1px solid #2e2940;border-collapse:collapse;">
-              <tr><td bgcolor="#15131c" style="\(audioBg)padding:14px 16px;">
+            <table class="msigns-lock" cellpadding="0" cellspacing="0" border="0" bgcolor="#15131c" style="font-family:\(ff);max-width:\(mw)px;width:100%;\(audioBg)color:#f5f3ff;border-radius:12px;border:1px solid #2e2940;border-collapse:collapse;">
+              <tr><td bgcolor="#15131c" style="\(audioBg)padding:\(pad + 3)px \(pad + 5)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visDarkHtml)</td>")
                   <td valign="middle">
                     <div style="margin-bottom:6px;"><img src="\(tradeIconSVGURI("wave", color: c))" alt="" width="120" height="20" style="display:block;"></div>
                     <div style="font-size:17px;font-weight:800;color:#ffffff;letter-spacing:.02em;">\(eName)</div>
                     <div style="font-size:11.5px;color:\(c);font-weight:600;margin-top:1px;">\(roleCompanyLine)</div>
-                    <div style="font-size:11.5px;color:#a1a1aa;margin-top:7px;line-height:1.6;">
+                    <div style="border-top:\(sepStyle);margin:\(max(5, pad - 4))px 0;"></div>
+                    <div style="font-size:11.5px;color:#a1a1aa;line-height:1.6;">
                       <a href="mailto:\(eEmail)" style="color:#ffffff;text-decoration:none;">\(eEmail)</a> &nbsp;&middot;&nbsp; \(ePhone)<br>
                       <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">&#9835; \(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
                     </div>
-                    \(buildCircleSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false))\(ctaHtml)
+                    <div style="margin-top:8px;">\(buildStyledSocials(style: style, bgHex: c, fgHex: "#ffffff", vertical: false, shape: addons.socialShape))</div>\(ctaHtml)
                   </td>
                 </tr></table>
                 \(bannerHtml)\(legalHtml)
@@ -1131,8 +1096,8 @@ enum SignatureRenderer {
             let mInk = isDarkMail ? "#ecfdf5" : "#132a27"
             let mMut = isDarkMail ? "#99b8b3" : "#4a6b66"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:\(bg);color:\(mInk);border:1px solid \(c)44;border-radius:14px;border-collapse:collapse;">
-              <tr><td style="padding:14px 16px;">
+            <table cellpadding="0" cellspacing="0" border="0" style="font-family:\(ff);max-width:\(mw)px;width:100%;background:\(bg);color:\(mInk);border:1px solid \(c)44;border-radius:14px;border-collapse:collapse;">
+              <tr><td style="padding:\(pad + 3)px \(pad + 5)px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visHtml)</td>")
                   <td valign="middle">
@@ -1143,7 +1108,8 @@ enum SignatureRenderer {
                       </td>
                       <td align="right" valign="top" width="32"><img src="\(tradeIconSVGURI("medical", color: c))" alt="" width="28" height="28" style="display:block;"></td>
                     </tr></table>
-                    <div style="font-size:11.5px;color:\(mMut);margin-top:7px;line-height:1.6;">
+                    <div style="border-top:\(sepStyle);margin:\(max(5, pad - 4))px 0;"></div>
+                    <div style="font-size:11.5px;color:\(mMut);line-height:1.6;">
                       <strong style="color:\(mInk);">\(ePhone)</strong> &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:\(mInk);text-decoration:none;">\(eEmail)</a><br>
                       <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:700;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
                     </div>
@@ -1473,16 +1439,34 @@ enum SignatureRenderer {
         }
     }
 
-    private static func buildCircleSocials(style: StyleConfig, bgHex: String, fgHex: String, vertical: Bool) -> String {
+    private static func buildStyledSocials(style: StyleConfig, bgHex: String, fgHex: String, vertical: Bool, shape: SocialIconShape) -> String {
         let ordered = SocialNetwork.allCases.filter { style.activeSocials.contains($0) }
         guard !ordered.isEmpty else { return "" }
+        let radius: String = {
+            switch shape {
+            case .circle: return "999px"
+            case .square: return "2px"
+            case .rounded, .outline: return "6px"
+            }
+        }()
+        let isOutline = shape == .outline
+        let effBg = isOutline ? "transparent" : bgHex
+        let effFg = isOutline ? bgHex : fgHex
+        let effBorder = isOutline ? "border:1.2px solid \(bgHex);" : ""
         let items = ordered.map { net -> String in
             let href = sanitizeURL(style.socialURLs[net.rawValue] ?? net.defaultURL)
             let label = escapeHTML(net.displayName)
-            let margin = vertical ? "margin:0 0 5px 0;display:flex;" : "margin:0 0 0 5px;display:inline-flex;"
-            return "<a href=\"\(href)\" title=\"\(label)\" style=\"\(margin)align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:\(bgHex);color:\(fgHex);text-decoration:none;vertical-align:middle;\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\(socialSVGPath(net))</svg></a>"
+            switch style.socStyle {
+            case .icons:
+                let margin = vertical ? "margin:0 0 5px 0;display:flex;" : "margin:0 4px 3px 0;display:inline-flex;"
+                return "<a href=\"\(href)\" title=\"\(label)\" style=\"\(margin)align-items:center;justify-content:center;width:22px;height:22px;border-radius:\(radius);background:\(effBg);\(effBorder)color:\(effFg);text-decoration:none;vertical-align:middle;\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\(socialSVGPath(net))</svg></a>"
+            case .pills:
+                return "<a href=\"\(href)\" style=\"display:inline-block;padding:2px 7px;margin:0 4px 3px 0;border-radius:\(radius);background:\(effBg);\(effBorder)color:\(effFg);text-decoration:none;font-size:10px;font-weight:600;\">\(label)</a>"
+            case .links:
+                return "<a href=\"\(href)\" style=\"color:\(bgHex);text-decoration:none;font-size:11px;font-weight:600;margin-right:8px;\">\(label)</a>"
+            }
         }.joined()
-        return vertical ? "<div style=\"display:inline-block;\">\(items)</div>" : "<span style=\"white-space:nowrap;\">\(items)</span>"
+        return vertical && style.socStyle == .icons ? "<div style=\"display:inline-block;\">\(items)</div>" : "<span style=\"white-space:normal;\">\(items)</span>"
     }
 
     private static func svgDataURI(_ svg: String) -> String {

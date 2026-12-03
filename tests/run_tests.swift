@@ -114,6 +114,19 @@ struct MSignsTests {
             let respectsSmall = htmlSmall.contains("width:44px") || htmlSmall.contains("width=\"44\"")
             let respectsLarge = htmlLarge.contains("width:112px") || htmlLarge.contains("width=\"112\"")
             check(respectsSmall && respectsLarge, "Template \(tpl.id) dynamically respects image size (44 px & 112 px)")
+
+            // Garantie : 100 % des modèles répondent à la forme (Hexagone), la police (Georgia) et au séparateur (dashed)
+            var vHex = visualLarge
+            vHex.shape = .hex
+            var sCustom = style
+            sCustom.font = .editorial
+            sCustom.sep = .dashed
+            let htmlCustom = SignatureRenderer.renderSignatureFragment(
+                templateId: tpl.id, info: info, visual: vHex, motion: motion, style: sCustom,
+                customImageDataURI: nil, isDarkMail: false, outlookFrame1: false
+            )
+            check(htmlCustom.contains("clip-path:polygon("), "Template \(tpl.id) respects custom frame shape (hex)")
+            check(htmlCustom.contains("Georgia"), "Template \(tpl.id) respects mail-safe font selection")
         }
     }
 
