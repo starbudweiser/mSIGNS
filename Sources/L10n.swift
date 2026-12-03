@@ -654,6 +654,7 @@ enum L {
         "inst.apple.alert.relaunch": "Fermer Mail, installer et relancer",
         "inst.apple.alert.copyonly": "Copier seulement (⌘V)",
         "toast.applemail.installed": "Signature « %@ » ajoutée dans Apple Mail (Réglages → Signatures)",
+        "prev.install.default": "Installer la signature dans %@",
 
         // À propos
         "about.menu": "À propos de mSIGNS",
@@ -1263,6 +1264,7 @@ enum L {
         "inst.apple.alert.relaunch": "Quit Mail, install & relaunch",
         "inst.apple.alert.copyonly": "Copy only (⌘V)",
         "toast.applemail.installed": "Signature \"%@\" added to Apple Mail (Settings → Signatures)",
+        "prev.install.default": "Install signature in %@",
 
         "about.menu": "About mSIGNS",
         "about.version": "Version %@ (%@)",
@@ -1871,6 +1873,7 @@ enum L {
         "inst.apple.alert.relaunch": "Cerrar Mail, instalar y reabrir",
         "inst.apple.alert.copyonly": "Solo copiar (⌘V)",
         "toast.applemail.installed": "Firma «%@» añadida a Apple Mail (Ajustes → Firmas)",
+        "prev.install.default": "Instalar la firma en %@",
 
         "about.menu": "Acerca de mSIGNS",
         "about.version": "Versión %@ (%@)",
@@ -2479,6 +2482,7 @@ enum L {
         "inst.apple.alert.relaunch": "Chiudi Mail, installa e riapri",
         "inst.apple.alert.copyonly": "Copia soltanto (⌘V)",
         "toast.applemail.installed": "Firma «%@» aggiunta in Apple Mail (Impostazioni → Firme)",
+        "prev.install.default": "Installa la firma in %@",
 
         "about.menu": "Informazioni su mSIGNS",
         "about.version": "Versione %@ (%@)",

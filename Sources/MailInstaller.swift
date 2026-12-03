@@ -271,6 +271,44 @@ enum MailInstaller {
         return dirs
     }
 
+    struct DefaultMailClientInfo: Equatable {
+        let client: InstallClientGuide
+        let displayName: String
+    }
+
+    /// Détecte le client de messagerie configuré par défaut sur macOS (via le gestionnaire d'URL mailto:).
+    static func detectDefaultMailClient() -> DefaultMailClientInfo {
+        guard let mailto = URL(string: "mailto:"),
+              let appURL = NSWorkspace.shared.urlForApplication(toOpen: mailto) else {
+            return DefaultMailClientInfo(client: .appleMail, displayName: "Apple Mail")
+        }
+        let bundle = Bundle(url: appURL)
+        let bid = (bundle?.bundleIdentifier ?? "").lowercased()
+        let rawName = (bundle?.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
+            ?? (bundle?.object(forInfoDictionaryKey: "CFBundleName") as? String)
+            ?? appURL.deletingPathExtension().lastPathComponent
+
+        if bid == "com.apple.mail" {
+            return DefaultMailClientInfo(client: .appleMail, displayName: "Apple Mail")
+        }
+        if bid.contains("outlook") {
+            return DefaultMailClientInfo(client: .outlook, displayName: "Outlook")
+        }
+        if bid.contains("thunderbird") {
+            return DefaultMailClientInfo(client: .thunderbird, displayName: "Thunderbird")
+        }
+        if bid.contains("readdle") || bid.contains("spark") {
+            return DefaultMailClientInfo(client: .spark, displayName: "Spark Mail")
+        }
+        if bid.contains("mimestream") {
+            return DefaultMailClientInfo(client: .gmail, displayName: "Mimestream")
+        }
+        if bid.contains("safari") || bid.contains("chrome") || bid.contains("firefox") || bid.contains("brave") || bid.contains("arc") || bid.contains("edgemac") {
+            return DefaultMailClientInfo(client: .webmail, displayName: rawName)
+        }
+        return DefaultMailClientInfo(client: .webmail, displayName: rawName.isEmpty ? "Apple Mail" : rawName)
+    }
+
     enum AppleMailInstallOutcome {
         case installed(signatureName: String, relaunchedMail: Bool)
         case copiedOnly

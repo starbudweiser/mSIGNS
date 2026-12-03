@@ -592,6 +592,12 @@ struct MSignsTests {
         } else {
             check(false, "AllSignatures.plist readable as XML plist")
         }
+
+        // Détection du client mail par défaut (mailto:)
+        let detectedMail = MailInstaller.detectDefaultMailClient()
+        check(!detectedMail.displayName.isEmpty, "Default mail client detected (\(detectedMail.displayName))")
+        let prevLabel = L.t("prev.install.default", detectedMail.displayName)
+        check(prevLabel.contains(detectedMail.displayName), "Localized install button includes detected client name")
     }
 
     // 8. Performance du moteur de rendu (1100 rendus complets)

@@ -1398,8 +1398,12 @@ private struct PreviewWorkspaceView: View {
 
                 Button(L.t("menu.copy.html")) { store.copyHTML() }
                     .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
-                Button("Apple Mail") { store.installToAppleMail() }
-                    .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
+                Button {
+                    store.installInDefaultMailClient()
+                } label: {
+                    Label(L.t("prev.install.default", store.defaultMailClient.displayName), systemImage: "arrow.down.to.line")
+                }
+                .buttonStyle(FlatButtonStyle(prominent: true, compact: true, tintOverride: Theme.ok))
             }
         }
         .padding(14)

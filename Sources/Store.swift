@@ -84,6 +84,7 @@ final class AppStore: ObservableObject {
         }
     }
     @Published var installClient: InstallClientGuide = .appleMail
+    @Published private(set) var defaultMailClient: MailInstaller.DefaultMailClientInfo = MailInstaller.detectDefaultMailClient()
 
     // Lecteur d'animation live (avant export GIF)
     @Published var animPlaying: Bool = false
@@ -916,6 +917,24 @@ final class AppStore: ObservableObject {
         let frag = (clientTag == "outlook") ? renderOutlookFragment() : cachedSignatureHTML
         if let file = MailInstaller.exportStandaloneHTML(clientTag: clientTag, htmlFragment: frag, info: info) {
             showToast(L.t("toast.export.htmlfile", file.lastPathComponent))
+        }
+    }
+
+    func installInDefaultMailClient() {
+        defaultMailClient = MailInstaller.detectDefaultMailClient()
+        switch defaultMailClient.client {
+        case .appleMail:
+            installToAppleMail()
+        case .outlook:
+            exportOutlookPack()
+        case .thunderbird:
+            exportStandaloneClientHTML(clientTag: "thunderbird")
+        case .spark:
+            copyForSpark()
+        case .gmail:
+            copyForGmail()
+        case .webmail, .iosMail, .teamCSV:
+            copyForWebmail()
         }
     }
 

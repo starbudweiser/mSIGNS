@@ -153,8 +153,10 @@ extension View {
 struct FlatButtonStyle: ButtonStyle {
     var prominent: Bool = false
     var compact: Bool = false
+    var tintOverride: Color? = nil
 
     func makeBody(configuration: Configuration) -> some View {
+        let baseTint = tintOverride ?? Theme.accent
         configuration.label
             .font(.system(size: compact ? 11.5 : 12, weight: prominent ? .semibold : .medium))
             .foregroundStyle(prominent ? Color.white : Theme.text)
@@ -163,7 +165,7 @@ struct FlatButtonStyle: ButtonStyle {
             .background(
                 RoundedRectangle(cornerRadius: compact ? 8 : 9, style: .continuous)
                     .fill(prominent
-                          ? Theme.accent.opacity(configuration.isPressed ? 0.84 : 1.0)
+                          ? baseTint.opacity(configuration.isPressed ? 0.84 : 1.0)
                           : (configuration.isPressed ? Theme.controlActive : Theme.control))
             )
             .contentShape(RoundedRectangle(cornerRadius: compact ? 8 : 9, style: .continuous))
