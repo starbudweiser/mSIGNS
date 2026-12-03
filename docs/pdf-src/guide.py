@@ -23,7 +23,7 @@ d.add(title(("Modèles", "Templates"), ("L'espace de travail", "The workspace"))
       ("Modèles", "Templates"))
 
 # 2 -------------------------------------------------------------------------------------------------------------------------------
-d.opener("2", ("Photo, logo et calligraphie", "Photo, logo and calligraphy"),
+d.opener("2", ("Visuel et plume", "Visuals and pen"),
          ("Cadrer un portrait au pixel près et signer à la plume.",
           "Frame a portrait cleanly and sign with a calligraphy stroke."),
          "studio.jpg", ("Studio", "Studio"), right=True)
@@ -35,7 +35,7 @@ d.add(title(("Visuel", "Visual"), ("Designer Photo & Logo", "Photo & Logo Design
                ("Quatre contours (aucun, fin, accent, double) et quatre filtres (original, noir et blanc, sépia, contraste).", "Four borders (none, thin, accent, double) and four filters (original, monochrome, sepia, contrast).")]),
       ("Studio", "Studio"))
 
-d.add(title(("Plume", "Pen"), ("Calligraphie, Photologo et GIF animé", "Calligraphy, Photologo and animated GIF")) +
+d.add(title(("Plume", "Pen"), ("Plume, Photologo et GIF", "Pen, Photologo and GIF")) +
       shot("plume", ("Six polices calligraphiques libres, signature manuscrite vectorielle, filigrane Photologo HD et export GIF animé de moins de 50 Ko.",
                      "Six open-license calligraphy fonts, vector handwritten signature, HD Photologo watermark and animated GIF export under 50 KB.")) +
       text("L'onglet Animé montre exactement la première image fixe affichée par Outlook classique, afin d'éviter un bloc blanc chez vos correspondants.",
@@ -67,7 +67,7 @@ d.add(title(("Export", "Export"), ("Formats par client mail", "Formats by mail c
       ("Export", "Export"))
 
 d.chapter("4", ("Raccourcis et réglages", "Shortcuts and settings"))
-d.add(title(("Raccourcis", "Shortcuts"), ("Aller plus vite au clavier", "Work faster with the keyboard")) +
+d.add(title(("Raccourcis", "Shortcuts"), ("Raccourcis clavier", "Keyboard shortcuts")) +
       table((["Raccourci", "Action"], ["Shortcut", "Action"]),
             [(["⌘I", "Importer depuis Apple Mail, Contacts ou un fichier"], ["⌘I", "Import from Apple Mail, Contacts or a file"]),
              (["⌘S", "Enregistrer la signature dans Mes signatures"], ["⌘S", "Save signature to Saved signatures"]),

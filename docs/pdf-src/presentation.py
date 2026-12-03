@@ -12,7 +12,7 @@ d.opener("1", ("Pourquoi mSIGNS", "Why mSIGNS"),
           "Web signature builders ask for an account and store your contact details on a server. mSIGNS keeps everything on your Mac."),
          "why.jpg", ("Présentation", "Overview"))
 
-d.add(title(("Présentation", "Overview"), ("Ce que l'appli fait à votre place", "What the app handles for you")) +
+d.add(title(("Présentation", "Overview"), ("Ce que fait mSIGNS", "What mSIGNS does")) +
       cards([("30 modèles prêts à l'emploi", "Dix mises en page classiques, douze créations graphiques et huit modèles métiers. Chaque option visuelle (forme, police, densité, filet, icônes) s'applique à tous les modèles.",
               "30 ready-to-use templates", "Ten classic layouts, twelve graphic designs and eight trade templates. Every visual setting (frame shape, font, spacing, divider, icons) works across all templates."),
              ("Import local en lecture seule", "mSIGNS lit vos anciennes signatures Apple Mail, vos messages envoyés, vos fiches Contacts, un fichier vCard ou du HTML. Aucun fichier d'origine n'est modifié.",
@@ -53,7 +53,7 @@ d.opener("3", ("En bref", "At a glance"),
           "Technical specs and the deliberate boundaries of mSIGNS."),
          "brief.jpg", ("En bref", "At a glance"))
 
-d.add(title(("En bref", "At a glance"), ("Fiche technique et limites", "Facts and limits")) +
+d.add(title(("En bref", "At a glance"), ("Fiche technique", "Technical specs")) +
       table((["Sujet", "Détail"], ["Topic", "Detail"]),
             [(["Version", "1.0.0 · licence MIT"], ["Version", "1.0.0 · MIT license"]),
              (["Système", "macOS 15 ou plus · Apple Silicon"], ["System", "macOS 15 or later · Apple Silicon"]),
