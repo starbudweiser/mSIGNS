@@ -185,47 +185,186 @@ enum MailInstaller {
         return dest
     }
 
-    /// Construit le contenu MIME d'un fichier .mailsignature compatible Apple Mail macOS.
-    static func buildAppleMailSignatureData(htmlFragment: String) -> Data {
-        let uuid = UUID().uuidString
-        let mime = """
-        Content-Transfer-Encoding: 8bit\r
-        Content-Type: text/html; charset=utf-8\r
-        Message-Id: <\(uuid)@msigns.local>\r
-        Mime-Version: 1.0 (mSIGNS)\r
-        \r
-        <!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;">\(htmlFragment)</body></html>
-        """
+    /// Construit le contenu MIME d'un fichier .mailsignature au format natif Apple Mail macOS.
+    static func buildAppleMailSignatureData(htmlFragment: String, messageIdUUID: String = UUID().uuidString) -> Data {
+        let cleaned = buildGmailOptimizedHTML(htmlFragment)
+        let mime = "Content-Transfer-Encoding: 8bit\n"
+            + "Content-Type: text/html;\n"
+            + "\tcharset=utf-8\n"
+            + "Message-Id: <\(messageIdUUID)>\n"
+            + "Mime-Version: 1.0 (Mac OS X Mail)\n"
+            + "\n"
+            + "<body style=\"margin:0;padding:0;\">\(cleaned)</body>\n"
         return Data(mime.utf8)
     }
 
-    /// Exporte un fichier .mailsignature dans un dossier choisi (ou dossier Signatures Apple Mail si accessible) et copie aussi en riche.
-    @MainActor
-    static func installToAppleMail(htmlFragment: String, plainFallback: String) -> URL? {
-        copyRichSignature(htmlFragment: htmlFragment, plainFallback: plainFallback)
-        let data = buildAppleMailSignatureData(htmlFragment: htmlFragment)
+    /// Enregistre ou met à jour une entrée dans AllSignatures.plist (sans jamais toucher aux autres signatures existantes).
+    @discardableResult
+    static func registerSignatureInPlist(plistURL: URL, uniqueId: String, displayName: String) -> Bool {
+        var entries: [[String: Any]] = []
+        if let existingData = try? Data(contentsOf: plistURL),
+           let parsed = try? PropertyListSerialization.propertyList(from: existingData, options: [], format: nil) as? [[String: Any]] {
+            entries = parsed
+        }
 
-        // Essaie le dossier Signatures d'Apple Mail s'il est accessible en écriture, sinon demande où enregistrer.
+        let newEntry: [String: Any] = [
+            "SignatureIsRich": true,
+            "SignatureName": displayName,
+            "SignatureUniqueId": uniqueId
+        ]
+
+        // Si une signature mSIGNS porte déjà ce nom, on réutilise sa position (pas de doublon dans la liste).
+        if let idx = entries.firstIndex(where: { ($0["SignatureName"] as? String) == displayName }) {
+            let oldUUID = entries[idx]["SignatureUniqueId"] as? String
+            entries[idx] = newEntry
+            if let old = oldUUID, old != uniqueId {
+                let oldFile = plistURL.deletingLastPathComponent().appendingPathComponent("\(old).mailsignature")
+                try? FileManager.default.removeItem(at: oldFile)
+            }
+        } else {
+            entries.append(newEntry)
+        }
+
+        guard let outData = try? PropertyListSerialization.data(fromPropertyList: entries, format: .xml, options: 0) else {
+            return false
+        }
+        do {
+            try outData.write(to: plistURL, options: .atomic)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// Découvre tous les dossiers Signatures actifs d'Apple Mail (iCloud Drive Mail + Local V*, tri numérique V10 > V9).
+    static func discoverWritableAppleMailSignatureDirs() -> [URL] {
         let fm = FileManager.default
-        let mailRoot = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Mail")
-        if let versions = try? fm.contentsOfDirectory(at: mailRoot, includingPropertiesForKeys: nil) {
-            let latest = versions.filter { $0.lastPathComponent.hasPrefix("V") }.sorted { $0.lastPathComponent > $1.lastPathComponent }.first
-            if let sigDir = latest?.appendingPathComponent("MailData/Signatures"), fm.isWritableFile(atPath: sigDir.path) {
-                let target = sigDir.appendingPathComponent("mSIGNS-\(UUID().uuidString.prefix(8)).mailsignature")
-                if (try? data.write(to: target, options: .atomic)) != nil {
-                    NSWorkspace.shared.activateFileViewerSelecting([target])
-                    return target
-                }
+        let home = fm.homeDirectoryForCurrentUser
+        var dirs: [URL] = []
+
+        // 1. Dossier iCloud Mail (prioritaire quand iCloud Drive synchronise les signatures Mail)
+        let icloudData = home.appendingPathComponent("Library/Mobile Documents/com~apple~mail/Data")
+        if let versions = try? fm.contentsOfDirectory(at: icloudData, includingPropertiesForKeys: nil) {
+            let latest = versions
+                .filter { $0.lastPathComponent.hasPrefix("V") }
+                .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedDescending }
+                .first
+            if let sigDir = latest?.appendingPathComponent("Signatures"), fm.isWritableFile(atPath: sigDir.path) {
+                dirs.append(sigDir)
             }
         }
 
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "mSIGNS.mailsignature"
-        panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let dest = panel.url else { return nil }
-        try? data.write(to: dest, options: .atomic)
-        NSWorkspace.shared.activateFileViewerSelecting([dest])
-        return dest
+        // 2. Dossier local Apple Mail (~/Library/Mail/V*/MailData/Signatures)
+        let mailRoot = home.appendingPathComponent("Library/Mail")
+        if let versions = try? fm.contentsOfDirectory(at: mailRoot, includingPropertiesForKeys: nil) {
+            let latest = versions
+                .filter { $0.lastPathComponent.hasPrefix("V") }
+                .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedDescending }
+                .first
+            if let sigDir = latest?.appendingPathComponent("MailData/Signatures"), fm.isWritableFile(atPath: sigDir.path) {
+                dirs.append(sigDir)
+            }
+        }
+
+        return dirs
+    }
+
+    enum AppleMailInstallOutcome {
+        case installed(signatureName: String, relaunchedMail: Bool)
+        case copiedOnly
+        case exportedFile(URL)
+        case cancelled
+    }
+
+    /// Installe réellement la signature dans Apple Mail (fichier <UUID>.mailsignature + enregistrement dans AllSignatures.plist local & iCloud).
+    @MainActor
+    static func installToAppleMail(htmlFragment: String, plainFallback: String, signatureName: String) -> AppleMailInstallOutcome {
+        copyRichSignature(htmlFragment: htmlFragment, plainFallback: plainFallback)
+
+        let cleanTitle = signatureName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let displayName = cleanTitle.isEmpty ? "mSIGNS" : "mSIGNS — \(cleanTitle)"
+        let sigDirs = discoverWritableAppleMailSignatureDirs()
+
+        guard !sigDirs.isEmpty else {
+            // Fallback sans accès disque ~/Library/Mail : enregistrement manuel + presse-papiers riche prêt pour ⌘V
+            let data = buildAppleMailSignatureData(htmlFragment: htmlFragment)
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = "mSIGNS.mailsignature"
+            panel.canCreateDirectories = true
+            guard panel.runModal() == .OK, let dest = panel.url else { return .copiedOnly }
+            try? data.write(to: dest, options: .atomic)
+            NSWorkspace.shared.activateFileViewerSelecting([dest])
+            return .exportedFile(dest)
+        }
+
+        // Si Apple Mail est ouvert, il écrase AllSignatures.plist depuis la RAM : proposer de le fermer brièvement puis de le relancer.
+        let runningMail = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.mail")
+        var shouldRelaunchMail = false
+        if !runningMail.isEmpty {
+            let alert = NSAlert()
+            alert.alertStyle = .informational
+            alert.messageText = L.t("inst.apple.alert.title")
+            alert.informativeText = L.t("inst.apple.alert.body", displayName)
+            alert.addButton(withTitle: L.t("inst.apple.alert.relaunch"))
+            alert.addButton(withTitle: L.t("inst.apple.alert.copyonly"))
+            let resp = alert.runModal()
+            if resp == .alertSecondButtonReturn {
+                return .copiedOnly
+            }
+            shouldRelaunchMail = true
+            for app in runningMail { app.terminate() }
+            let deadline = Date().addingTimeInterval(4.5)
+            while Date() < deadline && !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.mail").isEmpty {
+                RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.08))
+            }
+        }
+
+        // Réutiliser l'UUID si une signature du même nom existe déjà dans le premier plist, sinon créer un nouvel UUID majuscule.
+        var sigUUID = UUID().uuidString.uppercased()
+        if let firstDir = sigDirs.first,
+           let data = try? Data(contentsOf: firstDir.appendingPathComponent("AllSignatures.plist")),
+           let entries = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [[String: Any]],
+           let existing = entries.first(where: { ($0["SignatureName"] as? String) == displayName }),
+           let existingUUID = existing["SignatureUniqueId"] as? String, !existingUUID.isEmpty {
+            sigUUID = existingUUID
+        }
+
+        let mimeData = buildAppleMailSignatureData(htmlFragment: htmlFragment, messageIdUUID: UUID().uuidString.uppercased())
+        var wroteAtLeastOne = false
+        let fm = FileManager.default
+
+        for dir in sigDirs {
+            // Nettoyer les éventuels anciens fichiers orphelins mSIGNS-*.mailsignature (non indexés)
+            if let existingFiles = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+                for f in existingFiles where f.lastPathComponent.hasPrefix("mSIGNS-") && f.pathExtension == "mailsignature" {
+                    try? fm.removeItem(at: f)
+                }
+            }
+
+            let targetFile = dir.appendingPathComponent("\(sigUUID).mailsignature")
+            let plistFile = dir.appendingPathComponent("AllSignatures.plist")
+            do {
+                try mimeData.write(to: targetFile, options: .atomic)
+                if registerSignatureInPlist(plistURL: plistFile, uniqueId: sigUUID, displayName: displayName) {
+                    wroteAtLeastOne = true
+                }
+            } catch {
+                continue
+            }
+        }
+
+        if shouldRelaunchMail {
+            if let mailURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.mail") {
+                let cfg = NSWorkspace.OpenConfiguration()
+                cfg.activates = true
+                NSWorkspace.shared.openApplication(at: mailURL, configuration: cfg)
+            }
+        }
+
+        if wroteAtLeastOne {
+            return .installed(signatureName: displayName, relaunchedMail: shouldRelaunchMail)
+        }
+        return .copiedOnly
     }
 
     /// Exporte un dossier complet : signature.html, avatar-retina.png (cuit CoreGraphics), calligraphie-animee.gif (< 50 Ko).

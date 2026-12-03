@@ -516,6 +516,38 @@ struct MSignsTests {
         check(plain.contains("SIRET : 123 456 789"), "Plain text includes custom field")
         check(plain.contains("Flickr :"), "Plain text includes active socials")
         check(!plain.contains("<table"), "Plain text contains zero HTML tags")
+
+        // Test enregistrement natif Apple Mail (AllSignatures.plist + format MIME Mac OS X Mail)
+        let mimeData = MailInstaller.buildAppleMailSignatureData(htmlFragment: "<table><tr><td>Test</td></tr></table>", messageIdUUID: "11111111-2222-3333-4444-555555555555")
+        let mimeStr = String(data: mimeData, encoding: .utf8) ?? ""
+        check(mimeStr.contains("Mime-Version: 1.0 (Mac OS X Mail)"), "Apple Mail MIME version header")
+        check(mimeStr.contains("Message-Id: <11111111-2222-3333-4444-555555555555>"), "Apple Mail Message-Id header")
+        check(mimeStr.contains("Content-Type: text/html;\n\tcharset=utf-8"), "Apple Mail Content-Type header")
+
+        let tmpMailDir = FileManager.default.temporaryDirectory.appendingPathComponent("msigns_mailplist_\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: tmpMailDir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: tmpMailDir) }
+        let plistURL = tmpMailDir.appendingPathComponent("AllSignatures.plist")
+
+        // Pré-existant utilisateur
+        let existing: [[String: Any]] = [["SignatureIsRich": true, "SignatureName": "Signature Perso", "SignatureUniqueId": "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE"]]
+        let seedData = try! PropertyListSerialization.data(fromPropertyList: existing, format: .xml, options: 0)
+        try! seedData.write(to: plistURL)
+
+        let ok1 = MailInstaller.registerSignatureInPlist(plistURL: plistURL, uniqueId: "11111111-2222-3333-4444-555555555555", displayName: "mSIGNS — Viseur")
+        check(ok1, "registerSignatureInPlist first insert succeeded")
+        let ok2 = MailInstaller.registerSignatureInPlist(plistURL: plistURL, uniqueId: "99999999-8888-7777-6666-555555555555", displayName: "mSIGNS — Viseur")
+        check(ok2, "registerSignatureInPlist idempotent update succeeded")
+
+        if let rawPlist = try? Data(contentsOf: plistURL),
+           let parsed = try? PropertyListSerialization.propertyList(from: rawPlist, options: [], format: nil) as? [[String: Any]] {
+            check(parsed.count == 2, "AllSignatures.plist preserved existing signature & avoided duplicate (\(parsed.count))")
+            check((parsed[0]["SignatureName"] as? String) == "Signature Perso", "Existing user signature untouched")
+            check((parsed[1]["SignatureUniqueId"] as? String) == "99999999-8888-7777-6666-555555555555", "Updated mSIGNS UUID stored")
+            check((parsed[1]["SignatureIsRich"] as? Bool) == true, "SignatureIsRich true")
+        } else {
+            check(false, "AllSignatures.plist readable as XML plist")
+        }
     }
 
     // 8. Performance du moteur de rendu (1100 rendus complets)

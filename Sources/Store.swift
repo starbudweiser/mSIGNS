@@ -860,8 +860,21 @@ final class AppStore: ObservableObject {
     }
 
     func installToAppleMail() {
-        if MailInstaller.installToAppleMail(htmlFragment: cachedSignatureHTML, plainFallback: plainTextSignature) != nil {
+        let sigLabel = L.t(currentTemplate.nameKey)
+        let outcome = MailInstaller.installToAppleMail(
+            htmlFragment: cachedSignatureHTML,
+            plainFallback: plainTextSignature,
+            signatureName: sigLabel
+        )
+        switch outcome {
+        case .installed(let name, _):
+            showToast(L.t("toast.applemail.installed", name))
+        case .copiedOnly:
+            showToast(L.t("toast.copied.rich"))
+        case .exportedFile:
             showToast(L.t("toast.applemail.ok"))
+        case .cancelled:
+            break
         }
     }
 

@@ -643,6 +643,11 @@ enum L {
         "toast.copied.gmail": "Signature optimisée copiée pour Gmail (%d car.)",
         "toast.copied.spark": "Code HTML copié — collez-le dans l'onglet HTML de Spark",
         "toast.copied.plain": "Signature texte brut copiée dans le presse-papiers",
+        "inst.apple.alert.title": "Fermer Apple Mail pour installer la signature ?",
+        "inst.apple.alert.body": "Apple Mail est ouvert et verrouille sa liste de signatures. mSIGNS peut le fermer brièvement, enregistrer « %@ » dans Apple Mail (local + iCloud), puis le relancer automatiquement.",
+        "inst.apple.alert.relaunch": "Fermer Mail, installer et relancer",
+        "inst.apple.alert.copyonly": "Copier seulement (⌘V)",
+        "toast.applemail.installed": "Signature « %@ » ajoutée dans Apple Mail (Réglages → Signatures)",
 
         // À propos
         "about.menu": "À propos de mSIGNS",
@@ -1241,6 +1246,11 @@ enum L {
         "toast.copied.gmail": "Optimized signature copied for Gmail (%d chars)",
         "toast.copied.spark": "HTML copied — paste into Spark's HTML tab",
         "toast.copied.plain": "Plain-text signature copied to clipboard",
+        "inst.apple.alert.title": "Quit Apple Mail to install the signature?",
+        "inst.apple.alert.body": "Apple Mail is currently open and locks its signatures index. mSIGNS can briefly quit Mail, register \"%@\" in Apple Mail (local + iCloud), and relaunch it automatically.",
+        "inst.apple.alert.relaunch": "Quit Mail, install & relaunch",
+        "inst.apple.alert.copyonly": "Copy only (⌘V)",
+        "toast.applemail.installed": "Signature \"%@\" added to Apple Mail (Settings → Signatures)",
 
         "about.menu": "About mSIGNS",
         "about.version": "Version %@ (%@)",
@@ -1838,6 +1848,11 @@ enum L {
         "toast.copied.gmail": "Firma optimizada copiada para Gmail (%d car.)",
         "toast.copied.spark": "HTML copiado — pégalo en la pestaña HTML de Spark",
         "toast.copied.plain": "Firma en texto plano copiada al portapapeles",
+        "inst.apple.alert.title": "¿Cerrar Apple Mail para instalar la firma?",
+        "inst.apple.alert.body": "Apple Mail está abierto y bloquea su lista de firmas. mSIGNS puede cerrarlo brevemente, registrar «%@» en Apple Mail (local + iCloud) y volver a abrirlo automáticamente.",
+        "inst.apple.alert.relaunch": "Cerrar Mail, instalar y reabrir",
+        "inst.apple.alert.copyonly": "Solo copiar (⌘V)",
+        "toast.applemail.installed": "Firma «%@» añadida a Apple Mail (Ajustes → Firmas)",
 
         "about.menu": "Acerca de mSIGNS",
         "about.version": "Versión %@ (%@)",
@@ -2435,6 +2450,11 @@ enum L {
         "toast.copied.gmail": "Firma ottimizzata copiata per Gmail (%d car.)",
         "toast.copied.spark": "HTML copiato — incollalo nella scheda HTML di Spark",
         "toast.copied.plain": "Firma in testo semplice copiata negli appunti",
+        "inst.apple.alert.title": "Chiudere Apple Mail per installare la firma?",
+        "inst.apple.alert.body": "Apple Mail è aperto e blocca l'indice delle firme. mSIGNS può chiuderlo brevemente, registrare «%@» in Apple Mail (locale + iCloud) e riaprirlo automaticamente.",
+        "inst.apple.alert.relaunch": "Chiudi Mail, installa e riapri",
+        "inst.apple.alert.copyonly": "Copia soltanto (⌘V)",
+        "toast.applemail.installed": "Firma «%@» aggiunta in Apple Mail (Impostazioni → Firme)",
 
         "about.menu": "Informazioni su mSIGNS",
         "about.version": "Versione %@ (%@)",
