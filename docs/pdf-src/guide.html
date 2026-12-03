@@ -1,0 +1,125 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>mSIGNS · Guide d'utilisation / User Guide</title><style>
+@page { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #fff; color: #26231e; font: 11.6pt/1.55 -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, sans-serif; }
+:root { --paper: #f6f2ea; --ink: #26231e; --ink2: #4f493f; --line: #ddd5c8; --accent: #f25c54; --dark: #131316; --card: #fffdf9; }
+.serif { font-family: "Iowan Old Style", "Palatino", "Hoefler Text", Georgia, serif; }
+.m { color: var(--accent); }
+.nm { text-transform: none; white-space: nowrap; }
+.side { display: flex; gap: 6mm; align-items: flex-start; }
+.side > .shot { flex: none; }
+.ident { display: flex; gap: 5mm; align-items: center; margin: 0 0 10px; }
+.ident img { width: 16mm; height: 16mm; }
+.page { position: relative; width: 297mm; height: 210mm; overflow: hidden; page-break-after: always; break-after: page; background: var(--paper); padding: 16mm 15mm 14mm 15mm; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.rh { position: absolute; left: 15mm; right: 15mm; top: 7mm; display: flex; justify-content: space-between; font-size: 7.8pt; letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+.rf { position: absolute; left: 15mm; right: 15mm; bottom: 6mm; display: flex; justify-content: space-between; font-size: 7.8pt; color: var(--ink2); }
+.rf b { color: var(--ink); }
+.bi { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; position: relative; }
+.bi::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 0; border-left: .5pt solid var(--line); }
+.bi > .col { min-width: 0; }
+.tag { display: inline-block; font-size: 7.4pt; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); margin-bottom: 3px; }
+.kick { font-size: 8.4pt; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+h1, h2, h3, h4 { font-family: "Iowan Old Style", "Palatino", Georgia, serif; font-weight: 600; line-height: 1.12; margin: 0; letter-spacing: -.005em; }
+h2 { font-size: 25pt; margin-bottom: 8px; }
+h3 { font-size: 15.5pt; margin: 12px 0 5px; }
+h4 { font-size: 12pt; margin: 9px 0 3px; font-family: -apple-system, "SF Pro Text", Helvetica, sans-serif; font-weight: 700; }
+p { margin: 0 0 8px; }
+.lead { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 14.5pt; line-height: 1.45; color: #2e2a23; }
+.drop::first-letter { float: left; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 40pt; line-height: .82; padding: 3px 6px 0 0; color: var(--accent); font-weight: 600; }
+ul, ol { margin: 0 0 6px; padding-left: 15px; }
+li { margin: 1.5px 0; }
+code, .mono { font-family: "SF Mono", Menlo, monospace; font-size: 9.6pt; }
+code { background: #ece6da; border-radius: 3px; padding: 0 3px; }
+kbd { font-family: "SF Mono", Menlo, monospace; font-size: 9pt; background: #fff; border: .6pt solid #cfc6b6; border-bottom-width: 1.2pt; border-radius: 3px; padding: 0 4px; }
+pre { background: #1b1b1e; color: #e8e6e3; border-radius: 7px; padding: 8px 10px; font: 9pt/1.45 "SF Mono", Menlo, monospace; white-space: pre-wrap; margin: 4px 0 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 10.4pt; margin: 4px 0 8px; }
+th { text-align: left; font-weight: 700; font-size: 8pt; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); border-bottom: 1pt solid var(--ink); padding: 3px 6px 3px 0; }
+td { padding: 4.4px 7px 4.4px 0; border-bottom: .5pt solid var(--line); vertical-align: top; }
+td:first-child { font-weight: 600; padding-right: 14px; }
+.note { background: var(--card); border-left: 2.4pt solid var(--accent); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 8px 0 10px; font-size: 10.8pt; }
+.note.dark { background: var(--dark); color: #eceae6; border-left-color: #0a84ff; }
+.pull { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 19pt; line-height: 1.22; font-style: italic; color: var(--ink); border-top: 2pt solid var(--accent); padding-top: 8px; margin: 6px 0 10px; }
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0 8mm; margin: 8px 0 10px; }
+.stat { border-top: 1.4pt solid var(--ink); padding-top: 5px; }
+.stat .v { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 27pt; line-height: 1; font-weight: 600; white-space: nowrap; }
+.stat .v small { font-size: 12pt; color: var(--ink2); font-weight: 400; }
+.stat .l { font-size: 9.6pt; color: var(--ink2); margin-top: 3px; }
+figure { margin: 6px 0 8px; }
+figure img, figure svg { display: block; max-width: 100%; }
+figcaption { font-size: 9pt; color: var(--ink2); font-style: italic; margin-top: 5px; }
+.shot { border-radius: 9px; overflow: hidden; box-shadow: 0 1.2mm 4mm rgba(38,35,30,.22), 0 0 0 .4pt rgba(38,35,30,.25); background: #000; }
+.shot img { width: 100%; }
+.full { grid-column: 1 / -1; }
+.band { position: absolute; left: 0; right: 0; background: var(--dark); color: #fff; }
+.card { background: var(--card); border: .5pt solid var(--line); border-radius: 9px; padding: 8px 10px; }
+.card h4 { margin-top: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 8px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; }
+.sw { border-radius: 8px; padding: 8px 8px 6px; font-size: 8.6pt; border: .5pt solid rgba(0,0,0,.12); }
+.sw b { display: block; font-size: 10pt; }
+.pillx { display: inline-block; border-radius: 99px; background: #ece6da; padding: 1px 9px; font-size: 8pt; font-weight: 600; }
+.mk { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 9.6pt; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 1.4pt #fff; }
+.legend { counter-reset: lg; list-style: none; padding: 0; margin: 0; font-size: 10.4pt; }
+.legend li { position: relative; padding-left: 22px; margin: 4px 0; }
+.legend li::before { counter-increment: lg; content: counter(lg); position: absolute; left: 0; top: 1px; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 8.6pt; font-weight: 700; line-height: 15px; text-align: center; }
+
+/* couverture */
+.cover { padding: 0; background: var(--paper); }
+.cover .art { position: absolute; left: 127mm; top: 0; width: 170mm; height: 210mm; object-fit: cover; }
+.cover .plate { position: absolute; left: 15mm; top: 15mm; bottom: 15mm; width: 100mm; padding: 10mm 0 0; display: flex; flex-direction: column; }
+.cover h1 { font-size: 60pt; letter-spacing: -.02em; line-height: 1; margin: 6px 0 8px; }
+.cover .kind { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 22pt; font-style: italic; line-height: 1.18; margin-bottom: 10px; }
+.cover .sub p { font-size: 11.6pt; color: #3a352d; margin-bottom: 5px; }
+.cover .meta { margin-top: auto; font-size: 8.8pt; color: var(--ink2); border-top: .6pt solid var(--line); padding-top: 6px; }
+.cover .meta b { color: var(--ink); }
+
+/* ouverture de chapitre */
+.opener { padding: 0; }
+.opener .art { position: absolute; left: 0; top: 0; width: 112mm; height: 210mm; object-fit: cover; }
+.opener .txt { position: absolute; left: 126mm; right: 15mm; top: 34mm; bottom: 14mm; }
+.opener .num { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 96pt; line-height: .85; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+.opener.right .art { left: auto; right: 0; }
+.opener .one { min-width: 0; }
+.opener.right .txt { left: 15mm; right: 126mm; }
+
+/* sommaire */
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12mm; }
+.toc .it { display: grid; grid-template-columns: 17mm 1fr auto; align-items: baseline; padding: 4.4px 0; border-bottom: .5pt solid var(--line); }
+.toc .it .n { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 17pt; color: var(--accent); }
+.toc .it .t { font-size: 11.4pt; font-weight: 600; }
+.toc .it .p { font-size: 9.6pt; color: var(--ink2); }
+.dark-page { background: var(--dark); color: #eceae6; }
+.dark-page .rh, .dark-page .rf { color: #8d8a85; }
+.dark-page .rf b { color: #fff; }
+.dark-page h2, .dark-page h3 { color: #fff; }
+.dark-page td { border-color: #2e2e33; }
+.dark-page th { color: #9a978f; border-color: #55534e; }
+</style></head><body>
+<section class="page cover"><img class="art" src="../img/cover-guide.jpg" alt="">
+<div class="plate"><div class="kick">DESKTOP MAC TOOLKIT</div><h1><span class="nm"><span class="m">m</span>SIGNS</span></h1>
+<div class="kind">Guide d'utilisation<br><span style="color:#5f594d">User Guide</span></div>
+<div class="sub"><p>Chaque écran de <span class="nm"><span class="m">m</span>SIGNS</span> expliqué pas à pas : modèles, cadrage photo, calligraphie et export multi-clients.</p><p style="color:#4f493f">Every screen of <span class="nm"><span class="m">m</span>SIGNS</span> explained step by step: templates, photo framing, calligraphy and multi-client export.</p></div>
+<div class="meta"><b>Version 1.0.0</b> · 3 décembre 2026 · December 3, 2026<br>Starbudweiser &amp; Gemini (Google) · MIT · github.com/starbudweiser/mSIGNS</div></div></section>
+<section class="page "><div class="kick">Sommaire · Contents</div><h2>Sommaire <span style="color:#5f594d;font-style:italic">/ Contents</span></h2><div class="toc" style="margin-top:10px"><div class="it"><span class="n">1</span><span class="t">Modèles et aperçu<br><span style="font-weight:400;color:#5f594d">Templates and preview</span></span><span class="p">3</span></div><div class="it"><span class="n">2</span><span class="t">Photo, logo et calligraphie<br><span style="font-weight:400;color:#5f594d">Photo, logo and calligraphy</span></span><span class="p">5</span></div><div class="it"><span class="n">3</span><span class="t">Installer et exporter<br><span style="font-weight:400;color:#5f594d">Install and export</span></span><span class="p">8</span></div><div class="it"><span class="n">4</span><span class="t">Raccourcis et réglages<br><span style="font-weight:400;color:#5f594d">Shortcuts and settings</span></span><span class="p">11</span></div></div><div style="margin-top:10mm;height:78mm;border-radius:10px;background:#f1e2d1 url(../img/cover-guide.jpg) center/cover no-repeat"></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.0.0</span><b>2</b></div></section>
+<section class="page opener"><img class="art" src="../img/templates.jpg" alt="">
+<div class="txt"><div class="num">1</div><div class="one"><div class="col">
+<div class="kick">Modèles · Templates</div><h2 style="font-size:30pt">Modèles et aperçu</h2><h2 style="font-size:20pt;color:#5f594d;font-style:italic;margin-bottom:12px">Templates and preview</h2>
+<p class="lead">Choisir une base parmi 30 modèles et vérifier le rendu avant d'envoyer.</p><p class="lead" style="color:#5f594d">Pick a layout from 30 templates and check how it looks before sending.</p></div></div></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">m</span>SIGNS</span> · Guide d'utilisation · User Guide</span><span>Modèles · Templates</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Modèles · Templates</div><h2>L'espace de travail</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">The workspace</h2></div></div><div class="bi "><div class="col" lang="fr"><div style="position:relative"><div class="shot"><img src="../img/atelier-fr.png" alt=""></div><span class="mk" style="left:5%;top:18%">1</span><span class="mk" style="left:22%;top:18%">2</span><span class="mk" style="left:68%;top:10%">3</span><span class="mk" style="left:68%;top:46%">4</span><span class="mk" style="left:86%;top:82%">5</span><span class="mk" style="left:88%;top:95%">6</span></div><div style="margin-top:9px"><ol class="legend"><li>Barre d'étapes : Modèles, Infos, Visuel, Plume, Photologo, Animé, Design, Réseaux, Modules et Installer.</li><li>Recherche transversale et onglets : 10 Classiques, 12 Design d'Auteur, 8 Métiers et vos signatures sauvées.</li><li>Commutateurs d'aperçu : Mail clair / sombre, Bureau / Mobile, Aperçu / Outlook Image 1 / Code HTML.</li><li>Rendu HTML réel dans un faux courriel, sans JavaScript (politique CSP stricte).</li><li>Moteur aléatoire : génère des variantes tout en respectant les quatre verrous activés.</li><li>Bilan qualité Exclaimer (largeur, poids, nombre de réseaux), copie HTML et bouton vert d'installation adapté à votre client mail par défaut.</li></ol></div></div><div class="col" lang="en"><div style="position:relative"><div class="shot"><img src="../img/atelier-en.png" alt=""></div><span class="mk" style="left:5%;top:18%">1</span><span class="mk" style="left:22%;top:18%">2</span><span class="mk" style="left:68%;top:10%">3</span><span class="mk" style="left:68%;top:46%">4</span><span class="mk" style="left:86%;top:82%">5</span><span class="mk" style="left:88%;top:95%">6</span></div><div style="margin-top:9px"><ol class="legend"><li>Step rail: Templates, Info, Visual, Pen, Photologo, Animated, Design, Social, Modules and Install.</li><li>Instant search and tabs: 10 Classics, 12 Signature Design, 8 Trades and your saved signatures.</li><li>Preview toggles: Light / Dark mail, Desktop / Mobile, Preview / Outlook Frame 1 / HTML code.</li><li>Real HTML rendering inside a sample email, with zero JavaScript (strict CSP).</li><li>Random engine: creates variations while keeping any of the four locks intact.</li><li>Exclaimer health check (width, weight, social count), HTML copy and green install button matched to your default mail app.</li></ol></div></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.0.0</span><b>4</b></div></section>
+<section class="page opener right"><img class="art" src="../img/studio.jpg" alt="">
+<div class="txt"><div class="num">2</div><div class="one"><div class="col">
+<div class="kick">Studio · Studio</div><h2 style="font-size:30pt">Photo, logo et calligraphie</h2><h2 style="font-size:20pt;color:#5f594d;font-style:italic;margin-bottom:12px">Photo, logo and calligraphy</h2>
+<p class="lead">Cadrer un portrait au pixel près et signer à la plume.</p><p class="lead" style="color:#5f594d">Frame a portrait cleanly and sign with a calligraphy stroke.</p></div></div></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">m</span>SIGNS</span> · Guide d'utilisation · User Guide</span><span>Studio · Studio</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Visuel · Visual</div><h2>Designer Photo &amp; Logo</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">Photo &amp; Logo Designer</h2></div></div><div class="bi "><div class="col" lang="fr"><figure><div class="shot"><img src="../img/visuel-fr.png" alt="" style=""></div><figcaption>Importez PNG, JPG, HEIC, WebP ou SVG. Choisissez une des 6 formes, glissez la vignette pour recadrer ou cliquez sur « Centrer visage » (Apple Vision hors ligne).</figcaption></figure></div><div class="col" lang="en"><figure><div class="shot"><img src="../img/visuel-en.png" alt="" style=""></div><figcaption>Import PNG, JPG, HEIC, WebP or SVG. Pick one of 6 frame shapes, drag the thumbnail to reframe or click “Center face” (offline Apple Vision).</figcaption></figure></div></div><div class="bi "><div class="col" lang="fr"><ul><li>Le déplacement horizontal et vertical ne modifie jamais le niveau de zoom.</li><li>Quatre contours (aucun, fin, accent, double) et quatre filtres (original, noir et blanc, sépia, contraste).</li></ul></div><div class="col" lang="en"><ul><li>Horizontal and vertical shifts never change the zoom level.</li><li>Four borders (none, thin, accent, double) and four filters (original, monochrome, sepia, contrast).</li></ul></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.0.0</span><b>6</b></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">m</span>SIGNS</span> · Guide d'utilisation · User Guide</span><span>Studio · Studio</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Plume · Pen</div><h2>Calligraphie, Photologo et GIF animé</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">Calligraphy, Photologo and animated GIF</h2></div></div><div class="bi "><div class="col" lang="fr"><figure><div class="shot"><img src="../img/plume-fr.png" alt="" style=""></div><figcaption>Six polices calligraphiques libres, signature manuscrite vectorielle, filigrane Photologo HD et export GIF animé de moins de 50 Ko.</figcaption></figure></div><div class="col" lang="en"><figure><div class="shot"><img src="../img/plume-en.png" alt="" style=""></div><figcaption>Six open-license calligraphy fonts, vector handwritten signature, HD Photologo watermark and animated GIF export under 50 KB.</figcaption></figure></div></div><div class="bi "><div class="col" lang="fr"><p class="">L'onglet Animé montre exactement la première image fixe affichée par Outlook classique, afin d'éviter un bloc blanc chez vos correspondants.</p></div><div class="col" lang="en"><p class="">The Animated tab shows the exact first static frame that classic Outlook displays, so your recipients never see an empty box.</p></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.0.0</span><b>7</b></div></section>
+<section class="page opener"><img class="art" src="../img/export.jpg" alt="">
+<div class="txt"><div class="num">3</div><div class="one"><div class="col">
+<div class="kick">Export · Export</div><h2 style="font-size:30pt">Installer et exporter</h2><h2 style="font-size:20pt;color:#5f594d;font-style:italic;margin-bottom:12px">Install and export</h2>
+<p class="lead">Huit clients mail pris en charge, sans bricolage manuel.</p><p class="lead" style="color:#5f594d">Eight mail clients covered, without manual HTML workarounds.</p></div></div></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">m</span>SIGNS</span> · Guide d'utilisation · User Guide</span><span>Export · Export</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Export · Export</div><h2>Installation multi-clients</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">Multi-client installation</h2></div></div><div class="bi "><div class="col" lang="fr"><figure><div class="shot"><img src="../img/export-fr.png" alt="" style=""></div><figcaption>Chaque cible prépare le bon format : .mailsignature enregistré pour Apple Mail, jauge 10 000 caractères pour Gmail, pack .htm/.rtf/.txt pour Outlook.</figcaption></figure></div><div class="col" lang="en"><figure><div class="shot"><img src="../img/export-en.png" alt="" style=""></div><figcaption>Each target outputs the right format: registered .mailsignature for Apple Mail, 10,000-char gauge for Gmail, .htm/.rtf/.txt pack for Outlook.</figcaption></figure></div></div><div class="bi "><div class="col" lang="fr"><ul><li>Le bouton vert en bas à droite détecte automatiquement votre client mail par défaut sur macOS.</li><li>Les icônes de réseaux sociaux et les éléments graphiques sont rendus en PNG Retina 2x pour rester fidèles en mode sombre.</li></ul></div><div class="col" lang="en"><ul><li>The green button at the bottom right automatically detects your default macOS mail client.</li><li>Social icons and graphic elements are rendered as 2x Retina PNGs so they stay faithful in Dark Mode.</li></ul></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.0.0</span><b>9</b></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">m</span>SIGNS</span> · Guide d'utilisation · User Guide</span><span>Export · Export</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Export · Export</div><h2>Formats par client mail</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">Formats by mail client</h2></div></div><div class="bi "><div class="col" lang="fr"><table><tr><th>Client mail</th><th>Ce que produit <span class="nm"><span class="m">m</span>SIGNS</span></th></tr><tr><td>Apple Mail</td><td>Fichier .mailsignature inscrit dans AllSignatures.plist (iCloud et local)</td></tr><tr><td>Gmail</td><td>Copie riche avec compteur de caractères (limite 10 000)</td></tr><tr><td>Outlook</td><td>Dossier complet (.htm, .rtf, .txt) compatible moteur Word</td></tr><tr><td>Thunderbird / Spark / Web</td><td>Fichier HTML autonome ou copie riche directe</td></tr><tr><td>Équipe (CSV)</td><td>Génération par lot d'une signature HTML par collaborateur</td></tr></table></div><div class="col" lang="en"><table><tr><th>Mail client</th><th>What <span class="nm"><span class="m">m</span>SIGNS</span> produces</th></tr><tr><td>Apple Mail</td><td>.mailsignature file registered in AllSignatures.plist (iCloud and local)</td></tr><tr><td>Gmail</td><td>Rich copy with live character counter (10,000 limit)</td></tr><tr><td>Outlook</td><td>Full folder (.htm, .rtf, .txt) compatible with the Word engine</td></tr><tr><td>Thunderbird / Spark / Web</td><td>Standalone HTML file or direct rich copy</td></tr><tr><td>Team (CSV)</td><td>Batch generation of one HTML signature per team member</td></tr></table></div></div><div class="bi "><div class="col" lang="fr"><div class="note">Si Apple Mail est ouvert lors de l'installation, <span class="nm"><span class="m">m</span>SIGNS</span> vous propose de le quitter puis de le relancer pour que la signature apparaisse aussitôt dans Mail > Réglages > Signatures.</div></div><div class="col" lang="en"><div class="note">If Apple Mail is open during installation, <span class="nm"><span class="m">m</span>SIGNS</span> offers to quit and relaunch it so the signature appears right away in Mail > Settings > Signatures.</div></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.0.0</span><b>10</b></div></section>
+<section class="page "><div class="rh"><span><span class="nm"><span class="m">m</span>SIGNS</span> · Guide d'utilisation · User Guide</span><span>Raccourcis · Shortcuts</span></div><div class="bi" style="margin-bottom:6px"><div class=col><div class="kick">Raccourcis · Shortcuts</div><h2>Aller plus vite au clavier</h2></div><div class="col"><div class="kick" style="color:#5f594d">&nbsp;</div><h2 style="color:#5a5448">Work faster with the keyboard</h2></div></div><div class="bi "><div class="col" lang="fr"><table><tr><th>Raccourci</th><th>Action</th></tr><tr><td>⌘I</td><td>Importer depuis Apple Mail, Contacts ou un fichier</td></tr><tr><td>⌘S</td><td>Enregistrer la signature dans Mes signatures</td></tr><tr><td>⌘R</td><td>Générer une variation aléatoire</td></tr><tr><td>⌥⌘C / ⇧⌘C</td><td>Copier en texte riche / Copier le code HTML</td></tr><tr><td>⌘E</td><td>Exporter le dossier complet (HTML + assets + texte brut)</td></tr><tr><td>⌘1 / ⌘2</td><td>Basculer entre Sombre commun et Clair sable</td></tr></table></div><div class="col" lang="en"><table><tr><th>Shortcut</th><th>Action</th></tr><tr><td>⌘I</td><td>Import from Apple Mail, Contacts or a file</td></tr><tr><td>⌘S</td><td>Save signature to Saved signatures</td></tr><tr><td>⌘R</td><td>Generate a random variation</td></tr><tr><td>⌥⌘C / ⇧⌘C</td><td>Copy rich text / Copy HTML code</td></tr><tr><td>⌘E</td><td>Export complete bundle (HTML + assets + plain text)</td></tr><tr><td>⌘1 / ⌘2</td><td>Switch between shared Dark and Sand light</td></tr></table></div></div><div class="bi "><div class="col" lang="fr"><div class="ident"><img src="../../assets/AppIcon-1024.png" alt=""><div class="lead" style="font-size:13pt"><span class="nm"><span class="m">m</span>SIGNS</span> · DESKTOP MAC TOOLKIT</div></div></div><div class="col" lang="en"><div class="ident"><img src="../../assets/AppIcon-1024.png" alt=""><div class="lead" style="font-size:13pt"><span class="nm"><span class="m">m</span>SIGNS</span> · DESKTOP MAC TOOLKIT</div></div></div></div><div class="bi "><div class="col" lang="fr"><div class="note">Les mises à jour automatiques vérifient les releases GitHub une fois par jour et contrôlent la signature Developer ID avant d'installer.</div></div><div class="col" lang="en"><div class="note">Automatic updates check GitHub releases once a day and verify the Developer ID signature before installing.</div></div></div><div class="rf"><span>DESKTOP MAC TOOLKIT · v1.0.0</span><b>11</b></div></section>
+</body></html>
