@@ -523,6 +523,15 @@ struct MSignsTests {
         check(mimeStr.contains("Mime-Version: 1.0 (Mac OS X Mail)"), "Apple Mail MIME version header")
         check(mimeStr.contains("Message-Id: <11111111-2222-3333-4444-555555555555>"), "Apple Mail Message-Id header")
         check(mimeStr.contains("Content-Type: text/html;\n\tcharset=utf-8"), "Apple Mail Content-Type header")
+        check(mimeStr.contains("color-scheme\" content=\"light dark\""), "Apple Mail declares color-scheme meta to prevent dark-mode inversion")
+
+        for darkTpl in ["design-clapperboard", "design-filmstrip", "design-terminal", "pro-automotive", "pro-audio"] {
+            let h = SignatureRenderer.renderSignatureFragment(
+                templateId: darkTpl, info: info, visual: VisualConfig(), motion: MotionConfig(),
+                style: style, customImageDataURI: nil, isDarkMail: false
+            )
+            check(h.contains("bgcolor=\"#") && h.contains("background-image:linear-gradient(#"), "\(darkTpl) locks dark background against Apple Mail Dark Mode inversion")
+        }
 
         let tmpMailDir = FileManager.default.temporaryDirectory.appendingPathComponent("msigns_mailplist_\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: tmpMailDir, withIntermediateDirectories: true)

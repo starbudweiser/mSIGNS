@@ -194,7 +194,8 @@ enum MailInstaller {
             + "Message-Id: <\(messageIdUUID)>\n"
             + "Mime-Version: 1.0 (Mac OS X Mail)\n"
             + "\n"
-            + "<body style=\"margin:0;padding:0;\">\(cleaned)</body>\n"
+            + "<html><head><meta charset=\"utf-8\"><meta name=\"color-scheme\" content=\"light dark\"><meta name=\"supported-color-schemes\" content=\"light dark\"></head>"
+            + "<body style=\"margin:0;padding:0;\">\(cleaned)</body></html>\n"
         return Data(mime.utf8)
     }
 

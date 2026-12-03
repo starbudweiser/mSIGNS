@@ -462,12 +462,13 @@ enum SignatureRenderer {
             let sprocket = filmSprocketSVGURI()
             let socAmber = buildCircleSocials(style: style, bgHex: c, fgHex: "#141416", vertical: false)
             let tcCls = animOn ? " sig-rec-blink" : ""
+            let darkBgCss = "background-color:#111113;background-image:linear-gradient(#111113,#111113);"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:#111113;color:#f4f4f5;border-collapse:collapse;border-radius:4px;overflow:hidden;">
-              <tr><td colspan="2" style="height:14px;line-height:0;background:#111113;"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;"></td></tr>
+            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#111113" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(darkBgCss)color:#f4f4f5;border-collapse:collapse;border-radius:4px;overflow:hidden;">
+              <tr><td colspan="2" bgcolor="#111113" style="height:14px;line-height:0;\(darkBgCss)"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;"></td></tr>
               <tr>
-                \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 24)\" style=\"padding:12px 0 10px 14px;\">\(visDarkHtml)</td>")
-                <td valign="middle" style="padding:12px 16px 10px 14px;">
+                \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" bgcolor=\"#111113\" width=\"\(visSize + 24)\" style=\"\(darkBgCss)padding:12px 0 10px 14px;\">\(visDarkHtml)</td>")
+                <td valign="middle" bgcolor="#111113" style="\(darkBgCss)padding:12px 16px 10px 14px;">
                   <div style="font-size:17px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#ffffff;">\(eName)</div>
                   <div style="font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:\(c);margin-top:3px;">\(eRole)</div>
                   <div style="margin-top:8px;font-size:11px;color:#e4e4e7;line-height:1.65;">
@@ -479,7 +480,7 @@ enum SignatureRenderer {
                 </td>
               </tr>
               <tr>
-                <td colspan="2" style="padding:4px 14px 8px;">
+                <td colspan="2" bgcolor="#111113" style="\(darkBgCss)padding:4px 14px 8px;">
                   <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                     <td valign="middle" style="font-family:Menlo,Consolas,monospace;font-size:10px;letter-spacing:.08em;color:\(c);">
                       <span class="\(tcCls)">&#9654;</span> 00:12:06:24 &nbsp;&nbsp; 24 fps &nbsp;&nbsp; REEL 01
@@ -488,7 +489,7 @@ enum SignatureRenderer {
                   </tr></table>
                 </td>
               </tr>
-              <tr><td colspan="2" style="height:14px;line-height:0;background:#111113;"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;"></td></tr>
+              <tr><td colspan="2" bgcolor="#111113" style="height:14px;line-height:0;\(darkBgCss)"><img src="\(sprocket)" alt="" width="\(mw)" height="14" style="display:block;width:100%;height:14px;"></td></tr>
             </table>\(ctaHtml)\(bannerHtml)\(legalHtml)
             """
 
@@ -592,6 +593,8 @@ enum SignatureRenderer {
             let paperMut = isDarkMail ? "#c4b6a4" : "#5c4d3e"
             let barcode = ticketBarcodeSVGURI()
             let socWhite = buildCircleSocials(style: style, bgHex: "#ffffff", fgHex: c, vertical: false)
+            let paperCss = "background-color:\(paperBg);background-image:linear-gradient(\(paperBg),\(paperBg));"
+            let stubCss = "background-color:\(c);background-image:linear-gradient(\(c),\(c));"
             let ticketAvatar: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:999px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
@@ -602,7 +605,7 @@ enum SignatureRenderer {
             return """
             <table cellpadding="0" cellspacing="0" border="0" style="font-family:Menlo,Consolas,monospace;max-width:\(mw)px;width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;">
               <tr>
-                <td valign="middle" style="background:\(paperBg);color:\(paperInk);padding:14px 16px;border-right:2px dashed \(isDarkMail ? "#131316" : "#ffffff");">
+                <td valign="middle" bgcolor="\(paperBg)" style="\(paperCss)color:\(paperInk);padding:14px 16px;border-right:2px dashed \(isDarkMail ? "#131316" : "#ffffff");">
                   <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                     \(ticketAvatar)
                     <td valign="middle">
@@ -617,7 +620,7 @@ enum SignatureRenderer {
                     \(eCity.isEmpty ? "" : "<div><strong style=\"color:\(c);\">A</strong> &nbsp;\(eCity)</div>")
                   </div>
                 </td>
-                <td valign="middle" align="center" width="126" style="background:\(c);color:#ffffff;padding:14px 12px;">
+                <td valign="middle" align="center" width="126" bgcolor="\(c)" style="\(stubCss)color:#ffffff;padding:14px 12px;">
                   <div style="font-family:Georgia,serif;font-size:20px;font-weight:800;letter-spacing:.08em;color:#ffffff;">\(eInitials)</div>
                   <div style="margin:10px 0;"><img src="\(barcode)" alt="" width="88" height="34" style="display:block;margin:0 auto;"></div>
                   <div>\(socWhite)</div>
@@ -627,8 +630,9 @@ enum SignatureRenderer {
             """
 
         case "design-clapperboard":
-            let stripes = clapStripesSVGURI()
             let socGold = buildCircleSocials(style: style, bgHex: c, fgHex: "#15161a", vertical: false)
+            let clapBg = "background-color:#18191d;background-image:linear-gradient(#18191d,#18191d);"
+            let clapStripeCss = "height:16px;line-height:16px;font-size:1px;background-color:#18191d;background-image:repeating-linear-gradient(-55deg,#f4f4f5 0px,#f4f4f5 16px,#18191d 16px,#18191d 32px);"
             let clapPic: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 14)" style="padding-right:12px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:6px;border:2px solid \(c);overflow:hidden;background:#ffffff;">
@@ -637,9 +641,9 @@ enum SignatureRenderer {
             </td>
             """
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:#18191d;color:#f4f4f5;border-radius:8px;overflow:hidden;border-collapse:collapse;">
-              <tr><td style="height:16px;line-height:0;background:#18191d;"><img src="\(stripes)" alt="" width="\(mw)" height="16" style="display:block;width:100%;height:16px;"></td></tr>
-              <tr><td style="padding:13px 15px 10px;">
+            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#18191d" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(clapBg)color:#f4f4f5;border-radius:8px;overflow:hidden;border-collapse:collapse;">
+              <tr><td bgcolor="#18191d" style="\(clapStripeCss)">&nbsp;</td></tr>
+              <tr><td bgcolor="#18191d" style="\(clapBg)padding:13px 15px 10px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(clapPic)
                   <td valign="middle">
@@ -649,7 +653,7 @@ enum SignatureRenderer {
                   <td valign="middle" align="right">\(socGold)</td>
                 </tr></table>
               </td></tr>
-              <tr><td style="padding:0 15px 10px;">
+              <tr><td bgcolor="#18191d" style="\(clapBg)padding:0 15px 10px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #3f3f46;border-bottom:1px solid #3f3f46;border-collapse:collapse;font-family:Menlo,monospace;">
                   <tr>
                     <td width="34%" style="padding:5px 8px 6px 0;border-right:1px solid #3f3f46;">
@@ -667,7 +671,7 @@ enum SignatureRenderer {
                   </tr>
                 </table>
               </td></tr>
-              <tr><td style="padding:0 15px 12px;font-size:11px;color:#d4d4d8;line-height:1.55;">
+              <tr><td bgcolor="#18191d" style="\(clapBg)padding:0 15px 12px;font-size:11px;color:#d4d4d8;line-height:1.55;">
                 \(ePhone) &nbsp;&middot;&nbsp; <a href="mailto:\(eEmail)" style="color:#ffffff;text-decoration:none;">\(eEmail)</a><br>
                 <a href="\(eWebHref)" style="color:\(c);text-decoration:none;font-weight:600;">\(eWeb)</a>\(eCity.isEmpty ? "" : " &nbsp;&middot;&nbsp; \(eCity)")
               </td></tr>
@@ -889,6 +893,8 @@ enum SignatureRenderer {
             """
 
         case "design-terminal":
+            let termBg = "background-color:#0f172a;background-image:linear-gradient(#0f172a,#0f172a);"
+            let termBar = "background-color:#1e293b;background-image:linear-gradient(#1e293b,#1e293b);"
             let termPic: String = visual.type == .none ? "" : """
             <td valign="middle" width="\(visSize + 18)" style="padding-right:16px;">
               <div style="width:\(visSize)px;height:\(visSize)px;border-radius:10px;border:2px solid \(c);overflow:hidden;background:#0f172a;">
@@ -897,13 +903,13 @@ enum SignatureRenderer {
             </td>
             """
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;max-width:\(mw)px;width:100%;background:#0f172a;color:#e2e8f0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;border-collapse:collapse;">
-              <tr><td style="background:#1e293b;padding:7px 12px;line-height:1;">
+            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#0f172a" style="font-family:'SF Mono',Menlo,Consolas,'Courier New',monospace;max-width:\(mw)px;width:100%;\(termBg)color:#e2e8f0;border-radius:10px;overflow:hidden;border:1px solid #1e293b;border-collapse:collapse;">
+              <tr><td bgcolor="#1e293b" style="\(termBar)padding:7px 12px;line-height:1;">
                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5f56;margin-right:5px;"></span>
                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffbd2e;margin-right:5px;"></span>
                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#27c93f;"></span>
               </td></tr>
-              <tr><td style="padding:14px 16px;">
+              <tr><td bgcolor="#0f172a" style="\(termBg)padding:14px 16px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(termPic)
                   <td valign="middle">
@@ -988,9 +994,10 @@ enum SignatureRenderer {
             """
 
         case "pro-automotive":
+            let autoBg = "background-color:#121318;background-image:linear-gradient(#121318,#121318);"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:#121318;color:#f4f4f5;border-radius:10px;overflow:hidden;border-left:5px solid \(c);border-collapse:collapse;">
-              <tr><td style="padding:14px 16px;">
+            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#121318" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(autoBg)color:#f4f4f5;border-radius:10px;overflow:hidden;border-left:5px solid \(c);border-collapse:collapse;">
+              <tr><td bgcolor="#121318" style="\(autoBg)padding:14px 16px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visDarkHtml)</td>")
                   <td valign="middle">
@@ -1097,9 +1104,10 @@ enum SignatureRenderer {
             """
 
         case "pro-audio":
+            let audioBg = "background-color:#15131c;background-image:linear-gradient(#15131c,#15131c);"
             return """
-            <table cellpadding="0" cellspacing="0" border="0" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;background:#15131c;color:#f5f3ff;border-radius:12px;border:1px solid #2e2940;border-collapse:collapse;">
-              <tr><td style="padding:14px 16px;">
+            <table cellpadding="0" cellspacing="0" border="0" bgcolor="#15131c" style="font-family:-apple-system,'Helvetica Neue',Arial,sans-serif;max-width:\(mw)px;width:100%;\(audioBg)color:#f5f3ff;border-radius:12px;border:1px solid #2e2940;border-collapse:collapse;">
+              <tr><td bgcolor="#15131c" style="\(audioBg)padding:14px 16px;">
                 <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
                   \(visDarkHtml.isEmpty ? "" : "<td valign=\"middle\" width=\"\(visSize + 16)\" style=\"padding-right:14px;\">\(visDarkHtml)</td>")
                   <td valign="middle">
