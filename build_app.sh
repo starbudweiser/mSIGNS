@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Construit mSIGNS.app (ou, avec DEV=1, « mSIGNS dev.app », identifiant fr.stephan.msigns.dev, données séparées),
-# la signe (certificat local stable sKYCRASH Local Signing) puis l'installe dans ~/Applications/Applications Personnelles.
+# la signe (Developer ID, via sign_app.sh) puis l'installe dans ~/Applications/Applications Personnelles.
 # NO_INSTALL=1 : ne pas installer ; NO_OPEN=1 : ne pas lancer.
 set -euo pipefail
 cd "$(dirname "$0")"
