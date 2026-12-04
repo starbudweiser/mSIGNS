@@ -27,7 +27,7 @@ if [ -n "${DEV:-}" ]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName mSIGNS dev" "$APP/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleName mSIGNS dev" "$APP/Contents/Info.plist"
 fi
-SIGN="/Volumes/SKYRIM/TOOLS/MAC/_tools/sign_app.sh"
+SIGN="/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh"
 if [ -x "$SIGN" ]; then "$SIGN" "$APP"; else codesign --force --deep -s - "$APP"; fi
 if [ -z "${NO_INSTALL:-}" ] && [ -z "${DEV:-}" ]; then
   mkdir -p "$DEST"
