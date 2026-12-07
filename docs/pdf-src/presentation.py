@@ -55,11 +55,12 @@ d.opener("3", ("En bref", "At a glance"),
 
 d.add(title(("En bref", "At a glance"), ("Fiche technique", "Technical specs")) +
       table((["Sujet", "Détail"], ["Topic", "Detail"]),
-            [(["Version", "1.0.0 · licence MIT"], ["Version", "1.0.0 · MIT license"]),
+            [(["Version", "1.1.0 · licence MIT"], ["Version", "1.1.0 · MIT license"]),
              (["Système", "macOS 15 ou plus · Apple Silicon"], ["System", "macOS 15 or later · Apple Silicon"]),
              (["Langues", "français, anglais, espagnol, italien"], ["Languages", "French, English, Spanish, Italian"]),
              (["Réseau", "100 % hors ligne (hors vérification de mise à jour et génération IA optionnelle)"], ["Network", "100% offline (aside from update checks and optional AI generation)"]),
-             (["Apparence", "sombre commun ou clair sable (Flat Round Design)"], ["Appearance", "shared dark or sand light (Flat Round Design)"])]) +
+             (["Apparence", "sombre commun ou clair sable (Flat Round Design)"], ["Appearance", "shared dark or sand light (Flat Round Design)"]),
+             (["Lecture", "police très lisible, texte jusqu'à 150 %, interface de 90 à 150 %"], ["Reading", "highly legible font, text up to 150%, interface 90 to 150%"])]) +
       h3(("Ce que mSIGNS ne fait pas", "What mSIGNS does not do")) +
       bullets([("Il n'héberge aucune image en ligne : les visuels sont embarqués ou exportés dans un dossier local.", "It does not host images online: visuals are embedded or exported to a local folder."),
                ("Il ne lit jamais le contenu de vos mails sans votre action explicite.", "It never reads your mail folders unless you ask it to import."),
@@ -74,5 +75,5 @@ d.add(title(("Licence et soutien", "License and support"), ("Libre et gratuit", 
            ["mSIGNS is released under the <b>MIT license</b>, as is and without warranty. Source code is at <b>github.com/starbudweiser/mSIGNS</b>."], tags=True) +
       note(("<b>♥ Soutenir le projet</b> : entièrement facultatif, aucune fonction bloquée. Lien dans la fenêtre « À propos » : github.com/sponsors/starbudweiser.",
             "<b>♥ Support the project</b>: optional, no feature locked. Link in the “About” window: github.com/sponsors/starbudweiser.")) +
-      stats([("30", ("modèles inclus", "included templates")), ("8", ("clients mail gérés", "supported mail clients")), ("4", ("langues", "languages")), ("1.0.0", ("version décrite ici", "version described here"))]),
+      stats([("30", ("modèles inclus", "included templates")), ("8", ("clients mail gérés", "supported mail clients")), ("4", ("langues", "languages")), ("1.1.0", ("version décrite ici", "version described here"))]),
       ("Licence", "License"))

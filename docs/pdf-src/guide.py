@@ -67,6 +67,14 @@ d.add(title(("Export", "Export"), ("Formats par client mail", "Formats by mail c
       ("Export", "Export"))
 
 d.chapter("4", ("Raccourcis et réglages", "Shortcuts and settings"))
+d.add(title(("Réglages", "Settings"), ("Confort de lecture", "Reading comfort")) +
+      shot("reglages", ("Le bouton à curseurs au bas de la barre d'étapes ouvre les réglages (⌘,).",
+                        "The slider button at the bottom of the step rail opens Settings (⌘,).")) +
+      bullets([("Police très lisible : Atkinson Hyperlegible Next remplace la police du système. Désactivée par défaut.", "Highly legible font: Atkinson Hyperlegible Next replaces the system font. Off by default."),
+               ("Taille du texte : 100, 115, 130 ou 150 %. Seuls les textes de l'appli grandissent.", "Text size: 100, 115, 130 or 150%. Only the app's text grows."),
+               ("Taille de l'interface : de 90 à 150 %. Les tailles trop grandes pour l'écran sont grisées.", "Interface size: 90 to 150%. Sizes too large for the screen are greyed out.")]) +
+      note(("Ces réglages ne changent pas la signature envoyée.", "These settings do not change the signature you send.")),
+      ("Réglages", "Settings"))
 d.add(title(("Raccourcis", "Shortcuts"), ("Raccourcis clavier", "Keyboard shortcuts")) +
       table((["Raccourci", "Action"], ["Shortcut", "Action"]),
             [(["⌘I", "Importer depuis Apple Mail, Contacts ou un fichier"], ["⌘I", "Import from Apple Mail, Contacts or a file"]),
@@ -74,7 +82,8 @@ d.add(title(("Raccourcis", "Shortcuts"), ("Raccourcis clavier", "Keyboard shortc
              (["⌘R", "Générer une variation aléatoire"], ["⌘R", "Generate a random variation"]),
              (["⌥⌘C / ⇧⌘C", "Copier en texte riche / Copier le code HTML"], ["⌥⌘C / ⇧⌘C", "Copy rich text / Copy HTML code"]),
              (["⌘E", "Exporter le dossier complet (HTML + assets + texte brut)"], ["⌘E", "Export complete bundle (HTML + assets + plain text)"]),
-             (["⌘1 / ⌘2", "Basculer entre Sombre commun et Clair sable"], ["⌘1 / ⌘2", "Switch between shared Dark and Sand light"])]) +
+             (["⌘1 / ⌘2", "Basculer entre Sombre commun et Clair sable"], ["⌘1 / ⌘2", "Switch between shared Dark and Sand light"]),
+             (["⌥ + / ⌥ − / ⌥ 0", "Agrandir, réduire ou rétablir l'interface"], ["⌥ + / ⌥ − / ⌥ 0", "Zoom the interface in, out or back to actual size"])]) +
       identity("mSIGNS · DESKTOP MAC TOOLKIT", "mSIGNS · DESKTOP MAC TOOLKIT") +
       note(("Les mises à jour automatiques vérifient les releases GitHub une fois par jour et contrôlent la signature Developer ID avant d'installer.",
             "Automatic updates check GitHub releases once a day and verify the Developer ID signature before installing.")),
