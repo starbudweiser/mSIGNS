@@ -30,10 +30,10 @@ struct CalligraphyStepView: View {
         // Encre calligraphique commune aux 3 modes
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(L.t("cal.ink")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Text(L.t("cal.ink")).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
                 Spacer()
                 Text(store.calligraphy.inkHex.uppercased())
-                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                    .font(.ui(size: 10.5, weight: .medium, design: .monospaced))
                     .foregroundStyle(Theme.accentText)
             }
             HStack(spacing: 7) {
@@ -83,18 +83,18 @@ struct CalligraphyStepView: View {
     @ViewBuilder
     private var fontsSection: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(L.t("cal.name")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+            Text(L.t("cal.name")).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
             TextField(L.t("cal.name.placeholder"), text: $store.calligraphy.customText)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
+                .font(.ui(size: 12.5))
                 .foregroundStyle(Theme.textStrong)
                 .padding(.horizontal, 10)
-                .frame(height: 30)
+                .frame(minHeight: 30)
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
         }
 
         VStack(alignment: .leading, spacing: 6) {
-            Text(L.t("cal.grid.title")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+            Text(L.t("cal.grid.title")).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 7), GridItem(.flexible(), spacing: 7)], spacing: 7) {
                 ForEach(CalligraphyFontChoice.allCases) { choice in
                     let active = store.calligraphy.font == choice
@@ -108,20 +108,20 @@ struct CalligraphyStepView: View {
                                 Text(store.effectiveCalligraphyText)
                                     .font(Font(CalligraphyEngine.makeNSFont(choice, size: 19)))
                                     .foregroundStyle(Color(hexString: store.calligraphy.inkHex == "#18181b" && store.effectiveIsDarkUI ? "#f5f5f7" : store.calligraphy.inkHex))
-                                    .lineLimit(1)
+                                    .lineLimit(Look.lines)
                                     .minimumScaleFactor(0.55)
                                     .padding(.horizontal, 6)
                             }
-                            .frame(height: 50)
+                            .frame(minHeight: 50)
 
                             HStack(spacing: 4) {
                                 Text(choice.displayName)
-                                    .font(.system(size: 10.5, weight: .semibold))
+                                    .font(.ui(size: 10.5, weight: .semibold))
                                     .foregroundStyle(Theme.textStrong)
-                                    .lineLimit(1)
+                                    .lineLimit(Look.lines)
                                 Spacer(minLength: 2)
                                 Text(L.t(choice.tagKey))
-                                    .font(.system(size: 9))
+                                    .font(.ui(size: 9))
                                     .foregroundStyle(Theme.textMuted)
                             }
                         }
@@ -146,25 +146,25 @@ struct CalligraphyStepView: View {
     @ViewBuilder
     private var aiSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L.t("cal.ai.title")).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
-            Text(L.t("cal.ai.body")).font(.system(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
+            Text(L.t("cal.ai.title")).font(.ui(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
+            Text(L.t("cal.ai.body")).font(.ui(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
 
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
-                    Text(L.t("cal.ai.key")).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                    Text(L.t("cal.ai.key")).font(.ui(size: 10.5, weight: .semibold)).foregroundStyle(Theme.textMuted)
                     Spacer()
                     if store.hasGeminiKey {
                         Text(L.t("cal.ai.key.saved"))
-                            .font(.system(size: 9.5, weight: .semibold))
+                            .font(.ui(size: 9.5, weight: .semibold))
                             .foregroundStyle(Theme.ok)
                     }
                 }
                 HStack(spacing: 6) {
                     SecureField("AIza...", text: $apiKeyInput)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.ui(size: 11.5, design: .monospaced))
                         .padding(.horizontal, 9)
-                        .frame(height: 28)
+                        .frame(minHeight: 28)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
                     Button(L.t("cal.ai.key.save")) {
                         store.saveGeminiKey(apiKeyInput)
@@ -185,7 +185,7 @@ struct CalligraphyStepView: View {
             // Picklist hiérarchique de 32 métiers regroupés par 8 domaines d'activité
             VStack(alignment: .leading, spacing: 5) {
                 Text(L.t("ai.prof.title"))
-                    .font(.system(size: 11, weight: .semibold))
+                    .font(.ui(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.textMuted)
                 Menu {
                     Button {
@@ -217,16 +217,16 @@ struct CalligraphyStepView: View {
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(Theme.accentText)
                         Text(L.t("ai.prof.\(store.calligraphy.aiProfession.rawValue)"))
-                            .font(.system(size: 11.5, weight: .medium))
+                            .font(.ui(size: 11.5, weight: .medium))
                             .foregroundStyle(Theme.textStrong)
-                            .lineLimit(1)
+                            .lineLimit(Look.lines)
                         Spacer(minLength: 4)
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.system(size: 9.5, weight: .semibold))
                             .foregroundStyle(Theme.textMuted)
                     }
                     .padding(.horizontal, 10)
-                    .frame(height: 29)
+                    .frame(minHeight: 29)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
                 }
                 .menuStyle(.borderlessButton)
@@ -282,7 +282,7 @@ private struct TrackpadDrawCanvasView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L.t("cal.draw.hint"))
-                .font(.system(size: 11))
+                .font(.ui(size: 11))
                 .foregroundStyle(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -395,13 +395,13 @@ struct PhotologoStepView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(L.t("pl.subtitle")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+            Text(L.t("pl.subtitle")).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
             TextField("PHOTOGRAPHY & DESIGN", text: $store.photologo.subtitle)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
+                .font(.ui(size: 12.5))
                 .foregroundStyle(Theme.textStrong)
                 .padding(.horizontal, 10)
-                .frame(height: 30)
+                .frame(minHeight: 30)
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
         }
 
@@ -411,8 +411,8 @@ struct PhotologoStepView: View {
         StudioSlider(title: L.t("pl.opacity"), valueText: "\(Int(store.photologo.opacityPercent)) %", value: $store.photologo.opacityPercent, range: 30...100)
 
         VStack(alignment: .leading, spacing: 8) {
-            Text(L.t("pl.pack.title")).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
-            Text(L.t("pl.pack.body")).font(.system(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
+            Text(L.t("pl.pack.title")).font(.ui(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
+            Text(L.t("pl.pack.body")).font(.ui(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
             Button(L.t("pl.pack.btn")) { store.exportPhotologoPack() }
                 .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
                 .frame(maxWidth: .infinity)
@@ -432,8 +432,8 @@ struct AddonsStepView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(L.t("add.custom.title")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textStrong)
-                    Text(L.t("add.custom.sub")).font(.system(size: 10.5)).foregroundStyle(Theme.textMuted)
+                    Text(L.t("add.custom.title")).font(.ui(size: 12, weight: .semibold)).foregroundStyle(Theme.textStrong)
+                    Text(L.t("add.custom.sub")).font(.ui(size: 10.5)).foregroundStyle(Theme.textMuted)
                 }
                 Spacer()
                 Button(L.t("add.custom.add")) {
@@ -446,16 +446,16 @@ struct AddonsStepView: View {
                 HStack(spacing: 5) {
                     TextField(L.t("add.custom.label"), text: $field.label)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 11.5, weight: .medium))
+                        .font(.ui(size: 11.5, weight: .medium))
                         .padding(.horizontal, 8)
-                        .frame(width: 90, height: 27)
+                        .frame(width: 90).frame(minHeight: 27)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
 
                     TextField(L.t("add.custom.value"), text: $field.value)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 11.5))
+                        .font(.ui(size: 11.5))
                         .padding(.horizontal, 8)
-                        .frame(height: 27)
+                        .frame(minHeight: 27)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
 
                     Button {
@@ -479,8 +479,8 @@ struct AddonsStepView: View {
         // 3. Formule manuscrite (MySignature)
         addonToggleCard(title: L.t("add.signoff.title"), sub: L.t("add.signoff.sub"), isOn: $store.addons.signoffEnabled) {
             TextField("Bien cordialement,", text: $store.addons.signoffText)
-                .textFieldStyle(.plain).font(.system(size: 12))
-                .padding(.horizontal, 9).frame(height: 28)
+                .textFieldStyle(.plain).font(.ui(size: 12))
+                .padding(.horizontal, 9).frame(minHeight: 28)
                 .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
         }
 
@@ -488,12 +488,12 @@ struct AddonsStepView: View {
         addonToggleCard(title: L.t("add.video.title"), sub: L.t("add.video.sub"), isOn: $store.addons.videoEnabled) {
             VStack(spacing: 5) {
                 TextField("Rejoindre ma visio", text: $store.addons.videoText)
-                    .textFieldStyle(.plain).font(.system(size: 12))
-                    .padding(.horizontal, 9).frame(height: 28)
+                    .textFieldStyle(.plain).font(.ui(size: 12))
+                    .padding(.horizontal, 9).frame(minHeight: 28)
                     .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
                 TextField("https://meet.google.com/...", text: $store.addons.videoURL)
-                    .textFieldStyle(.plain).font(.system(size: 11.5))
-                    .padding(.horizontal, 9).frame(height: 27)
+                    .textFieldStyle(.plain).font(.ui(size: 11.5))
+                    .padding(.horizontal, 9).frame(minHeight: 27)
                     .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
             }
         }
@@ -504,16 +504,16 @@ struct AddonsStepView: View {
                 get: { store.addons.badgeLabels.joined(separator: ", ") },
                 set: { store.addons.badgeLabels = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) } }
             ))
-            .textFieldStyle(.plain).font(.system(size: 11.5))
-            .padding(.horizontal, 9).frame(height: 28)
+            .textFieldStyle(.plain).font(.ui(size: 11.5))
+            .padding(.horizontal, 9).frame(minHeight: 28)
             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
         }
 
         // 6. Pied de page écologique
         addonToggleCard(title: L.t("add.green.title"), sub: L.t("add.green.sub"), isOn: $store.addons.greenEnabled) {
             TextField(L.t("add.green.default"), text: $store.addons.greenText)
-                .textFieldStyle(.plain).font(.system(size: 11.5))
-                .padding(.horizontal, 9).frame(height: 28)
+                .textFieldStyle(.plain).font(.ui(size: 11.5))
+                .padding(.horizontal, 9).frame(minHeight: 28)
                 .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
         }
 
@@ -523,8 +523,8 @@ struct AddonsStepView: View {
                 StudioOptionGrid(title: "", columns: 2, items: LegalPreset.allCases.map { ($0, L.t("add.legal.\($0.rawValue)")) }, selection: $store.addons.legalPreset)
                 if store.addons.legalPreset == .custom {
                     TextField(L.t("prev.legal.text"), text: $store.addons.legalCustomText)
-                        .textFieldStyle(.plain).font(.system(size: 11.5))
-                        .padding(.horizontal, 9).frame(height: 28)
+                        .textFieldStyle(.plain).font(.ui(size: 11.5))
+                        .padding(.horizontal, 9).frame(minHeight: 28)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
                 }
             }
@@ -535,8 +535,8 @@ struct AddonsStepView: View {
         VStack(alignment: .leading, spacing: 7) {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textStrong)
-                    Text(sub).font(.system(size: 10.5)).foregroundStyle(Theme.textMuted)
+                    Text(title).font(.ui(size: 12, weight: .semibold)).foregroundStyle(Theme.textStrong)
+                    Text(sub).font(.ui(size: 10.5)).foregroundStyle(Theme.textMuted)
                 }
                 Spacer()
                 Toggle("", isOn: isOn).labelsHidden().toggleStyle(.switch).controlSize(.small).tint(Theme.ok)
@@ -592,7 +592,7 @@ struct StudioStageCanvasView: View {
 
             if !store.photologo.subtitle.trimmingCharacters(in: .whitespaces).isEmpty {
                 Text(store.photologo.subtitle.uppercased())
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .font(.ui(size: 10.5, weight: .semibold))
                     .tracking(3.0)
                     .foregroundStyle(Theme.textMuted)
             }
@@ -654,7 +654,7 @@ struct StudioStageCanvasView: View {
 
                 if !store.photologo.subtitle.trimmingCharacters(in: .whitespaces).isEmpty {
                     Text(store.photologo.subtitle.uppercased())
-                        .font(.system(size: 9.5, weight: .semibold))
+                        .font(.ui(size: 9.5, weight: .semibold))
                         .tracking(2.8)
                         .foregroundStyle(inkColor.opacity(0.86))
                 }
@@ -703,10 +703,10 @@ struct LiveAnimationPlayerBar: View {
             } label: {
                 Label(store.animPlaying ? L.t("anim.player.pause") : L.t("anim.player.play"),
                       systemImage: store.animPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 11.5, weight: .semibold))
+                    .font(.ui(size: 11.5, weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10)
-                    .frame(height: 27)
+                    .frame(minHeight: 27)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.violet))
             }
             .buttonStyle(.plain)
@@ -721,7 +721,7 @@ struct LiveAnimationPlayerBar: View {
             .tint(Theme.violet)
 
             Text(store.animOutlookF1 ? "F1" : "\(Int((store.animProgress * 100).rounded())) %")
-                .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                .font(.ui(size: 10.5, weight: .semibold, design: .monospaced))
                 .foregroundStyle(Theme.accentText)
                 .frame(width: 38, alignment: .trailing)
 
@@ -731,10 +731,10 @@ struct LiveAnimationPlayerBar: View {
             .buttonStyle(FlatButtonStyle(prominent: store.animOutlookF1, compact: true))
 
             Text(L.t("anim.player.budget", estKB))
-                .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                .font(.ui(size: 10.5, weight: .semibold, design: .monospaced))
                 .foregroundStyle(Theme.ok)
                 .padding(.horizontal, 8)
-                .frame(height: 24)
+                .frame(minHeight: 24)
                 .background(Capsule().fill(Theme.ok.opacity(0.15)))
 
             Button(L.t("anim.player.export")) {
@@ -760,11 +760,11 @@ private struct StudioSegmentedPill<T: Hashable>: View {
                 let active = selection == pair.0
                 Button { selection = pair.0 } label: {
                     Text(pair.1)
-                        .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                        .font(.ui(size: 11.5, weight: active ? .semibold : .medium))
                         .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
-                        .lineLimit(1)
+                        .lineLimit(Look.lines)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 28)
+                        .frame(minHeight: 28)
                         .background(Capsule().fill(active ? Theme.floating : Color.clear))
                         .contentShape(Capsule())
                 }
@@ -785,18 +785,18 @@ private struct StudioOptionGrid<T: Hashable>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             if !title.isEmpty {
-                Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Text(title).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: columns), spacing: 5) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
                     let active = selection == pair.0
                     Button { selection = pair.0 } label: {
                         Text(pair.1)
-                            .font(.system(size: 11, weight: active ? .semibold : .medium))
+                            .font(.ui(size: 11, weight: active ? .semibold : .medium))
                             .foregroundStyle(active ? Theme.accentText : Theme.textMuted)
-                            .lineLimit(1)
+                            .lineLimit(Look.lines)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 29)
+                            .frame(minHeight: 29)
                             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(active ? Theme.accent.opacity(0.15) : Theme.control))
                             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(active ? Theme.accent.opacity(0.45) : Color.clear, lineWidth: 1))
                             .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -817,9 +817,9 @@ private struct StudioSlider: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Text(title).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
                 Spacer()
-                Text(valueText).font(.system(size: 10.5, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.accentText)
+                Text(valueText).font(.ui(size: 10.5, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.accentText)
             }
             Slider(value: $value, in: range).tint(Theme.accent)
         }

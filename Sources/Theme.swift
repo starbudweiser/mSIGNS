@@ -158,10 +158,11 @@ struct FlatButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let baseTint = tintOverride ?? Theme.accent
         configuration.label
-            .font(.system(size: compact ? 11.5 : 12, weight: prominent ? .semibold : .medium))
+            .fixedSize(horizontal: false, vertical: true)
+            .font(.ui(size: compact ? 11.5 : 12, weight: prominent ? .semibold : .medium))
             .foregroundStyle(prominent ? Color.white : Theme.text)
             .padding(.horizontal, compact ? 10 : 12)
-            .frame(height: compact ? 28 : 31)
+            .frame(minHeight: compact ? 28 : 31)
             .background(
                 RoundedRectangle(cornerRadius: compact ? 8 : 9, style: .continuous)
                     .fill(prominent

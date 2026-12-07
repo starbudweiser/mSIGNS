@@ -12,7 +12,7 @@ mSIGNS is a native macOS app (Swift, SwiftUI, AppKit) for building and installin
 - Moteur aléatoire : recompose de nouvelles variantes à partir de vos coordonnées avec 4 verrous (Modèle, Palette, Police, Visuel) et historique des tirages.
 - Import local en lecture seule : signatures Apple Mail (`.mailsignature`), mails envoyés (`.emlx`, `.eml`, `.mbox`), Contacts macOS / vCard (`.vcf`), HTML et presse-papiers.
 - Export multi-clients et mode sombre : installation directe dans Apple Mail (iCloud et local), bouton d'installation adapté au client mail par défaut, exports Gmail, Outlook (`.htm`, `.rtf`, `.txt`), Thunderbird, Spark, webmails, iOS Mail et lot CSV équipe. Icônes sociales rendues en PNG Retina 2x pour éviter les inversions de couleurs en mode sombre.
-- Interface native macOS : modes Sombre commun et Clair sable (Socle Flat Round Design), 4 langues (français, anglais, espagnol, italien), mise à jour automatique avec vérification de la signature Developer ID.
+- Interface native macOS : modes Sombre commun et Clair sable (Socle Flat Round Design), 4 langues (français, anglais, espagnol, italien), police très lisible (Atkinson Hyperlegible Next), taille du texte jusqu'à 150 % et taille de toute l'interface de 90 à 150 %, mise à jour automatique avec vérification de la signature Developer ID.
 
 ## Documentation
 

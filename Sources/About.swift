@@ -25,7 +25,7 @@ enum AboutWindow {
 
     private static func makeLabel(_ text: String, size: CGFloat = 12, bold: Bool = false, muted: Bool = false) -> NSTextField {
         let field = NSTextField(wrappingLabelWithString: text)
-        let font = bold ? NSFont.boldSystemFont(ofSize: size) : NSFont.systemFont(ofSize: size)
+        let font = Look.ns(size, bold: bold)
         let p = NSMutableParagraphStyle()
         p.alignment = .center
         let color: NSColor = muted ? Theme.dynNS(0x98989f, 0x5c533d) : (bold ? Theme.dynNS(0xffffff, 0x1c180e) : Theme.dynNS(0xf5f5f7, 0x2b2619))
@@ -53,7 +53,7 @@ enum AboutWindow {
 
     private static func supportButton() -> NSButton {
         let title = NSAttributedString(string: "♥ " + L.t("about.support"), attributes: [
-            .font: NSFont.systemFont(ofSize: 12, weight: .medium),
+            .font: Look.ns(12),
             .foregroundColor: Theme.dynNS(0xf5f5f7, 0x2b2619),
             .underlineStyle: NSUnderlineStyle.single.rawValue
         ])
@@ -110,10 +110,12 @@ enum AboutWindow {
             stack.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: content.bottomAnchor)
         ])
-        w.contentView = content
         content.layoutSubtreeIfNeeded()
         content.layoutSubtreeIfNeeded()
-        w.setContentSize(content.fittingSize)
+        content.setFrameSize(content.fittingSize)
+        let zoomed = ZoomView(content, zoom: CGFloat(LookPrefs.shared.zoom))
+        w.contentView = zoomed
+        w.setContentSize(zoomed.frame.size)
         return w
     }
 }

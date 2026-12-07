@@ -28,7 +28,7 @@ struct ContentView: View {
 
             if let toast = store.toastMessage {
                 Text(toast)
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.ui(size: 12, weight: .medium))
                     .foregroundStyle(Theme.textStrong)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
@@ -38,13 +38,13 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $store.showImportSheet) {
-            ImportSheetView(store: store).flatRoundSheet()
+            ImportSheetView(store: store).zoomedSheet().flatRoundSheet()
         }
         .sheet(isPresented: $store.showHealthSheet) {
-            HealthSheetView(store: store).flatRoundSheet()
+            HealthSheetView(store: store).zoomedSheet().flatRoundSheet()
         }
         .sheet(isPresented: $store.showSettingsSheet) {
-            SettingsSheetView(store: store).flatRoundSheet()
+            SettingsSheetView(store: store).zoomedSheet().flatRoundSheet()
         }
         .animation(.easeOut(duration: 0.18), value: store.toastMessage)
     }
@@ -61,7 +61,7 @@ private struct TopBarView: View {
             Spacer().frame(width: 82)
 
             brandText("mSIGNS")
-                .font(.system(size: 15, weight: .bold))
+                .font(.ui(size: 15, weight: .bold))
                 .foregroundStyle(Theme.textStrong)
 
             // Capsule d'identité du modèle actif (cliquable pour revenir aux Modèles)
@@ -70,9 +70,9 @@ private struct TopBarView: View {
             } label: {
                 HStack(spacing: 8) {
                     Text(L.t(store.currentTemplate.nameKey))
-                        .font(.system(size: 12.5, weight: .semibold))
+                        .font(.ui(size: 12.5, weight: .semibold))
                         .foregroundStyle(Theme.textStrong)
-                        .lineLimit(1)
+                        .lineLimit(Look.lines)
 
                     let badgeColor: Color = {
                         if store.currentTemplate.animated { return Theme.violet }
@@ -94,14 +94,15 @@ private struct TopBarView: View {
                     }()
 
                     Text(badgeText)
-                        .font(.system(size: 10.5, weight: .semibold))
+                        .fixedSize()
+                        .font(.ui(size: 10.5, weight: .semibold))
                         .foregroundStyle(badgeColor)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(badgeColor.opacity(0.18)))
                 }
                 .padding(.horizontal, 11)
-                .frame(height: 30)
+                .frame(minHeight: 30)
                 .matSurface(radius: 10, fill: Theme.surface)
             }
             .buttonStyle(.plain)
@@ -168,10 +169,11 @@ private struct TopBarButtonStyle: ButtonStyle {
             ? (tintOverride ?? Theme.accent).opacity(configuration.isPressed ? 0.85 : 1)
             : (configuration.isPressed ? Theme.floating : Theme.surface)
         configuration.label
-            .font(.system(size: 12, weight: prominent ? .semibold : .medium))
+            .fixedSize()
+            .font(.ui(size: 12, weight: prominent ? .semibold : .medium))
             .foregroundStyle(prominent ? Color.white : Theme.text)
             .padding(.horizontal, 12)
-            .frame(height: 30)
+            .frame(minHeight: 30)
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(fillColor))
             .overlay(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -201,10 +203,13 @@ private struct StepRailView: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            ForEach(mainSteps, id: \.0) { step, icon, tint in
-                railItem(step: step, icon: icon, tint: tint)
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 4) {
+                    ForEach(mainSteps, id: \.0) { step, icon, tint in
+                        railItem(step: step, icon: icon, tint: tint)
+                    }
+                }
             }
-            Spacer(minLength: 4)
             Divider().overlay(Theme.sep).padding(.horizontal, 6)
             railItem(step: .install, icon: "arrow.down.to.line", tint: Theme.ok)
             Button {
@@ -214,7 +219,7 @@ private struct StepRailView: View {
                     .font(.system(size: 15.5, weight: .medium))
                     .foregroundStyle(Theme.textMuted)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 34)
+                    .frame(minHeight: 34)
                     .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.control))
                     .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
@@ -240,12 +245,13 @@ private struct StepRailView: View {
                             .fill(active ? tint : Color.clear)
                     )
                 Text(L.t("step.\(step.rawValue)"))
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.ui(size: 10, weight: .semibold))
                     .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 5)
+            .padding(.vertical, Look.textScale > 1 ? 2 : 5)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(active ? Theme.controlActive : Color.clear)
@@ -265,10 +271,10 @@ private struct EditorPanelView: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L.t("step.\(store.step.rawValue).title"))
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.ui(size: 14, weight: .bold))
                     .foregroundStyle(Theme.textStrong)
                 Text(L.t("step.\(store.step.rawValue).sub"))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.ui(size: 11, weight: .medium))
                     .foregroundStyle(Theme.accentText)
                     .lineLimit(2)
             }
@@ -317,7 +323,7 @@ private struct EditorPanelView: View {
                         withAnimation(M.anim) { store.stepForward() }
                     } label: {
                         HStack(spacing: 4) {
-                            Text("\(L.t("nav.next")) : \(nextTitle)")
+                            Text("\(L.t("nav.next")) : \(nextTitle)").fixedSize()
                             Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                         }
                     }
@@ -354,7 +360,7 @@ private struct TemplatesStepView: View {
                 .foregroundStyle(Theme.textMuted)
             TextField(L.t("tpl.search"), text: $store.searchQuery)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12))
+                .font(.ui(size: 12))
                 .foregroundStyle(Theme.textStrong)
             if !store.searchQuery.isEmpty {
                 Button { store.searchQuery = "" } label: {
@@ -366,7 +372,7 @@ private struct TemplatesStepView: View {
             }
         }
         .padding(.horizontal, 10)
-        .frame(height: 31)
+        .frame(minHeight: 31)
         .background(Capsule().fill(Theme.control))
 
         let savedLabel = store.savedSignatures.isEmpty ? L.t("tpl.tab.saved") : "\(L.t("tpl.tab.saved")) (\(store.savedSignatures.count))"
@@ -387,12 +393,12 @@ private struct TemplatesStepView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             HStack(spacing: 6) {
                                 Text(saved.title)
-                                    .font(.system(size: 12.5, weight: .semibold))
+                                    .font(.ui(size: 12.5, weight: .semibold))
                                     .foregroundStyle(Theme.textStrong)
-                                    .lineLimit(1)
+                                    .lineLimit(Look.lines)
                                 Spacer()
                                 Text(L.t("tpl.badge.saved"))
-                                    .font(.system(size: 9.5, weight: .semibold))
+                                    .font(.ui(size: 9.5, weight: .semibold))
                                     .foregroundStyle(Theme.ok)
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Capsule().fill(Theme.ok.opacity(0.18)))
@@ -426,13 +432,13 @@ private struct TemplatesStepView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 5) {
                             Text(L.t(tpl.nameKey))
-                                .font(.system(size: 12.5, weight: .semibold))
+                                .font(.ui(size: 12.5, weight: .semibold))
                                 .foregroundStyle(Theme.textStrong)
-                                .lineLimit(1)
+                                .lineLimit(Look.lines)
                             Spacer(minLength: 4)
                             if tpl.animated {
                                 Text(L.t("tpl.badge.anim"))
-                                    .font(.system(size: 9.5, weight: .semibold))
+                                    .font(.ui(size: 9.5, weight: .semibold))
                                     .foregroundStyle(Theme.violet)
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Capsule().fill(Theme.violet.opacity(0.20)))
@@ -454,14 +460,14 @@ private struct TemplatesStepView: View {
                                 }
                             }()
                             Text(L.t(catKey))
-                                .font(.system(size: 9.5, weight: .semibold))
+                                .font(.ui(size: 9.5, weight: .semibold))
                                 .foregroundStyle(c)
                                 .padding(.horizontal, 6).padding(.vertical, 2)
                                 .background(Capsule().fill(c.opacity(0.18)))
                         }
                         TemplateMiniPreview(tpl: tpl, accentHex: isSel ? store.style.colorHex : tpl.defaultColor)
                         Text(L.t(tpl.descKey))
-                            .font(.system(size: 11))
+                            .font(.ui(size: 11))
                             .foregroundStyle(Theme.textMuted)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -526,7 +532,7 @@ private struct TemplateMiniPreview: View {
                     HStack {
                         RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 96, height: 5)
                         Spacer()
-                        Text("N°01").font(.system(size: 7.5, weight: .bold, design: .monospaced)).foregroundStyle(accent)
+                        Text("N°01").font(.ui(size: 7.5, weight: .bold, design: .monospaced)).foregroundStyle(accent)
                     }
                     Rectangle().fill(Theme.text.opacity(0.4)).frame(height: 0.8)
                     HStack(spacing: 6) {
@@ -619,7 +625,7 @@ private struct TemplateMiniPreview: View {
                 HStack(spacing: 6) {
                     ZStack {
                         accent
-                        Text("SL").font(.system(size: 11, weight: .black)).foregroundStyle(.white)
+                        Text("SL").font(.ui(size: 11, weight: .black)).foregroundStyle(.white)
                     }.frame(width: 22, height: 28)
                     Rectangle().fill(Theme.text.opacity(0.25)).frame(width: 18, height: 24)
                     VStack(alignment: .leading, spacing: 3) {
@@ -646,7 +652,7 @@ private struct TemplateMiniPreview: View {
 
             case "design-monogram":
                 VStack(spacing: 3) {
-                    Text("SL").font(.system(size: 9, weight: .semibold, design: .serif)).italic().foregroundStyle(accent)
+                    Text("SL").font(.ui(size: 9, weight: .semibold, design: .serif)).italic().foregroundStyle(accent)
                     RoundedRectangle(cornerRadius: 1).fill(Theme.text.opacity(0.85)).frame(width: 74, height: 3.5)
                     RoundedRectangle(cornerRadius: 1).fill(accent.opacity(0.75)).frame(width: 48, height: 2)
                 }
@@ -731,7 +737,7 @@ private struct TemplateMiniPreview: View {
                 }.padding(.horizontal, 8)
             }
         }
-        .frame(height: 40)
+        .frame(minHeight: 40)
         .matSurface(radius: 7, fill: Theme.contentBg)
     }
 }
@@ -747,8 +753,8 @@ private struct InfoStepView: View {
             : L.t("info.origin.imported", store.info.originLabel)
 
         VStack(alignment: .leading, spacing: 7) {
-            Text(originTitle).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
-            Text(L.t("info.origin.sub")).font(.system(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
+            Text(originTitle).font(.ui(size: 11.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
+            Text(L.t("info.origin.sub")).font(.ui(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 6) {
                 Button(L.t("top.import")) { store.openImporter() }
                     .buttonStyle(FlatButtonStyle(prominent: true, compact: true))
@@ -785,7 +791,7 @@ private struct SectionSubheader: View {
     let title: String
     var body: some View {
         Text(title.uppercased())
-            .font(.system(size: 10, weight: .bold))
+            .font(.ui(size: 10, weight: .bold))
             .tracking(0.6)
             .foregroundStyle(Theme.textMuted)
             .padding(.top, 4)
@@ -808,11 +814,11 @@ private struct VisualDesignerStepView: View {
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(store.visual.customImageDisplayName ?? L.t("vis.demo.\(store.visual.type.rawValue)"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.ui(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textStrong)
-                    .lineLimit(1)
+                    .lineLimit(Look.lines)
                 Text(L.t("vis.drop.hint"))
-                    .font(.system(size: 10.5))
+                    .font(.ui(size: 10.5))
                     .foregroundStyle(Theme.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
@@ -913,7 +919,7 @@ private struct VisualMiniSwatch: View {
         Group {
             if store.visual.type == .none {
                 Text(L.t("vis.type.none"))
-                    .font(.system(size: 10.5))
+                    .font(.ui(size: 10.5))
                     .foregroundStyle(Theme.textMuted)
             } else if let img = store.cachedVisualSwatchImage {
                 Image(nsImage: img)
@@ -925,7 +931,7 @@ private struct VisualMiniSwatch: View {
                 Circle()
                     .fill(Color(hexString: store.style.colorHex))
                     .frame(width: 50, height: 50)
-                    .overlay(Text(SignatureRenderer.initials(of: store.info.name)).font(.system(size: 16, weight: .bold)).foregroundStyle(.white))
+                    .overlay(Text(SignatureRenderer.initials(of: store.info.name)).font(.ui(size: 16, weight: .bold)).foregroundStyle(.white))
             }
         }
         .contentShape(Rectangle())
@@ -1002,9 +1008,9 @@ private struct DesignStepView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(L.t("style.color")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Text(L.t("style.color")).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
                 Spacer()
-                Text(store.style.colorHex.uppercased()).font(.system(size: 10.5, weight: .medium, design: .monospaced)).foregroundStyle(Theme.accentText)
+                Text(store.style.colorHex.uppercased()).font(.ui(size: 10.5, weight: .medium, design: .monospaced)).foregroundStyle(Theme.accentText)
             }
             HStack(spacing: 7) {
                 ForEach(SignaturePalette.all, id: \.hex) { pal in
@@ -1074,10 +1080,10 @@ private struct SocialStepView: View {
                         set: { store.style.socialURLs[net.rawValue] = $0 }
                     ))
                     .textFieldStyle(.plain)
-                    .font(.system(size: 11.5))
+                    .font(.ui(size: 11.5))
                     .foregroundStyle(Theme.text)
                     .padding(.horizontal, 10)
-                    .frame(height: 27)
+                    .frame(minHeight: 27)
                     .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.control))
                 }
             }
@@ -1113,20 +1119,20 @@ private struct InstallStepView: View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 8) {
                 Text(L.t("inst.guide.\(store.installClient.rawValue)"))
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.ui(size: 12.5, weight: .semibold))
                     .foregroundStyle(Theme.textStrong)
                 Spacer(minLength: 4)
                 let bColor = badgeColor(for: store.installClient)
                 Text(L.t("inst.badge.\(store.installClient.rawValue)"))
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.ui(size: 10, weight: .semibold))
                     .foregroundStyle(bColor)
-                    .lineLimit(1)
+                    .lineLimit(Look.lines)
                     .padding(.horizontal, 7).padding(.vertical, 2)
                     .background(Capsule().fill(bColor.opacity(0.18)))
             }
 
             Text(L.t("inst.guide.\(store.installClient.rawValue).steps"))
-                .font(.system(size: 11.5))
+                .font(.ui(size: 11.5))
                 .foregroundStyle(Theme.textMuted)
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1140,7 +1146,7 @@ private struct InstallStepView: View {
                         .fill(overLimit ? Theme.warn : Theme.ok)
                         .frame(width: 7, height: 7)
                     Text(L.t("inst.gmail.chars", chars))
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.ui(size: 11, weight: .medium))
                         .foregroundStyle(overLimit ? Theme.warn : Theme.textMuted)
                         .monospacedDigit()
                 }
@@ -1219,16 +1225,16 @@ private struct InstallStepView: View {
     private func installCard(title: String, badge: String, badgeColor: Color, bodyText: String, buttonTitle: String, prominent: Bool, action: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
+                Text(title).font(.ui(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
                 Spacer()
                 Text(badge)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.ui(size: 10, weight: .semibold))
                     .foregroundStyle(badgeColor)
                     .padding(.horizontal, 7).padding(.vertical, 2)
                     .background(Capsule().fill(badgeColor.opacity(0.18)))
             }
             Text(bodyText)
-                .font(.system(size: 11.5))
+                .font(.ui(size: 11.5))
                 .foregroundStyle(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
             Button(buttonTitle, action: action)
@@ -1251,9 +1257,9 @@ private struct PreviewWorkspaceView: View {
             let isStudioStage = store.step == .calligraphy || store.step == .photologo || store.step == .motion || store.stageMode != .mail
             HStack(spacing: 8) {
                 Text(L.t("prev.title"))
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.ui(size: 14, weight: .bold))
                     .foregroundStyle(Theme.textStrong)
-                    .lineLimit(1)
+                    .lineLimit(Look.lines)
                 Spacer(minLength: 6)
 
                 if isStudioStage {
@@ -1295,7 +1301,7 @@ private struct PreviewWorkspaceView: View {
                 } else if store.viewMode == .html {
                     ScrollView([.vertical, .horizontal]) {
                         Text(store.cachedSignatureHTML)
-                            .font(.system(size: 11.5, design: .monospaced))
+                            .font(.ui(size: 11.5, design: .monospaced))
                             .foregroundStyle(Theme.accentText)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1323,12 +1329,12 @@ private struct PreviewWorkspaceView: View {
                         .frame(width: 24, height: 24)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.violet.opacity(0.20)))
                     Text(L.t("rand.title"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.ui(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.textStrong)
                     Text(L.t("rand.sub"))
-                        .font(.system(size: 11))
+                        .font(.ui(size: 11))
                         .foregroundStyle(Theme.textMuted)
-                        .lineLimit(1)
+                        .lineLimit(Look.lines)
                     Spacer()
                     Button {
                         store.randomizeSignature()
@@ -1350,7 +1356,7 @@ private struct PreviewWorkspaceView: View {
                     Spacer(minLength: 6)
 
                     Text(L.t("rand.history"))
-                        .font(.system(size: 10.5))
+                        .font(.ui(size: 10.5))
                         .foregroundStyle(Theme.textMuted)
 
                     ForEach(Array(store.history.enumerated()), id: \.element.id) { idx, snap in
@@ -1359,10 +1365,10 @@ private struct PreviewWorkspaceView: View {
                             store.restoreHistory(at: idx)
                         } label: {
                             Text("#\(snap.index) · \(snap.shortTitle)")
-                                .font(.system(size: 10.5, weight: active ? .semibold : .medium, design: .monospaced))
+                                .font(.ui(size: 10.5, weight: active ? .semibold : .medium, design: .monospaced))
                                 .foregroundStyle(active ? Color.white : Theme.textMuted)
                                 .padding(.horizontal, 8)
-                                .frame(height: 24)
+                                .frame(minHeight: 24)
                                 .background(Capsule().fill(active ? Theme.accent : Theme.control))
                                 .contentShape(Capsule())
                         }
@@ -1383,12 +1389,12 @@ private struct PreviewWorkspaceView: View {
                         Text(h.allPassed
                              ? L.t("health.ok", h.passedCount, h.totalCount, store.style.maxWidth, kb)
                              : L.t("health.warn", h.passedCount, h.totalCount))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.ui(size: 11, weight: .medium))
                             .foregroundStyle(Theme.textMuted)
                             .monospacedDigit()
                     }
                     .padding(.horizontal, 10)
-                    .frame(height: 27)
+                    .frame(minHeight: 27)
                     .matSurface(radius: 999, fill: Theme.surface)
                 }
                 .buttonStyle(.plain)
@@ -1416,11 +1422,11 @@ private struct PreviewWorkspaceView: View {
                 Image(systemName: locked.wrappedValue ? "lock.fill" : "lock.open")
                     .font(.system(size: 9.5, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 10.5, weight: locked.wrappedValue ? .semibold : .medium))
+                    .font(.ui(size: 10.5, weight: locked.wrappedValue ? .semibold : .medium))
             }
             .foregroundStyle(locked.wrappedValue ? Theme.accentText : Theme.textMuted)
             .padding(.horizontal, 9)
-            .frame(height: 25)
+            .frame(minHeight: 25)
             .background(Capsule().fill(locked.wrappedValue ? Theme.controlActive : Theme.control))
             .contentShape(Capsule())
         }
@@ -1437,8 +1443,8 @@ private struct ImportSheetView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(L.t("imp.title")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
-                    Text(L.t("imp.sub")).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                    Text(L.t("imp.title")).font(.ui(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
+                    Text(L.t("imp.sub")).font(.ui(size: 12)).foregroundStyle(Theme.textMuted)
                 }
                 Spacer()
                 Button { store.showImportSheet = false } label: {
@@ -1458,14 +1464,14 @@ private struct ImportSheetView: View {
                 if store.importSource == .clipboardHTML {
                     HStack {
                         Text(L.t("imp.paste.placeholder"))
-                            .font(.system(size: 11, weight: .medium))
+                            .font(.ui(size: 11, weight: .medium))
                             .foregroundStyle(Theme.textMuted)
                         Spacer()
                         Button(L.t("imp.paste.btn")) { store.pasteFromClipboardIntoImporter() }
                             .buttonStyle(FlatButtonStyle(prominent: false, compact: true))
                     }
                     TextEditor(text: $store.pastedImportText)
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.ui(size: 11.5, design: .monospaced))
                         .scrollContentBackground(.hidden)
                         .padding(6)
                         .frame(height: 92)
@@ -1476,7 +1482,7 @@ private struct ImportSheetView: View {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
                         Text(L.t("imp.scanning"))
-                            .font(.system(size: 12))
+                            .font(.ui(size: 12))
                             .foregroundStyle(Theme.textMuted)
                     }
                     .frame(maxWidth: .infinity, minHeight: 110, alignment: .center)
@@ -1486,10 +1492,10 @@ private struct ImportSheetView: View {
                             .font(.system(size: 22))
                             .foregroundStyle(Theme.warn)
                         Text(L.t(issue == .contacts ? "imp.perm.contacts.title" : "imp.perm.fda.title"))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.ui(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.textStrong)
                         Text(L.t(issue == .contacts ? "imp.perm.contacts.body" : "imp.perm.fda.body"))
-                            .font(.system(size: 11.5))
+                            .font(.ui(size: 11.5))
                             .foregroundStyle(Theme.textMuted)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 16)
@@ -1500,7 +1506,7 @@ private struct ImportSheetView: View {
                     .padding(.vertical, 6)
                 } else if store.detectedItems.isEmpty {
                     Text(L.t("imp.empty"))
-                        .font(.system(size: 12))
+                        .font(.ui(size: 12))
                         .foregroundStyle(Theme.textMuted)
                         .frame(maxWidth: .infinity, minHeight: store.importSource == .clipboardHTML ? 44 : 110, alignment: .center)
                         .multilineTextAlignment(.center)
@@ -1512,12 +1518,12 @@ private struct ImportSheetView: View {
                                 let sel = item.id == store.selectedImportId
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(item.title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong).lineLimit(1)
-                                        Text(item.meta).font(.system(size: 11)).foregroundStyle(Theme.textMuted).lineLimit(1)
+                                        Text(item.title).font(.ui(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong).lineLimit(Look.lines)
+                                        Text(item.meta).font(.ui(size: 11)).foregroundStyle(Theme.textMuted).lineLimit(Look.lines)
                                     }
                                     Spacer()
                                     Text(item.badge)
-                                        .font(.system(size: 10.5, weight: .semibold))
+                                        .font(.ui(size: 10.5, weight: .semibold))
                                         .foregroundStyle(Theme.accentText)
                                         .padding(.horizontal, 8).padding(.vertical, 3)
                                         .background(Capsule().fill(Theme.control))
@@ -1570,8 +1576,8 @@ private struct ImportSheetView: View {
                     .foregroundStyle(tint)
                     .frame(width: 28, height: 28)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(tint.opacity(0.18)))
-                Text(L.t("imp.src.\(kind.rawValue)")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textStrong).lineLimit(1)
-                Text(L.t("imp.src.\(kind.rawValue).sub")).font(.system(size: 10.5)).foregroundStyle(Theme.textMuted).lineLimit(2)
+                Text(L.t("imp.src.\(kind.rawValue)")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textStrong).lineLimit(Look.lines)
+                Text(L.t("imp.src.\(kind.rawValue).sub")).font(.ui(size: 10.5)).foregroundStyle(Theme.textMuted).lineLimit(2)
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1587,20 +1593,20 @@ private struct HealthSheetView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(L.t("health.sheet.title")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
-                Text(L.t("health.sheet.sub")).font(.system(size: 12)).foregroundStyle(Theme.textMuted)
+                Text(L.t("health.sheet.title")).font(.ui(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
+                Text(L.t("health.sheet.sub")).font(.ui(size: 12)).foregroundStyle(Theme.textMuted)
             }
 
             VStack(spacing: 7) {
                 ForEach(store.cachedHealth.items) { item in
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
-                            Text(item.detail).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+                            Text(item.title).font(.ui(size: 12.5, weight: .semibold)).foregroundStyle(Theme.textStrong)
+                            Text(item.detail).font(.ui(size: 11)).foregroundStyle(Theme.textMuted)
                         }
                         Spacer()
                         Text(item.pill)
-                            .font(.system(size: 10.5, weight: .semibold))
+                            .font(.ui(size: 10.5, weight: .semibold))
                             .foregroundStyle(item.ok ? Theme.ok : Theme.warn)
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .background(Capsule().fill((item.ok ? Theme.ok : Theme.warn).opacity(0.16)))
@@ -1613,7 +1619,7 @@ private struct HealthSheetView: View {
             .matSurface(radius: 11, fill: Theme.winBg)
 
             HStack {
-                Text(L.t("health.sheet.note")).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+                Text(L.t("health.sheet.note")).font(.ui(size: 11)).foregroundStyle(Theme.textMuted)
                 Spacer()
                 Button(L.t("imp.close")) { store.showHealthSheet = false }
                     .buttonStyle(FlatButtonStyle(prominent: true, compact: false))
@@ -1627,16 +1633,17 @@ private struct HealthSheetView: View {
 private struct SettingsSheetView: View {
     @ObservedObject var store: AppStore
     @ObservedObject var updater = Updater.shared
+    @ObservedObject var look = LookPrefs.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(L.t("set.title")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
+            Text(L.t("set.title")).font(.ui(size: 18, weight: .bold)).foregroundStyle(Theme.textStrong)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.t("set.appearance")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Text(L.t("set.appearance")).font(.ui(size: 12, weight: .semibold)).foregroundStyle(Theme.textMuted)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(L.t("set.theme")).font(.system(size: 12.5)).foregroundStyle(Theme.text)
+                        Text(L.t("set.theme")).font(.ui(size: 12.5)).foregroundStyle(Theme.text)
                         Spacer()
                         InlineSegmented(items: [
                             (AppThemeMode.dark, L.t("set.theme.dark")),
@@ -1644,18 +1651,32 @@ private struct SettingsSheetView: View {
                             (AppThemeMode.system, L.t("set.theme.system"))
                         ], selection: $store.themeMode)
                     }
-                    Text(L.t("set.theme.note")).font(.system(size: 11)).foregroundStyle(Theme.textMuted)
+                    Text(L.t("set.theme.note")).font(.ui(size: 11)).foregroundStyle(Theme.textMuted)
+
+                    ToggleRowView(title: L.t("look.legible"), isOn: $look.legible)
+                    Text(L.t("look.textSize")).font(.ui(size: 12.5)).foregroundStyle(Theme.text)
+                    InlineSegmented(items: Look.textSizes.map { ($0, InterfaceZoom.label($0)) }, selection: $look.textSize)
+                    Text(L.t("look.size")).font(.ui(size: 12.5)).foregroundStyle(Theme.text)
+                    HStack(spacing: 2) {
+                        ForEach(InterfaceZoom.levels, id: \.self) { level in
+                            Button(InterfaceZoom.label(level)) { look.setZoom(level) }
+                                .buttonStyle(FlatButtonStyle(prominent: abs(look.zoom - level) < 0.001, compact: true))
+                                .disabled(!look.available.contains(level))
+                                .opacity(look.available.contains(level) ? 1 : 0.4)
+                                .help(look.available.contains(level) ? "" : L.t("look.sizeTooBig"))
+                        }
+                    }
                 }
                 .padding(12)
                 .matSurface(radius: 11, fill: Theme.winBg)
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(L.t("upd.section")).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Text(L.t("upd.section")).font(.ui(size: 12, weight: .semibold)).foregroundStyle(Theme.textMuted)
                 VStack(alignment: .leading, spacing: 10) {
                     ToggleRowView(title: L.t("upd.auto"), isOn: $updater.autoUpdate)
                     HStack {
-                        Text(updaterStatusText).font(.system(size: 11.5)).foregroundStyle(Theme.textMuted)
+                        Text(updaterStatusText).font(.ui(size: 11.5)).foregroundStyle(Theme.textMuted)
                         Spacer()
                         if case .available(let v) = updater.state {
                             Button(L.t("upd.install", v)) { Task { await updater.install() } }
@@ -1679,6 +1700,7 @@ private struct SettingsSheetView: View {
         }
         .padding(22)
         .frame(width: 500)
+        .id("\(look.legible)-\(look.textSize)")
     }
 
     private var updaterStatusText: String {
@@ -1700,13 +1722,13 @@ private struct LabeledField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+            Text(label).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
             TextField("", text: $text)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
+                .font(.ui(size: 12.5))
                 .foregroundStyle(Theme.textStrong)
                 .padding(.horizontal, 10)
-                .frame(height: 30)
+                .frame(minHeight: 30)
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.control))
         }
     }
@@ -1722,9 +1744,9 @@ private struct LabeledSlider: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+                Text(title).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
                 Spacer()
-                Text(valueText).font(.system(size: 10.5, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.accentText)
+                Text(valueText).font(.ui(size: 10.5, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.accentText)
             }
             if let s = step {
                 Slider(value: $value, in: range, step: s).tint(Theme.accent)
@@ -1741,7 +1763,7 @@ private struct ToggleRowView: View {
 
     var body: some View {
         HStack {
-            Text(title).font(.system(size: 12)).foregroundStyle(Theme.text)
+            Text(title).font(.ui(size: 12)).foregroundStyle(Theme.text)
             Spacer()
             Toggle("", isOn: $isOn).labelsHidden().toggleStyle(.switch).controlSize(.small).tint(Theme.ok)
         }
@@ -1758,8 +1780,8 @@ private struct CalloutBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(warning ? Theme.warn : Theme.textStrong)
-            Text(bodyText).font(.system(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
+            Text(title).font(.ui(size: 11.5, weight: .semibold)).foregroundStyle(warning ? Theme.warn : Theme.textStrong)
+            Text(bodyText).font(.ui(size: 11)).foregroundStyle(Theme.textMuted).fixedSize(horizontal: false, vertical: true)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1775,17 +1797,17 @@ private struct OptionGridSection<T: Hashable>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
+            Text(title).font(.ui(size: 11, weight: .semibold)).foregroundStyle(Theme.textMuted)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: columns), spacing: 5) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
                     let active = selection == pair.0
                     Button { selection = pair.0 } label: {
                         Text(pair.1)
-                            .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                            .font(.ui(size: 11.5, weight: active ? .semibold : .medium))
                             .foregroundStyle(active ? Theme.accentText : Theme.textMuted)
-                            .lineLimit(1)
+                            .lineLimit(Look.lines)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 30)
+                            .frame(minHeight: 30)
                             .background(
                                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                                     .fill(active ? Theme.accent.opacity(0.15) : Theme.control)
@@ -1813,11 +1835,11 @@ private struct SegmentedPillBar<T: Hashable>: View {
                 let active = selection == pair.0
                 Button { selection = pair.0 } label: {
                     Text(pair.1)
-                        .font(.system(size: 11.5, weight: active ? .semibold : .medium))
+                        .font(.ui(size: 11.5, weight: active ? .semibold : .medium))
                         .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
-                        .lineLimit(1)
+                        .lineLimit(Look.lines)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 28)
+                        .frame(minHeight: 28)
                         .background(Capsule().fill(active ? Theme.floating : Color.clear))
                         .contentShape(Capsule())
                 }
@@ -1839,11 +1861,11 @@ private struct InlineSegmented<T: Hashable>: View {
                 let active = selection == pair.0
                 Button { selection = pair.0 } label: {
                     Text(pair.1)
-                        .font(.system(size: 11, weight: active ? .semibold : .medium))
+                        .font(.ui(size: 11, weight: active ? .semibold : .medium))
                         .foregroundStyle(active ? Theme.textStrong : Theme.textMuted)
-                        .lineLimit(1)
+                        .lineLimit(Look.lines)
                         .padding(.horizontal, 10)
-                        .frame(height: 26)
+                        .frame(minHeight: 26)
                         .background(Capsule().fill(active ? Theme.floating : Color.clear))
                         .contentShape(Capsule())
                 }

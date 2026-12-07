@@ -14,7 +14,7 @@ enum Main {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var mainWindow: NSWindow?
     private var updateTimer: Timer?
 
@@ -25,6 +25,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(isSilentLaunch ? .accessory : .regular)
         buildMainMenu()
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
+            guard let s = InterfaceZoom.shortcut(e) else { return e }
+            LookPrefs.shared.step(s)
+            return nil
+        }
         applyDevArgumentsIfPresent()
         showMainWindow(activate: !isSilentLaunch)
 
@@ -49,8 +54,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showMainWindow(activate: Bool) {
         if mainWindow == nil {
-            let rect = NSRect(x: 0, y: 0, width: M.defaultWidth, height: M.defaultHeight)
-            let w = NSWindow(
+            let prefs = LookPrefs.shared
+            let z = CGFloat(prefs.zoom)
+            WindowChrome.scale = z
+            let screen = NSScreen.main?.visibleFrame.size ?? NSSize(width: M.defaultWidth * z, height: M.defaultHeight * z)
+            let rect = NSRect(x: 0, y: 0, width: max(M.minWidth * z, min(M.defaultWidth * z, screen.width)).rounded(),
+                              height: max(M.minHeight * z, min(M.defaultHeight * z, screen.height)).rounded())
+            let w = ZoomableWindow(
                 contentRect: rect,
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                 backing: .buffered,
@@ -61,17 +71,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             w.isReleasedWhenClosed = false
             w.applySocleChrome()
 
-            // NSToolbar vide en .unified pour placer les boutons de fenêtre sur l'axe de la barre de 52 px (règle Socle)
-            let tb = NSToolbar(identifier: "mSIGNS.MainToolbar")
-            w.toolbar = tb
-            w.toolbarStyle = .unified
-
-            w.minSize = NSSize(width: M.minWidth, height: M.minHeight)
-            w.contentViewController = NSHostingController(rootView: ContentView())
+            w.contentMinSize = NSSize(width: M.minWidth * z, height: M.minHeight * z)
+            w.contentViewController = NSHostingController(rootView: LookRoot())
             w.setFrame(rect, display: false)
             w.appearance = AppStore.shared.themeMode.nsAppearance
             w.centerOnPointerScreen()
+            WindowChrome.apply(w)
+            w.delegate = self
+            prefs.window = w
             mainWindow = w
+            DispatchQueue.main.async { WindowChrome.placeButtons(w) }
         }
         guard let w = mainWindow else { return }
         if activate {
@@ -82,6 +91,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             w.orderBack(nil)
         }
     }
+
+    func windowDidResize(_ n: Notification) { replaceButtons(n) }
+    func windowDidBecomeKey(_ n: Notification) { replaceButtons(n) }
+    func windowDidResignKey(_ n: Notification) { replaceButtons(n) }
+    func windowDidExitFullScreen(_ n: Notification) { replaceButtons(n) }
+    private func replaceButtons(_ n: Notification) {
+        if let w = n.object as? NSWindow { WindowChrome.placeButtons(w) }
+    }
+
+    @objc private func zoomIn() { LookPrefs.shared.step(1) }
+    @objc private func zoomOut() { LookPrefs.shared.step(-1) }
+    @objc private func zoomReset() { LookPrefs.shared.step(0) }
 
     // MARK: - Menus natifs macOS (règle Socle : texte normal dans les menus déroulants)
 
@@ -129,6 +150,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         viewMenu.addItem(.separator())
         viewMenu.addItem(withTitle: L.t("menu.theme.dark"), action: #selector(setDarkTheme), keyEquivalent: "1")
         viewMenu.addItem(withTitle: L.t("menu.theme.light"), action: #selector(setLightTheme), keyEquivalent: "2")
+        viewMenu.addItem(.separator())
+        InterfaceZoom.addMenuItems(to: viewMenu, titles: (L.t("menu.zoomIn"), L.t("menu.zoomOut"), L.t("menu.zoomReset")),
+                                   target: self, actions: (#selector(zoomIn), #selector(zoomOut), #selector(zoomReset)))
         viewItem.submenu = viewMenu
         bar.addItem(viewItem)
 
@@ -169,6 +193,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let st = argumentValue(for: "--step"), let step = EditorStep(rawValue: st) {
             AppStore.shared.step = step
         }
+        // Essais : valent pour la version dev seulement
+        if let v = argumentValue(for: "--legible") { LookPrefs.shared.legible = v == "1" }
+        if let v = argumentValue(for: "--text").flatMap(Double.init) { LookPrefs.shared.textSize = v }
+        if let v = argumentValue(for: "--zoom").flatMap(Double.init) { LookPrefs.shared.setZoom(v) }
+        if CommandLine.arguments.contains("--settings") { AppStore.shared.showSettingsSheet = true }
         if let tpl = argumentValue(for: "--tpl") {
             let spec = TemplateCatalog.byId(tpl)
             AppStore.shared.category = spec.category
@@ -183,7 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // 1. Capture native de la fenêtre entière (feux + WKWebView inclus) sans voler le focus
             let proc = Process()
             proc.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-            proc.arguments = ["-l", String(w.windowNumber), "-x", "-o", path]
+            proc.arguments = ["-l", String((w.attachedSheet ?? w).windowNumber), "-x", "-o", path]
             try? proc.run()
             proc.waitUntilExit()
 
@@ -197,7 +226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                 }
             }
-            NSApp.terminate(nil)
+            exit(0) // une feuille ouverte bloquerait terminate
         }
     }
 }

@@ -37,6 +37,13 @@ enum L {
     private static let tables: [AppLang: [String: String]] = [.fr: fr, .en: en, .es: es, .it: it]
 
     static let fr: [String: String] = [
+        "look.legible": "Police très lisible",
+        "look.textSize": "Taille du texte",
+        "look.size": "Taille de l'interface (⌥ + / ⌥ − / ⌥ 0)",
+        "look.sizeTooBig": "Trop grand pour cet écran",
+        "menu.zoomIn": "Agrandir",
+        "menu.zoomOut": "Réduire l'interface",
+        "menu.zoomReset": "Taille réelle",
         // Menus & Fenêtres
         "menu.about": "À propos de mSIGNS",
         "menu.settings": "Réglages…",
@@ -669,6 +676,13 @@ enum L {
     ]
 
     static let en: [String: String] = [
+        "look.legible": "Highly legible font",
+        "look.textSize": "Text size",
+        "look.size": "Interface size (⌥ + / ⌥ − / ⌥ 0)",
+        "look.sizeTooBig": "Too large for this screen",
+        "menu.zoomIn": "Zoom In",
+        "menu.zoomOut": "Zoom Out",
+        "menu.zoomReset": "Actual Size",
         "menu.about": "About mSIGNS",
         "menu.settings": "Settings…",
         "menu.quit": "Quit mSIGNS",
@@ -1278,6 +1292,13 @@ enum L {
     ]
 
     static let es: [String: String] = [
+        "look.legible": "Fuente muy legible",
+        "look.textSize": "Tamaño del texto",
+        "look.size": "Tamaño de la interfaz (⌥ + / ⌥ − / ⌥ 0)",
+        "look.sizeTooBig": "Demasiado grande para esta pantalla",
+        "menu.zoomIn": "Ampliar",
+        "menu.zoomOut": "Reducir",
+        "menu.zoomReset": "Tamaño real",
         "menu.about": "Acerca de mSIGNS",
         "menu.settings": "Ajustes…",
         "menu.quit": "Salir de mSIGNS",
@@ -1887,6 +1908,13 @@ enum L {
     ]
 
     static let it: [String: String] = [
+        "look.legible": "Carattere molto leggibile",
+        "look.textSize": "Dimensione del testo",
+        "look.size": "Dimensione interfaccia (⌥ + / ⌥ − / ⌥ 0)",
+        "look.sizeTooBig": "Troppo grande per questo schermo",
+        "menu.zoomIn": "Ingrandisci",
+        "menu.zoomOut": "Riduci",
+        "menu.zoomReset": "Dimensioni reali",
         "menu.about": "Informazioni su mSIGNS",
         "menu.settings": "Impostazioni…",
         "menu.quit": "Esci da mSIGNS",

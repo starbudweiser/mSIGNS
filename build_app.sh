@@ -15,7 +15,7 @@ swiftc -O -whole-module-optimization -swift-version 5 -parse-as-library -target 
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 if [ -d Resources/Fonts ]; then
   mkdir -p "$APP/Contents/Resources/Fonts"
-  cp Resources/Fonts/*.ttf "$APP/Contents/Resources/Fonts/"
+  cp Resources/Fonts/*.ttf Resources/Fonts/OFL*.txt "$APP/Contents/Resources/Fonts/"
 fi
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 for l in fr en es it; do
