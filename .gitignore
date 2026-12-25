@@ -5,3 +5,4 @@ dist/
 Icon?
 *.log
 tests/run_tests
+assets/compile/AppIcon.icns

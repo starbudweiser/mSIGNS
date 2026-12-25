@@ -13,6 +13,8 @@ swiftc -O -whole-module-optimization -swift-version 5 -parse-as-library -target 
   -framework AppKit -framework SwiftUI -framework WebKit -framework Contacts -framework UniformTypeIdentifiers -framework ImageIO -framework CoreGraphics -framework CoreImage -framework CoreText -framework Security -framework Vision \
   -o "$APP/Contents/MacOS/mSIGNS" Sources/*.swift
 cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+[ -f assets/compile/Assets.car ] || ./assets/make_car.sh
+cp assets/compile/Assets.car "$APP/Contents/Resources/"
 if [ -d Resources/Fonts ]; then
   mkdir -p "$APP/Contents/Resources/Fonts"
   cp Resources/Fonts/*.ttf Resources/Fonts/OFL*.txt "$APP/Contents/Resources/Fonts/"
